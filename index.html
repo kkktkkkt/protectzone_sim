@@ -1,0 +1,2813 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>RX74M Protect Zone Simulator (PM=0)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+    --ns-bg: #eef5ec; --ns-box: #5f8d4e; --ns-light: #d9ead3; --ns-dark: #2d5016;
+    --rt-light: #f8d7da; --rt-dark: #7f1d1d;
+    --s-bg: #fff8ec;  --s-box: #4a9fd8;  --s-light: #d6ecfa;  --s-dark: #0c4a6e;
+    --hw: #1d4ed8;    --hw-bg: #dbeafe;
+    --sw: #c2410c;    --sw-bg: #ffedd5;
+    --dirty: #b91c1c; --dirty-bg: #fee2e2;
+    --ok: #15803d;    --ok-bg: #dcfce7;
+    --warn: #854d0e;  --warn-bg: #fef9c3;
+    --live-hdr: #eff6ff; --live-fg: #1e3a8a; --live-ol: #93c5fd;
+    --ram-hdr: #fff7ed;  --ram-fg: #9a3412;  --ram-ol: #fdba74;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "BIZ UDGothic", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text);
+    font-size: 12px; line-height: 1.4;
+  }
+  header { background: #0f172a; color: #fff; }
+  .bar-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 8px 16px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.2px; }
+  .pill {
+    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 5px;
+    background: #334155; color: #e2e8f0; white-space: nowrap;
+  }
+  .pill.cfg { background: #1e3a5f; color: #93c5fd; }
+  .controls { display: flex; align-items: center; gap: 5px; }
+  .controls button {
+    font: 700 11px var(--sans); color: #fff; background: #1e293b;
+    border: 1px solid #475569; border-radius: 5px; padding: 5px 10px; cursor: pointer;
+  }
+  .controls button:hover:not(:disabled) { background: #334155; }
+  .controls button:disabled { opacity: 0.4; cursor: default; }
+  .controls button.playing { background: #16a34a; border-color: #4ade80; }
+  .controls button.primary { background: #0284c7; border-color: #38bdf8; }
+
+  .bar-scn {
+    background: #1e293b; padding: 6px 16px; display: flex; align-items: center;
+    gap: 6px; flex-wrap: wrap;
+  }
+  .bar-scn .lbl { font-size: 11px; font-weight: 700; color: #94a3b8; margin-right: 4px; }
+  .scn-btn {
+    font: 700 11px var(--sans); color: #e2e8f0; background: #334155;
+    border: 1px solid #475569; border-radius: 6px; padding: 5px 11px; cursor: pointer;
+  }
+  .scn-btn:hover { background: #475569; }
+  .scn-btn.active { background: #2563eb; border-color: #93c5fd; border-width: 2px; color: #fff; }
+
+  .bar-step {
+    background: #e2e8f0; color: var(--text); padding: 5px 16px; display: flex; align-items: center;
+    justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .step-title { font-size: 13px; font-weight: 700; }
+  .legend { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .badge {
+    display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 6px;
+    border-radius: 4px; white-space: nowrap;
+  }
+  .b-hw { background: var(--hw-bg); color: var(--hw); }
+  .b-sw { background: var(--sw-bg); color: var(--sw); }
+  .b-ns { background: var(--ns-light); color: var(--ns-dark); }
+  .b-s  { background: var(--s-light); color: var(--s-dark); }
+  .b-ok { background: var(--ok-bg); color: var(--ok); }
+  .b-dirty { background: var(--dirty-bg); color: var(--dirty); }
+  .b-warn { background: var(--warn); color: #fff; }
+  .b-danger { background: var(--dirty); color: #fff; }
+  .dots { display: flex; align-items: center; gap: 6px; }
+  .dot {
+    width: 11px; height: 11px; border-radius: 50%; background: #cbd5e1;
+    border: none; padding: 0; cursor: pointer;
+  }
+  .dot.past { background: #94a3b8; }
+  .dot.cur { background: #2563eb; transform: scale(1.2); }
+
+  main { max-width: 1380px; margin: 0 auto; padding: 8px 14px 10px; display: grid; gap: 8px; }
+  .row-top { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr); gap: 8px; }
+  @media (max-width: 1060px) { .row-top { grid-template-columns: 1fr; } }
+
+  /* Scenario overview & clickable step timeline */
+  .flow-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px; display: grid; gap: 6px; }
+  .flow-sum { font-size: 11.5px; line-height: 1.5; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .step-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+  .sf-chip {
+    display: inline-flex; align-items: center; gap: 3px; cursor: pointer;
+    border: 1.5px solid var(--border); border-radius: 5px; background: #f8fafc; color: var(--muted);
+    padding: 2px 5px; font-size: 9.5px; font-weight: 700; font-family: inherit;
+  }
+  .sf-chip .sf-n { opacity: 0.8; font-family: var(--mono); }
+  .sf-chip.past { background: #f1f5f9; color: #334155; }
+  .sf-chip.cur.k-hw { background: var(--hw-bg); border-color: var(--hw); color: var(--hw); }
+  .sf-chip.cur.k-sw { background: var(--sw-bg); border-color: var(--sw); color: var(--sw); }
+  .sf-chip.cur.k-ns { background: var(--ns-light); border-color: var(--ns-box); color: var(--ns-dark); }
+  .sf-chip.cur.k-s  { background: var(--s-light); border-color: var(--s-box); color: var(--s-dark); }
+  .sf-arr { color: #94a3b8; font-size: 9px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .card.live-card { border: 2px solid var(--live-ol); }
+  .card.ram-card { border: 2px solid var(--ram-ol); }
+  .card-hdr {
+    padding: 7px 12px; font-weight: 700; font-size: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border-bottom: 1px solid var(--border); background: #f8fafc;
+  }
+  .live-card .card-hdr { background: var(--live-hdr); color: var(--live-fg); border-color: var(--live-ol); }
+  .ram-card .card-hdr { background: var(--ram-hdr); color: var(--ram-fg); border-color: var(--ram-ol); }
+  .card-body { padding: 8px 12px; }
+
+  /* Diagram SVG */
+  .diag-wrap { width: 100%; }
+  .diag-wrap svg { display: block; width: 100%; height: auto; }
+
+  /* Info card */
+  .desc p { margin: 0 0 4px; }
+  .divider { border: 0; border-top: 1px solid #e2e8f0; margin: 8px 0; }
+  .chg-list { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 5px; }
+  .chg-list li { display: flex; align-items: baseline; gap: 6px; font-size: 11px; }
+  .chg-list code { font-family: var(--mono); font-size: 10.5px; color: var(--text); }
+  .callout {
+    margin-top: 10px; padding: 7px 9px; border-radius: 6px; font-size: 11px;
+    font-weight: 700; display: flex; align-items: center; gap: 7px; border: 1px solid;
+  }
+  .callout.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+  .callout.danger { background: var(--dirty-bg); color: var(--dirty); border-color: var(--dirty); }
+
+  /* LIVE CPU Panel */
+  .sub-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); margin: 6px 0 3px; }
+  .sub-lbl:first-child { margin-top: 0; }
+  .shared-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .top-regs { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 520px; }
+  .reg-box {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+    padding: 5px 8px; border-radius: 5px; background: #f8fafc;
+    border: 1px solid var(--border); white-space: nowrap;
+  }
+  .reg-box.hi-hw { background: var(--hw-bg); border: 2px solid var(--hw); color: var(--hw); }
+  .reg-box.hi-sw { background: var(--sw-bg); border: 2px solid var(--sw); color: var(--sw); }
+  .reg-box.hi-s  { background: var(--s-light); border: 2px solid var(--s-box); color: var(--s-dark); }
+  .reg-box.hi-ns { background: var(--ns-light); border: 2px solid var(--ns-box); color: var(--ns-dark); }
+
+  .single-regs {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 5px;
+    padding: 4px 8px; font-size: 10.5px; line-height: 1.45; flex: 1 1 360px;
+  }
+  .single-regs .mono { font-family: var(--mono); font-size: 10px; }
+  .sau-bar {
+    padding: 4px 8px; border-radius: 5px; font-size: 10.5px;
+    background: #f8fafc; border: 1px solid var(--border);
+    font-family: var(--mono);
+  }
+  .sau-bar.hi-dirty { background: var(--dirty-bg); border: 2px solid var(--dirty); color: var(--dirty); font-weight: 700; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+  th, td { border: 1px solid var(--border); padding: 3px 6px; text-align: left; }
+  th { background: #f1f5f9; font-weight: 700; }
+  td.mono { font-family: var(--mono); font-size: 10.5px; }
+  .note { font-size: 9.5px; color: var(--muted); margin-top: 4px; }
+
+  /* Comparison table */
+  th.c-live { background: var(--live-hdr); color: var(--live-fg); }
+  th.c-ns   { background: var(--ns-bg); color: var(--ns-dark); }
+  th.c-s    { background: var(--s-bg); color: var(--s-dark); }
+  td.reg-name { background: #f8fafc; font-weight: 700; white-space: nowrap; }
+  td.flow-cell { text-align: center; width: 58px; padding: 2px 3px; }
+  td.st-ns { background: var(--ns-bg); color: var(--ns-dark); }
+  td.st-s  { background: var(--s-bg); color: var(--s-dark); }
+  td.st-sw { background: var(--sw-bg); color: var(--sw); font-weight: 700; }
+  td.st-clear { background: #f8fafc; color: var(--muted); }
+  td.st-empty { background: #fafafa; color: var(--muted); }
+  td.st-saved-ns { background: var(--ns-bg); color: var(--ns-dark); }
+  td.st-saved-s  { background: var(--s-bg); color: var(--s-dark); }
+  td.st-active-save { background: var(--sw-bg); color: var(--sw); outline: 2px solid var(--sw); outline-offset: -2px; font-weight: 700; }
+  td.st-active-restore, td.st-restored { background: var(--ok-bg); color: var(--ok); outline: 2px solid var(--ok); outline-offset: -2px; font-weight: 700; }
+  td.st-dirty { background: var(--dirty-bg); color: var(--dirty); outline: 2px solid var(--dirty); outline-offset: -2px; font-weight: 700; }
+
+  .ram-bottom { display: grid; grid-template-columns: 1.45fr 1fr; gap: 8px; margin-top: 8px; }
+  @media (max-width: 780px) { .ram-bottom { grid-template-columns: 1fr; } }
+  .ram-box {
+    border: 1px solid var(--ram-ol); border-radius: 6px; background: #fffbf5;
+    padding: 6px; min-height: 92px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .ram-box.hi { background: var(--sw-bg); border: 2px solid var(--sw); }
+  .ram-box-empty { color: var(--muted); margin: auto; }
+  .stk-item {
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    padding: 3px 6px; border-radius: 4px; border: 1px solid;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .stk-note {
+    font-family: var(--sans); font-size: 9px; font-weight: 700;
+    padding: 0 4px; border-radius: 3px; background: rgba(255, 255, 255, 0.78);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .stk-item.hw { background: var(--hw-bg); border-color: var(--hw); color: var(--hw); }
+  .stk-item.sw { background: var(--sw-bg); border-color: var(--sw); color: var(--sw); }
+  .stk-item.popped { background: var(--ok-bg); border: 1.5px dashed var(--ok); color: var(--ok); opacity: 0.92; }
+  .stk-item.discarded { background: #f1f5f9; border: 1.5px dashed #94a3b8; color: #475569; opacity: 0.85; }
+  .stk-item.discarded > span:first-child { text-decoration: line-through; }
+  .stk-badges { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+  .stk-tag { font-family: var(--sans); font-size: 8.5px; font-weight: 700; padding: 0 4px; border-radius: 3px; white-space: nowrap; }
+  .stk-tag.sp { background: #1e3a8a; color: #fff; }
+  .stk-tag.pop { background: var(--ok); color: #fff; }
+  .stk-tag.disc { background: #64748b; color: #fff; }
+  .stk-tag.nonret { background: var(--dirty); color: #fff; }
+  .stk-tag.push { background: var(--sw); color: #fff; }
+  .isp-delta {
+    font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+    padding: 3px 6px; border-radius: 4px; margin-bottom: 4px;
+    background: #f8fafc; border: 1px solid var(--border); color: var(--text);
+  }
+  .isp-delta.hi-hw { background: var(--hw-bg); border-color: var(--hw); color: var(--hw); }
+  .isp-delta.hi-sw { background: var(--sw-bg); border-color: var(--sw); color: var(--sw); }
+  .isp-delta.hi-ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .isp-delta.hi-ns { background: var(--ns-light); border-color: var(--ns-box); color: var(--ns-dark); }
+  .isp-delta.hi-s  { background: var(--s-light); border-color: var(--s-box); color: var(--s-dark); }
+  .nest-item {
+    background: #fff; border: 1px solid #94a3b8; border-radius: 4px;
+    padding: 5px 8px; font-size: 10.5px; font-weight: 700;
+  }
+  .chk-err {
+    margin: 8px 14px 0; padding: 6px 10px; border-radius: 6px;
+    background: var(--dirty-bg); border: 1px solid var(--dirty); color: var(--dirty);
+    font-family: var(--mono); font-size: 11px; display: none;
+  }
+  /* 2-stage non-shared lookup card */
+  details.lookup-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  details.lookup-card > summary {
+    list-style: none; cursor: pointer; padding: 7px 12px; font-weight: 700; font-size: 12px;
+    background: #f8fafc; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  details.lookup-card > summary::-webkit-details-marker { display: none; }
+  details.lookup-card:not([open]) > summary { border-bottom: 0; }
+  .lk-body { padding: 9px 12px; display: grid; gap: 8px; }
+  .lk-flow {
+    display: grid; grid-template-columns: 1fr auto 1.2fr auto 1.2fr auto 1fr;
+    gap: 6px; align-items: center;
+  }
+  @media (max-width: 980px) { .lk-flow { grid-template-columns: 1fr; } .lk-arr { transform: rotate(90deg); justify-self: center; } }
+  .lk-node {
+    border: 1.5px solid var(--border); border-radius: 7px; background: #f8fafc;
+    padding: 6px 8px; font-size: 10.5px; text-align: center;
+  }
+  .lk-node .k { font-size: 9.5px; font-weight: 700; color: var(--muted); }
+  .lk-node .v { font-family: var(--mono); font-size: 10.5px; font-weight: 700; margin-top: 2px; }
+  .lk-node .s { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+  .lk-node.hi-hw, .lk-formula.hi-hw { background: var(--hw-bg); border-color: var(--hw); color: var(--hw); }
+  .lk-node.hi-sw, .lk-formula.hi-sw { background: var(--sw-bg); border-color: var(--sw); color: var(--sw); }
+  .lk-node.hi-ns, .lk-formula.hi-ns { background: var(--ns-light); border-color: var(--ns-box); color: var(--ns-dark); }
+  .lk-node.hi-s,  .lk-formula.hi-s  { background: var(--s-light); border-color: var(--s-box); color: var(--s-dark); }
+  .lk-arr { font-size: 10px; font-weight: 700; color: var(--muted); text-align: center; white-space: nowrap; }
+  .lk-arr.hi-hw { color: var(--hw); }
+  .lk-arr.hi-sw { color: var(--sw); }
+  .lk-arr.hi-ns { color: var(--ns-dark); }
+  .lk-arr.hi-s  { color: var(--s-dark); }
+  .lk-formula {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+    padding: 5px 9px; border-radius: 5px; background: #f8fafc; border: 1px solid var(--border);
+  }
+  .lk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px; }
+  .lk-tbl { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .lk-tbl-hdr {
+    font-size: 10px; font-weight: 700; padding: 3px 6px; background: #f1f5f9;
+    border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 6px;
+  }
+  .lk-tbl-hdr.st1 { background: var(--rt-light); color: var(--rt-dark); }
+  .lk-tbl-hdr.st2-rt { background: var(--ram-hdr); color: var(--ram-fg); }
+  .lk-tbl-hdr.st2-ns { background: var(--ns-bg); color: var(--ns-dark); }
+  .lk-tbl-hdr.st2-s  { background: var(--s-bg); color: var(--s-dark); }
+  .lk-tbl tr.hit-hw td { background: var(--hw-bg); color: var(--hw); font-weight: 700; }
+  .lk-tbl tr.hit-sw td { background: var(--sw-bg); color: var(--sw); font-weight: 700; }
+  .lk-tbl tr.hit-ns td { background: var(--ns-light); color: var(--ns-dark); font-weight: 700; }
+  .lk-tbl tr.hit-s  td { background: var(--s-light); color: var(--s-dark); font-weight: 700; }
+  .lk-tbl td { padding: 2px 5px; font-size: 9.5px; }
+  footer {
+    text-align: center; color: var(--muted); font-size: 10px; padding: 0 14px 12px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar-top">
+    <div class="brand">
+      <h1>RX74M Protect Zone Simulator</h1>
+      <span class="pill">PM=0 スーパバイザ限定</span>
+      <span class="pill cfg" id="cfgPill">PRTZC=1 / AAS.NS=1</span>
+    </div>
+    <div class="controls">
+      <button id="btnFirst" title="最初 (Home)">|&lt;</button>
+      <button id="btnPrev" title="戻る (←)">&lt; Prev</button>
+      <button id="btnNext" class="primary" title="次へ (→)">Next &gt;</button>
+      <button id="btnLast" title="最後 (End)">&gt;|</button>
+      <button id="btnPlay" title="再生/停止 (Space)">Play</button>
+    </div>
+  </div>
+  <nav class="bar-scn" id="scnBar"><span class="lbl">パターン選択:</span></nav>
+  <div class="bar-step">
+    <div class="step-title" id="stepTitle"></div>
+    <div class="legend">
+      <span class="badge b-hw">HW 自動</span>
+      <span class="badge b-sw">Root SW</span>
+      <span class="badge b-sw">→退避</span>
+      <span class="badge b-ok">←復元</span>
+      <span class="badge b-dirty">DIRTY</span>
+    </div>
+    <div class="dots" id="dots"></div>
+  </div>
+</header>
+
+<div class="chk-err" id="chkErr"></div>
+
+<main>
+  <section class="flow-card">
+    <div class="flow-sum"><span class="badge b-hw">全体の流れ</span><span id="scnSummary"></span></div>
+    <div class="step-flow" id="stepFlow"></div>
+  </section>
+
+  <section class="row-top">
+    <div class="card">
+      <div class="card-hdr">
+        <span>ワールド遷移ブロック図 &amp; 各ワールドの CPU レジスタ（PM=0 / リセット起点 = 中央 Root）</span>
+        <span class="badge" id="transState"></span>
+      </div>
+      <div class="card-body diag-wrap">
+        <svg viewBox="0 0 820 422" aria-label="Protect Zone 3ワールド遷移ブロック図">
+          <defs>
+            <marker id="arrHW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"></path>
+            </marker>
+            <marker id="arrRST" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"></path>
+            </marker>
+          </defs>
+
+          <!-- NS lane -->
+          <rect id="laneNS" x="10" y="10" width="256" height="402" rx="10" fill="#eef5ec" stroke="#b7d0b0" stroke-width="1.5"/>
+          <text x="138" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#2d5016">Non-secure (WID=2)</text>
+          <rect id="boxNS" x="30" y="80" width="216" height="106" rx="10" fill="#5f8d4e"/>
+          <text x="138" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">プラットホーム OS</text>
+          <text x="138" y="129" text-anchor="middle" font-size="11" fill="#e9f5e3">NS 処理 / 割込ハンドラ</text>
+          <text x="138" y="149" text-anchor="middle" font-size="10" fill="#d9ead3">PSW.PM=0 | IPL 0-15</text>
+          <rect x="44" y="159" width="188" height="19" rx="4" fill="rgba(0,0,0,0.22)"/>
+          <text id="pcNS" x="138" y="172" text-anchor="middle" font-size="9.5" font-weight="700" font-family="ui-monospace,Consolas,monospace" fill="#fff"></text>
+          <g id="runNS" style="display:none">
+            <rect x="78" y="198" width="120" height="22" rx="5" fill="#2d5016"/>
+            <text x="138" y="213" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">● 実行中 (WID=2)</text>
+          </g>
+          <line x1="18" y1="230" x2="258" y2="230" stroke="#b7d0b0" stroke-width="1"/>
+          <text x="138" y="242" text-anchor="middle" font-size="9" font-weight="700" fill="#2d5016">HW分離レジスタ (_NS)</text>
+          <g id="regsNS"></g>
+
+          <!-- Root lane -->
+          <rect id="laneRT" x="314" y="10" width="192" height="402" rx="10" fill="#fdf2f2" stroke="#e5b4b4" stroke-width="1.5"/>
+          <text x="410" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#7f1d1d">Root (WID=0)</text>
+          <rect id="boxRST" x="348" y="42" width="124" height="24" rx="5" fill="#d9932b"/>
+          <text x="410" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">リセット</text>
+          <line x1="410" y1="66" x2="410" y2="79" stroke="#475569" stroke-width="2.5" marker-end="url(#arrRST)"/>
+          <rect id="boxRT" x="330" y="80" width="160" height="106" rx="10" fill="#b53d3b"/>
+          <text x="410" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Root Monitor</text>
+          <text x="410" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#fee2e2">(Hypervisor)</text>
+          <text x="410" y="139" text-anchor="middle" font-size="9.5" fill="#fecaca">TRCALL / TRRTE 制御</text>
+          <text x="410" y="153" text-anchor="middle" font-size="9.5" fill="#fee2e2">PSW.PM=0 | IPL 0-31</text>
+          <rect x="340" y="159" width="140" height="19" rx="4" fill="rgba(0,0,0,0.22)"/>
+          <text id="pcRT" x="410" y="172" text-anchor="middle" font-size="9.5" font-weight="700" font-family="ui-monospace,Consolas,monospace" fill="#fff"></text>
+          <g id="runRT" style="display:none">
+            <rect id="runRTBg" x="336" y="198" width="148" height="22" rx="5" fill="#7f1d1d"/>
+            <text id="runRTTxt" x="410" y="213" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">● 実行中 (WID=0)</text>
+          </g>
+          <text id="hintRT" x="410" y="213" text-anchor="middle" font-size="10" fill="#7f1d1d">必ず Root 経由で遷移</text>
+          <line x1="322" y1="230" x2="498" y2="230" stroke="#e5b4b4" stroke-width="1"/>
+          <text x="410" y="242" text-anchor="middle" font-size="9" font-weight="700" fill="#7f1d1d">HW分離 (_TR) + Root専用</text>
+          <g id="regsRT"></g>
+
+          <!-- Secure lane -->
+          <rect id="laneS" x="554" y="10" width="256" height="402" rx="10" fill="#fff8ec" stroke="#e5cfa3" stroke-width="1.5"/>
+          <text x="682" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#0c4a6e">Secure (WID=1)</text>
+          <rect id="boxS" x="574" y="80" width="216" height="106" rx="10" fill="#4a9fd8"/>
+          <text x="682" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">セキュアカーネル</text>
+          <text x="682" y="129" text-anchor="middle" font-size="11" fill="#e0f2fe">SSC / セキュアサービス</text>
+          <text x="682" y="149" text-anchor="middle" font-size="10" fill="#d6ecfa">PSW.PM=0 | IPL 0-31</text>
+          <rect x="588" y="159" width="188" height="19" rx="4" fill="rgba(0,0,0,0.22)"/>
+          <text id="pcS" x="682" y="172" text-anchor="middle" font-size="9.5" font-weight="700" font-family="ui-monospace,Consolas,monospace" fill="#fff"></text>
+          <g id="runS" style="display:none">
+            <rect x="622" y="198" width="120" height="22" rx="5" fill="#0c4a6e"/>
+            <text x="682" y="213" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">● 実行中 (WID=1)</text>
+          </g>
+          <line x1="562" y1="230" x2="802" y2="230" stroke="#e5cfa3" stroke-width="1"/>
+          <text x="682" y="242" text-anchor="middle" font-size="9" font-weight="700" fill="#0c4a6e">HW分離レジスタ (_S)</text>
+          <g id="regsS"></g>
+
+          <!-- Static connectors -->
+          <line x1="246" y1="133" x2="330" y2="133" stroke="#cbd5e1" stroke-width="3"/>
+          <line x1="490" y1="133" x2="574" y2="133" stroke="#cbd5e1" stroke-width="3"/>
+
+          <!-- Dynamic transition arrow layer -->
+          <g id="dynArrow"></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <span>このステップの動き</span>
+        <span class="badge" id="actorBadge"></span>
+      </div>
+      <div class="card-body">
+        <div class="desc" id="stepDesc"></div>
+        <hr class="divider"/>
+        <div class="sub-lbl" style="margin-top:0">主な変化:</div>
+        <ul class="chg-list" id="chgList"></ul>
+        <div id="warnBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card live-card">
+    <div class="card-hdr">
+      <span>共通・単一実体 CPU レジスタ（全ワールド共有 / アクセス権別）</span>
+    </div>
+    <div class="card-body shared-bar">
+      <div class="top-regs">
+        <div class="reg-box" id="regWID"></div>
+        <div class="reg-box" id="regPSW"></div>
+        <div class="reg-box" id="regPC"></div>
+      </div>
+      <div class="single-regs" id="singleRegs"></div>
+      <div class="sau-bar" id="sauBar"></div>
+    </div>
+  </section>
+
+  <section class="card ram-card">
+    <div class="card-hdr">
+      <span>共有レジスタ: 今の値 (LIVE) vs RAM バックアップ（SW 管理・非実在）</span>
+    </div>
+    <div class="card-body">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:92px">レジスタ</th>
+            <th class="c-live" style="width:150px">LIVE (今のCPU値)</th>
+            <th style="width:66px;text-align:center">移動</th>
+            <th class="c-ns">RAM: NS_CTX [非実在]</th>
+            <th class="c-s">RAM: S_CTX [非実在]</th>
+          </tr>
+        </thead>
+        <tbody id="cmpBody"></tbody>
+      </table>
+      <div class="note">* FPU制御 = DPSW / DCMR / DECNT / DEPC（実在・共有・SAVE/RSTR 対象外）</div>
+
+      <div class="ram-bottom">
+        <div>
+          <div class="sub-lbl" style="color:var(--ram-fg);display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+            <span>RAM: Root ISP_TR スタック</span>
+            <span class="badge b-hw">HW push/pop</span>
+            <span class="badge b-sw">SW書込可</span>
+          </div>
+          <div class="isp-delta" id="ispDelta"></div>
+          <div class="ram-box" id="ispTrBox"></div>
+        </div>
+        <div>
+          <div class="sub-lbl" style="color:var(--ram-fg)">RAM: Hypervisor ネスト枠 [SW管理・非実在]</div>
+          <div class="ram-box" id="nestBox"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <details class="lookup-card" open>
+    <summary>
+      <span>ジャンプ解決・アドレス変換（2段テーブル参照 / すべて非共有）</span>
+      <span class="badge" id="lkBadge">参照なし</span>
+    </summary>
+    <div class="lk-body">
+      <div class="lk-flow" id="lkFlow"></div>
+      <div class="lk-formula" id="lkFormula"></div>
+      <div class="lk-grid" id="lkGrid"></div>
+      <div class="note" style="margin-top:0">※ テーブルは一切共有しません。NS が渡すのは <code>#imm8</code> / サービス ID のみ（<code>TRCTB</code>・<code>WINTB</code>・<code>SSC_API_TBL</code>・<code>NSSC_API_TBL</code> は Root/S に隠蔽。ARM TrustZone の NSC/SG 共有ベニア領域は不要）。</div>
+    </div>
+  </details>
+</main>
+
+<footer>
+  操作: ボタン または キーボード <code>←</code> / <code>→</code> (移動) ・ <code>Space</code> (再生/停止) ・ <code>Home</code> / <code>End</code> ・ <code>1</code>〜<code>7</code> (パターン切替)
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const ISP_TR_BASE       = 0x82001000;
+  const INTB_TR_BASE      = 0xFFF08000; // 1KB: FFF0_8000..83FF
+  const TRCTB_BASE        = 0xFFF08400; // 1KB: FFF0_8400..87FF
+  const WINTB_BASE        = 0xFFF08800; // 12B: FFF0_8800..880B
+  const SSC_API_TBL_BASE  = 0xFFF08900; // 64B: FFF0_8900..893F (SW非共有モデル)
+  const NSSC_API_TBL_BASE = 0xFFF08A00; // 64B: FFF0_8A00..8A3F (SW非共有モデル)
+  const INTB_S_BASE       = 0xFFF28000; // 1KB: FFF2_8000..83FF
+  const INTB_NS_BASE      = 0x7FF20000; // 1KB: 7FF2_0000..03FF
+  const EXTB_TR_BASE      = 0xFFFFFF80; // 124B: FFFF_FF80..FFFB
+  const EXTB_NS_BASE      = 0x7FFFFF80; // 124B: 7FFF_FF80..FFFB
+  const WNAME = { 0: "TR", 1: "S", 2: "NS" };
+
+  // Non-shared jump / vector tables (model addresses separated from code)
+  const ADDR_TABLES = {
+    TRCTB: { label: "TRCTB (Root専用)", stage: 1, cls: "st1", base: TRCTB_BASE, size: 1024, entries: [
+      { key: 0, disp: "#0", target: "0xFFF0_0680", note: "完了/復帰入口" },
+      { key: 1, disp: "#1", target: "0xFFF0_0400", note: "SSC入口" },
+      { key: 2, disp: "#2", target: "0xFFF0_0500", note: "NSSC入口" },
+    ]},
+    WINTB: { label: "WINTB (Root専用)", stage: 1, cls: "st1", base: WINTB_BASE, size: 12, entries: [
+      { key: 1, disp: "BITW=1", target: "0xFFF0_0580", note: "S割込入口" },
+      { key: 2, disp: "BITW=2", target: "0xFFF0_0600", note: "NS割込入口" },
+    ]},
+    EXTB_TR: { label: "EXTB_TR (Root専用)", stage: 1, cls: "st1", base: EXTB_TR_BASE, size: 124, entries: [
+      { key: 2, disp: "+08h", target: "0xFFF0_0700", note: "セキュア例外" },
+    ]},
+    SSC_API_TBL: { label: "SSC_API_TBL (Root隠蔽)", stage: 2, cls: "st2-rt", base: SSC_API_TBL_BASE, size: 64, entries: [
+      { key: 0, disp: "id=0", target: "0xFFF2_0200", note: "SSCサービス" },
+    ]},
+    NSSC_API_TBL: { label: "NSSC_API_TBL (Root隠蔽)", stage: 2, cls: "st2-rt", base: NSSC_API_TBL_BASE, size: 64, entries: [
+      { key: 0, disp: "id=0", target: "0x7FF1_0800", note: "NSSC補助処理" },
+    ]},
+    INTB_NS: { label: "INTB_NS (NS専用)", stage: 2, cls: "st2-ns", base: INTB_NS_BASE, size: 1024, entries: [
+      { key: 28, disp: "#28", target: "0x7FF0_0380", note: "NS ISR" },
+    ]},
+    INTB_S: { label: "INTB_S (S専用)", stage: 2, cls: "st2-s", base: INTB_S_BASE, size: 1024, entries: [
+      { key: 30, disp: "#30", target: "0xFFF2_0980", note: "S ISR" },
+    ]},
+  };
+
+  // Human-readable meaning for every PC address pushed onto ISP_TR
+  const PC_NOTE = {
+    "0x7FF0_0300": "NS割込入口",
+    "0x7FF0_0328": "NS割込TRCALL#0次",
+    "0x7FF1_0000": "NS初期化入口",
+    "0x7FF1_0124": "SSC呼出の戻り先",
+    "0x7FF1_0400": "NS割込禁止中断先",
+    "0x7FF1_0800": "NSSC補助処理入口",
+    "0x7FF1_0820": "NSSC中S割込中断先",
+    "0x7FF1_0844": "NSSC TRCALL#0次",
+    "0x7FF1_0900": "違反命令(復帰不可)",
+    "0xFFF2_0000": "S初期化入口",
+    "0xFFF2_002C": "S初期化完了の次",
+    "0xFFF2_0200": "SSC処理入口",
+    "0xFFF2_0268": "SSC中NS割込中断先",
+    "0xFFF2_0284": "SSC完了の次",
+    "0xFFF2_0504": "NSSC呼出の戻り先",
+    "0xFFF2_0900": "S割込入口",
+    "0xFFF2_0928": "S割込TRCALL#0次",
+  };
+
+  const findWorldPc = (stack, world) => {
+    for (const [, lbl] of stack) {
+      const m = /0x[0-9A-Fa-f_]+/.exec(lbl);
+      if (!m) continue;
+      const v = parseInt(m[0].replace(/_/g, ""), 16) >>> 0;
+      if (world === 2 && v < 0x80000000) return m[0];
+      if (world === 1 && v >= 0x80000000 && !(v >= 0xfff00000 && v < 0xfff10000)) return m[0];
+    }
+    return null;
+  };
+
+  const fmtAddr = (v) => {
+    const hi = ((v >>> 16) & 0xffff).toString(16).toUpperCase().padStart(4, "0");
+    const lo = (v & 0xffff).toString(16).toUpperCase().padStart(4, "0");
+    return `${hi}_${lo}`;
+  };
+
+  const makeBanked = (ispTr, opt = {}) => ({
+    ISP:  [fmtAddr(ispTr), opt.ispS || "8200_3000", opt.ispNS || "0200_5000"],
+    INTB: [opt.intbTR || fmtAddr(INTB_TR_BASE), opt.intbS || fmtAddr(INTB_S_BASE), opt.intbNS || fmtAddr(INTB_NS_BASE)],
+    EXTB: [fmtAddr(EXTB_TR_BASE), fmtAddr(EXTB_TR_BASE), fmtAddr(EXTB_NS_BASE)],
+    BPC:  ["(不定)", "(不定)", "(不定)"],
+    BPSW: ["(不定)", "(不定)", "(不定)"],
+    IVC:  [
+      `NSIC=${opt.nsic ?? 1} BW=${opt.bwTR || "00"}`,
+      `BWINM=${opt.bwS || "00"}`,
+      `BWINM=${opt.bwNS || "00"}`,
+    ],
+  });
+
+  // Helper to keep row definitions concise and readable
+  const r = (name, live, liveSt, flow, nsBk, nsSt, sBk, sSt) => ({
+    name, live, liveSt, flow, nsBk, nsSt, sBk, sSt,
+  });
+
+  const makeEmptyRows = (st, tag = "NS", v = {}) => [
+    r("R1 (arg)",  v.r1   ?? "0x0000_0000", st, v.f || "", v.ns1 ?? "-", v.nsSt || "empty", v.s1 ?? "-", v.sSt || "empty"),
+    r("R2",        v.r2   ?? "0x0000_0000", st, v.f || "", v.ns2 ?? "-", v.nsSt || "empty", v.s2 ?? "-", v.sSt || "empty"),
+    r("R3..R15",   v.r3   ?? `${tag}値あり`, st, v.f || "", v.ns3 ?? "-", v.nsSt || "empty", v.s3 ?? "-", v.sSt || "empty"),
+    r("ACC0 / 1",  v.acc  ?? "0x0000_0000", st, v.f || "", v.nsA ?? "-", v.nsSt || "empty", v.sA ?? "-", v.sSt || "empty"),
+    r("DR0..DR15", v.dr   ?? "0.0 (zero)",  st, v.f || "", v.nsD ?? "-", v.nsSt || "empty", v.sD ?? "-", v.sSt || "empty"),
+    r("FPU制御*",  v.fpu  ?? "DPSW=0100",   st, v.f || "", v.nsF ?? "-", v.nsSt || "empty", v.sF ?? "-", v.sSt || "empty"),
+  ];
+
+  // Saved snapshot constants used across scenarios
+  const NS_CTX_FULL = { ns1: "0x0000_1234", ns2: "0xABCD_0001", ns3: "NS値退避済", nsA: "0x0000_0010", nsD: "3.14159", nsF: "DPSW=0100" };
+  const S_CTX_FULL  = { s1: "0x0000_1234", s2: "0x5EC0_CAFE", s3: "S値退避済", sA: "0x00AA_5500", sD: "9.87654", sF: "DPSW=0104" };
+  const S_NSSC_CTX  = { ...S_CTX_FULL, s1: "0x0000_0010" };
+  const S_CTX_REL   = { s1: "(復元・解放)", s2: "(復元・解放)", s3: "(復元・解放)", sA: "(復元・解放)", sD: "(復元・解放)", sF: "(復元・解放)" };
+  const NS_CTX_REL  = { ns1: "(復元・解放)", ns2: "(復元・解放)", ns3: "(復元・解放)", nsA: "(復元・解放)", nsD: "(復元・解放)", nsF: "(復元・解放)" };
+
+  const SCENARIOS = [
+    // =========================================================================
+    // 1. リセット起動
+    // =========================================================================
+    {
+      id: "reset",
+      label: "1. リセット起動",
+      summary: "リセット直後は必ず Root (WID=0) で起動します。Root は自ワールドと専用レジスタだけ設定し、Secure → Non-secure の順に遷移して各ワールドが自身の ISP / INTB を独立に初期化し、最後に NS が共通レジスタの USP を設定します。",
+      shortSteps: ["リセット解除", "Root初期化", "S起動枠積載", "TRRTE→S", "S自己初期化", "TRCALL#0→RT", "NS起動枠積載", "TRRTE→NS", "NS自己初期化"],
+      steps: [
+        {
+          isReset: true,
+          title: "ハードウェアリセット解除（Root 起動）",
+          actor: "HW 自動", actorKind: "HW", wid: [0, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RST", to: "RT", label: "リセット" },
+          desc: [
+            "RXv3e は TrustZone と異なり、必ず Root ワールド (WID=0)",
+            "から実行を開始します。リセット直後は Flat-Project 動作。",
+          ],
+          changes: [
+            ["HW", "WID = 0(Root), PM=0, U=0, I=0, IPL=00"],
+            ["HW", "ISP_*=0, USP=0, TRCTB=WINTB=8000_0000"],
+            ["HW", "PC = *(0xFFFF_FFFC) = 0xFFF0_0000"],
+            ["HW", "EXTB_TR/S=FFFF_FF80, EXTB_NS=7FFF_FF80, PRTZC=0, AAS.NS=0"],
+          ],
+          psw: "IPL=00 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0000", pcHi: "HW",
+          cfg: "PRTZC=0 / AAS.NS=0 (Flat)",
+          sau: "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000",
+          banked: makeBanked(0, { ispS: "0000_0000", ispNS: "0000_0000", intbTR: "(不定)", intbS: "(不定)", intbNS: "(不定)", nsic: 0 }),
+          ispTrPtr: 0, ispTrStack: [], usp: "0000_0000",
+          rows: makeEmptyRows("clear", "", { r1: "(不定)", r2: "(不定)", r3: "(不定)", acc: "(不定)", dr: "(不定)", fpu: "DPSW=0100" }),
+          nest: ["(空: リセット直後)"],
+        },
+        {
+          title: "Root SW: Root 分・Root 専用レジスタのみ初期化",
+          actor: "Root SW", actorKind: "SW", wid: [0, 0, 0, 0],
+          arrow: { from: "RT", to: "LOCAL", label: "SW: Root 初期化" },
+          desc: [
+            "Root が設定するのは自ワールド分 (_TR) と Root 専用",
+            "(TRCTB/WINTB/IVC_TR) のみ。S/NS の ISP・INTB は各ワールドへ",
+            "遷移後に自身で設定するため未設定のまま（AAS.NS=1 は不可逆）。",
+          ],
+          changes: [
+            ["SW", `TRMVTC で TRCTB=${fmtAddr(TRCTB_BASE)}, WINTB=${fmtAddr(WINTB_BASE)}, IVC_TR.NSIC=1`],
+            ["SW", `MVTC で ISP_TR=8200_1000, INTB_TR=${fmtAddr(INTB_TR_BASE)}`],
+            ["SW", "CPSCU.PRTZCR.PRTZC=1, SAU.AAS.NS=1"],
+          ],
+          psw: "IPL=00 PM=0 U=0 I=0", pc: "0xFFF0_00A0", pcHi: "SW",
+          cfg: "PRTZC=1 / AAS.NS=1",
+          sau: "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000",
+          banked: makeBanked(ISP_TR_BASE, { ispS: "0000_0000", ispNS: "0000_0000", intbS: "(不定)", intbNS: "(不定)" }),
+          bankedHi: { ISP: [["TR", "SW"]], INTB: [["TR", "SW"]], IVC: [["TR", "SW"]] },
+          ispTrPtr: ISP_TR_BASE, ispTrStack: [], usp: "0000_0000",
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
+          nest: ["(空: Root のみ初期化完了)"],
+        },
+        {
+          title: "Root SW: Secure 起動枠を ISP_TR へ積載（I=0 必須）",
+          actor: "Root SW", actorKind: "SW", wid: [0, 1, 0, 0], widHi: "SW",
+          arrow: { from: "RT", to: "LOCAL", label: "SW: S 枠積載" },
+          desc: [
+            "まず Secure のスタートアップ (0xFFF2_0000) を起動。",
+            "ISP_S=0000_0000 のため PSW.I=0 (割込禁止) で遷移します。",
+          ],
+          changes: [
+            ["SW", "ISP_TR: 8200_1000 -> 8200_0FF8 (8B push)"],
+            ["SW", "push PSW_s(IPL=00,I=0), PC_s=0xFFF2_0000"],
+            ["SW", "WID.BWID = 1(S)"],
+          ],
+          warning: "ISP_S=0 のため PSW.I=0 で遷移必須（割込を受けると暴走）！", warnKind: "warn",
+          psw: "IPL=00 PM=0 U=0 I=0", pc: "0xFFF0_00C4", pcHi: "SW",
+          cfg: "PRTZC=1 / AAS.NS=1",
+          sau: "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000",
+          banked: makeBanked(0x82000FF8, { ispS: "0000_0000", ispNS: "0000_0000", intbS: "(不定)", intbNS: "(不定)" }),
+          bankedHi: { ISP: [["TR", "SW"]] },
+          ispTrPtr: 0x82000FF8, usp: "0000_0000",
+          ispTrStack: [
+            [0x82000FF8, "PC_s    = 0xFFF2_0000", "SW"],
+            [0x82000FFC, "PSW_s   = IPL=00 I=0", "SW"],
+          ],
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
+          nest: ["(S 初期化起動前)"],
+        },
+        {
+          title: "TRRTE 実行（HW: Secure ワールド初回起動）",
+          actor: "HW 自動", actorKind: "HW", wid: [1, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RT", to: "S", label: "TRRTE\n(WID→1)" },
+          desc: [
+            "HW が ISP_TR から PC_s / PSW_s(I=0) を pop し Secure へ。",
+            "この時点ではまだ ISP_S=0000_0000 / INTB_S=(不定) です。",
+          ],
+          changes: [
+            ["HW", "ISP_TR pop: PC_s=0xFFF2_0000, PSW_s(I=0)"],
+            ["HW", "ISP_TR: 8200_0FF8 -> 8200_1000 (空)"],
+            ["HW", "WID: WID=1(S), BWID=0, LI=0"],
+          ],
+          psw: "IPL=00 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF2_0000", pcHi: "HW",
+          cfg: "PRTZC=1 / AAS.NS=1",
+          sau: "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000",
+          banked: makeBanked(ISP_TR_BASE, { ispS: "0000_0000", ispNS: "0000_0000", intbS: "(不定)", intbNS: "(不定)" }),
+          bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: ISP_TR_BASE, ispTrStack: [], usp: "0000_0000",
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
+          nest: ["(S スタートアップ実行中)"],
+        },
+        {
+          title: "Secure SW: 自身で ISP_S / INTB_S を初期化",
+          actor: "S SW", actorKind: "S", wid: [1, 0, 0, 0],
+          desc: [
+            "Secure ワールド自身が MVTC で ISP_S と INTB_S を確定。",
+            "※ Root が S のスタック番地を知らなくても起動可能です。",
+            "※ IVC_S は R のみのため、必要な設定は Root 側で実施済。",
+          ],
+          changes: [
+            ["S", "MVTC #0x8200_3000, ISP (ISP_S が初めて確定)"],
+            ["S", `MVTC #0x${fmtAddr(INTB_S_BASE)}, INTB (INTB_S が初めて確定)`],
+          ],
+          psw: "IPL=00 PM=0 U=0 I=0", pc: "0xFFF2_0028", pcHi: "S",
+          cfg: "PRTZC=1 / AAS.NS=1",
+          sau: "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000",
+          banked: makeBanked(ISP_TR_BASE, { ispNS: "0000_0000", intbNS: "(不定)" }),
+          bankedHi: { ISP: [["S", "S"]], INTB: [["S", "S"]] },
+          ispTrPtr: ISP_TR_BASE, ispTrStack: [], usp: "0000_0000",
+          rows: makeEmptyRows("s", "S", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
+          nest: ["(S 初期化完了 → Root へ復帰前)"],
+        },
+        {
+          title: "TRCALL #0 実行（HW: S 初期化完了で Root 復帰）",
+          actor: "HW 自動", actorKind: "HW", wid: [0, 1, 0, 0], widHi: "HW",
+          arrow: { from: "S", to: "RT", label: "TRCALL #0\n(初期化完了)" },
+          desc: [
+            "Secure の初期化完了を Root へ通知（起動中フラグで次ワールド起動へ分岐）。",
+            "HW が ISP_TR に 8B push し Root へ戻ります。",
+          ],
+          changes: [
+            ["HW", "WID: BWI=0, BWID=1(S), WID=0(Root)"],
+            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (8B push)"],
+            ["HW", "PC = *(TRCTB+0*4) = 0xFFF0_0680"],
+          ],
+          lookup: { tbl: "TRCTB", key: 0, who: "S", tok: "#0", kind: "HW" },
+          psw: "IPL=00 PM=0 U=0 I=0", pc: "0xFFF0_0680", pcHi: "HW",
+          cfg: "PRTZC=1 / AAS.NS=1",
+          sau: "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000",
+          banked: makeBanked(0x82000FF8, { ispNS: "0000_0000", intbNS: "(不定)" }),
+          bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FF8, usp: "0000_0000",
+          ispTrStack: [
+            [0x82000FF8, "PC_s+4  = 0xFFF2_002C", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=00 I=0", "HW"],
+          ],
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
+          nest: ["(S 初期化完了 → NS 起動へ)"],
+        },
+        {
+          title: "Root SW: 8B 破棄し NS 起動枠を積載（I=0 必須）",
+          actor: "Root SW", actorKind: "SW", wid: [0, 2, 0, 0], widHi: "SW",
+          arrow: { from: "RT", to: "LOCAL", label: "SW: NS 枠積載" },
+          desc: [
+            "TRCALL #0 が積んだ 8B を破棄し、Non-secure の起動枠",
+            "(0x7FF1_0000, I=0) を push。WID.BWID=2(NS) を設定。",
+          ],
+          changes: [
+            ["SW", "ISP_TR: 8200_0FF8 -> 8200_1000 (破棄) -> 8200_0FF8"],
+            ["SW", "push PSW_ns(IPL=00,I=0), PC_ns=0x7FF1_0000"],
+            ["SW", "WID.BWID = 2(NS)"],
+          ],
+          warning: "ISP_NS=0 のため PSW.I=0 で NS 宛割込を抑止（NSIC=1 のため IPR>=16 の S 宛割込は ISP_TR/ISP_S 経由で受付可）", warnKind: "warn",
+          psw: "IPL=00 PM=0 U=0 I=0", pc: "0xFFF0_00E8", pcHi: "SW",
+          cfg: "PRTZC=1 / AAS.NS=1",
+          sau: "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000",
+          banked: makeBanked(0x82000FF8, { ispNS: "0000_0000", intbNS: "(不定)" }),
+          bankedHi: { ISP: [["TR", "SW"]] },
+          ispTrPtr: 0x82000FF8, usp: "0000_0000",
+          ispTrStack: [
+            [0x82000FF8, "PC_ns   = 0x7FF1_0000", "SW"],
+            [0x82000FFC, "PSW_ns  = IPL=00 I=0", "SW"],
+          ],
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
+          nest: ["(NS 初期化起動前)"],
+        },
+        {
+          title: "TRRTE 実行（HW: Non-secure ワールド初回起動）",
+          actor: "HW 自動", actorKind: "HW", wid: [2, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RT", to: "NS", label: "TRRTE\n(WID→2)" },
+          desc: [
+            "HW が ISP_TR から PC_ns / PSW_ns(I=0) を pop し NS へ。",
+            "この時点ではまだ ISP_NS=0000_0000 / INTB_NS=(不定) です。",
+          ],
+          changes: [
+            ["HW", "ISP_TR pop: PC_ns=0x7FF1_0000, PSW_ns(I=0)"],
+            ["HW", "ISP_TR: 8200_0FF8 -> 8200_1000 (空)"],
+            ["HW", "PSW &= 0xEFFF_FFFF / WID=2(NS), BWID=0, LI=0"],
+          ],
+          psw: "IPL=00 PM=0 U=0 I=0", pswHi: "HW", pc: "0x7FF1_0000", pcHi: "HW",
+          cfg: "PRTZC=1 / AAS.NS=1",
+          sau: "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000",
+          banked: makeBanked(ISP_TR_BASE, { ispNS: "0000_0000", intbNS: "(不定)" }),
+          bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: ISP_TR_BASE, ispTrStack: [], usp: "0000_0000",
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
+          nest: ["(NS スタートアップ実行中)"],
+        },
+        {
+          title: "NS SW: 自身で ISP_NS / INTB_NS / USP を確定し割込許可",
+          actor: "NS SW", actorKind: "NS", wid: [2, 0, 0, 0],
+          desc: [
+            "NS ワールド自身が MVTC で ISP_NS / INTB_NS / USP を確定し、",
+            "最後に IPL=04・PSW.I=1 で割込許可して OS が通常動作へ。",
+            "※ これで 3 ワールドすべての独立初期化が完了します。",
+          ],
+          changes: [
+            ["NS", "MVTC #0x0200_5000, ISP (ISP_NS が初めて確定)"],
+            ["NS", `MVTC #0x${fmtAddr(INTB_NS_BASE)}, INTB (INTB_NS が初めて確定)`],
+            ["NS", "MVTC #0x0200_7000, USP / PSW(IPL=04, I=1)"],
+          ],
+          psw: "IPL=04 PM=0 U=0 I=1", pswHi: "NS", pc: "0x7FF1_0030", pcHi: "NS",
+          cfg: "PRTZC=1 / AAS.NS=1",
+          sau: "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000",
+          banked: makeBanked(ISP_TR_BASE),
+          bankedHi: { ISP: [["NS", "NS"]], INTB: [["NS", "NS"]] },
+          ispTrPtr: ISP_TR_BASE, ispTrStack: [], usp: "0200_7000",
+          rows: makeEmptyRows("ns", "NS", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
+          nest: ["(空: 全ワールド初期化完了・通常 NS 実行)"],
+        },
+      ],
+    },
+
+    // =========================================================================
+    // 2. SSC (NS -> S -> NS)
+    // =========================================================================
+    {
+      id: "ssc",
+      label: "2. SSC (NS→S)",
+      summary: "Non-secure が Secure のサービスを呼ぶ基本往復（SSC）です。NS は番号（#1 / id=0）だけ渡し、Root が NS 値を RAM[NS_CTX] へ退避・クリアして S へ渡し、完了後は S の秘密値を消して NS 値を復元します。",
+      shortSteps: ["NS呼出直前", "TRCALL#1→RT", "NS退避・S枠", "TRRTE→S", "S処理完了", "TRCALL#0→RT", "NS復元", "TRRTE→NS"],
+      steps: [
+        {
+          title: "NS 実行中（SSC 呼び出し直前）",
+          actor: "NS SW", actorKind: "NS", wid: [2, 0, 0, 0],
+          desc: [
+            "Non-secure がサービス番号 id=0 と引数 R1=0x1234 を用意し、",
+            "TRCALL #1 を実行する直前（S の関数番地は知らない）。",
+          ],
+          changes: [
+            ["NS", "R1=0x1234 (SSC引数), サービスID=0 (仮 / 渡し方は規約依存)"],
+            ["NS", "DR0=3.14159, DPSW=0x0000_0100"],
+          ],
+          lookup: { tbl: "TRCTB", key: 1, who: "NS", tok: "#1 / id=0", kind: "HW", preview: true },
+          psw: "IPL=04 PM=0 U=0 I=1", pc: "0x7FF1_0120",
+          banked: makeBanked(ISP_TR_BASE), ispTrPtr: ISP_TR_BASE, ispTrStack: [],
+          rows: makeEmptyRows("ns", "NS", { r1: "0x0000_1234", r2: "0xABCD_0001", acc: "0x0000_0010", dr: "3.14159" }),
+          nest: ["(空: 通常 NS 実行)"],
+        },
+        {
+          title: "TRCALL #1 実行（HW 自動遷移）",
+          actor: "HW 自動", actorKind: "HW", wid: [0, 2, 0, 1], widHi: "HW",
+          arrow: { from: "NS", to: "RT", label: "TRCALL #1\n(SSC)" },
+          desc: [
+            "HW が WID と PC/PSW のみ退避し Root へ遷移。",
+            "共有レジスタは HW ではクリアされないため DIRTY 状態。",
+          ],
+          changes: [
+            ["HW", "WID: BWI=1, BWID=2(NS), WID=0(Root)"],
+            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (8B push)"],
+            ["HW", "PSW.I=0, U=0, PM=0 / PC=*(TRCTB+1*4)=0xFFF0_0400"],
+          ],
+          lookup: { tbl: "TRCTB", key: 1, who: "NS", tok: "#1 / id=0", kind: "HW" },
+          warning: "DIRTY: 共有レジスタ LIVE に NS 値が未退避で残存！", warnKind: "danger",
+          psw: "IPL=04 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0400", pcHi: "HW",
+          banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("dirty", "NS", { r1: "0x0000_1234", r2: "0xABCD_0001", r3: "NS値残存!", acc: "0x0000_0010", dr: "3.14159", f: "!!" }),
+          nest: ["(遷移受付中: TRCALL #1)"],
+        },
+        {
+          title: "Root SW: NS 退避・クリア・S 枠を ISP_TR 積載",
+          actor: "Root SW", actorKind: "SW", wid: [0, 1, 0, 1], widHi: "SW",
+          arrow: { from: "RT", to: "LOCAL", label: "SW: 退避 & 積載" },
+          desc: [
+            "NS 値を RAM[NS_CTX] へ退避し、R1(引数) 以外を 0 クリア。",
+            "Secure 入口 PC_s / PSW_s を ISP_TR へ積み、BWID=1 に設定。",
+          ],
+          changes: [
+            ["SW", "BWID=2確認 → id=0範囲検査 → *(SSC_API_TBL+0*4)=0xFFF2_0200"],
+            ["SW", "LIVE -> RAM[NS_CTX] / R1以外 0クリア"],
+            ["SW", "Nest[#0] = SSC (NS->S, ret 0x7FF1_0124)"],
+            ["SW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 / BWID=1(S)"],
+          ],
+          lookup: { tbl: "SSC_API_TBL", key: 0, prevTbl: "TRCTB", prevKey: 1, who: "NS", tok: "#1 / id=0", kind: "SW" },
+          psw: "IPL=04 PM=0 U=0 I=0", pc: "0xFFF0_0460", pcHi: "SW",
+          banked: makeBanked(0x82000FF0), bankedHi: { ISP: [["TR", "SW"]] },
+          ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_s    = 0xFFF2_0200", "SW"],
+            [0x82000FF4, "PSW_s   = IPL=04 I=1", "SW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: [
+            r("R1 (arg)",  "0x0000_1234", "sw",    "->NS", NS_CTX_FULL.ns1, "active_save", "-", "empty"),
+            r("R2",        "0x0000_0000", "clear", "->NS", NS_CTX_FULL.ns2, "active_save", "-", "empty"),
+            r("R3..R15",   "0x0000_0000", "clear", "->NS", NS_CTX_FULL.ns3, "active_save", "-", "empty"),
+            r("ACC0 / 1",  "0x0000_0000", "clear", "->NS", NS_CTX_FULL.nsA, "active_save", "-", "empty"),
+            r("DR0..DR15", "0.0 (zero)",  "clear", "->NS", NS_CTX_FULL.nsD, "active_save", "-", "empty"),
+            r("FPU制御*",  "DPSW=0100",   "clear", "->NS", NS_CTX_FULL.nsF, "active_save", "-", "empty"),
+          ],
+          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"], nestHi: true,
+        },
+        {
+          title: "TRRTE 実行（HW: Secure へ遷移）",
+          actor: "HW 自動", actorKind: "HW", wid: [1, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RT", to: "S", label: "TRRTE\n(WID→1)" },
+          desc: [
+            "ISP_TR から PC_s / PSW_s を pop して Secure へ遷移。",
+            "NS 側の元の値は RAM[NS_CTX] に安全に退避済み。",
+          ],
+          changes: [
+            ["HW", "ISP_TR pop: PC_s=0xFFF2_0200, PSW_s(I=1)"],
+            ["HW", "ISP_TR: 8200_0FF0 -> 8200_0FF8"],
+            ["HW", "WID: WID=1(S), BWID=0, BWI=0, LI=0"],
+          ],
+          psw: "IPL=04 PM=0 U=0 I=1", pswHi: "HW", pc: "0xFFF2_0200", pcHi: "HW",
+          banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("clear", "", { r1: "0x0000_1234", r3: "0x0000_0000", dr: "0.0 (zero)", ...NS_CTX_FULL, nsSt: "saved" }),
+          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"],
+        },
+        {
+          title: "Secure 処理完了（戻り値 R1=0x0000_0000=OK）",
+          actor: "S SW", actorKind: "S", wid: [1, 0, 0, 0],
+          desc: [
+            "Secure サービスが秘密値 R2=0x5EC0_CAFE で処理を実行し、",
+            "結果 R1=0x0000_0000 を用意して TRCALL #0 (完了通知) 直前。",
+          ],
+          changes: [
+            ["S", "R1=0x0000_0000 (戻り値OK), R2=0x5EC0_CAFE"],
+            ["S", "DR0=9.87654 (内部計算の残存値)"],
+          ],
+          psw: "IPL=04 PM=0 U=0 I=1", pc: "0xFFF2_0280", pcHi: "S",
+          banked: makeBanked(0x82000FF8), ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("s", "S", { r2: "0x5EC0_CAFE", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", ...NS_CTX_FULL, nsSt: "saved" }),
+          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"],
+        },
+        {
+          title: "TRCALL #0 実行（HW: SSC 完了で Root 復帰）",
+          actor: "HW 自動", actorKind: "HW", wid: [0, 1, 0, 1], widHi: "HW",
+          arrow: { from: "S", to: "RT", label: "TRCALL #0\n(SSC完了)" },
+          desc: [
+            "HW が Root へ戻り ISP_TR へ 8B push。",
+            "※ まだ LIVE に Secure の秘密値が残存！",
+          ],
+          changes: [
+            ["HW", "WID: BWI=1, BWID=1(S), WID=0(Root)"],
+            ["HW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 (8B push)"],
+            ["HW", "PC=*(TRCTB+0*4)=0xFFF0_0680"],
+          ],
+          lookup: { tbl: "TRCTB", key: 0, who: "S", tok: "#0", kind: "HW" },
+          warning: "機密漏えい注意: R2/DR0 の S 値を必ずクリアしてから NS へ戻す！", warnKind: "danger",
+          psw: "IPL=04 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0680", pcHi: "HW",
+          banked: makeBanked(0x82000FF0), bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_s+4  = 0xFFF2_0284", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=04 I=1", "HW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("dirty", "S", { r2: "0x5EC0_CAFE", r3: "S値残存!", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", f: "!!", ...NS_CTX_FULL, nsSt: "saved" }),
+          nest: ["#0 SSC 完了(次Stepでpop)"],
+        },
+        {
+          title: "Root SW: 破棄・NS_CTX 復元・BWID=2 設定",
+          actor: "Root SW", actorKind: "SW", wid: [0, 2, 0, 1], widHi: "SW",
+          arrow: { from: "RT", to: "LOCAL", label: "SW: 復元 & BWID=2" },
+          desc: [
+            "TRCALL #0 が積んだ 8B を破棄し、RAM[NS_CTX] を復元。",
+            "戻り値 R1 は上書きせずパススルー、BWID=2(NS) を設定。",
+          ],
+          changes: [
+            ["SW", "ISP_TR: 8200_0FF0 -> 8200_0FF8 (8B 破棄)"],
+            ["SW", "RAM[NS_CTX] -> LIVE 復元 (R1は戻り値維持)"],
+            ["SW", "WID.BWID = 2(NS) / Nest[#0] pop"],
+          ],
+          psw: "IPL=04 PM=0 U=0 I=0", pc: "0xFFF0_06B4", pcHi: "SW",
+          banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "SW"]] },
+          ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: [
+            r("R1 (ret)",  "0x0000_0000", "sw",       "",     NS_CTX_REL.ns1, "active_restore", "-", "empty"),
+            r("R2",        "0xABCD_0001", "restored", "<-NS", NS_CTX_REL.ns2, "active_restore", "-", "empty"),
+            r("R3..R15",   "NS値復元済",   "restored", "<-NS", NS_CTX_REL.ns3, "active_restore", "-", "empty"),
+            r("ACC0 / 1",  "0x0000_0010", "restored", "<-NS", NS_CTX_REL.nsA, "active_restore", "-", "empty"),
+            r("DR0..DR15", "3.14159",     "restored", "<-NS", NS_CTX_REL.nsD, "active_restore", "-", "empty"),
+            r("FPU制御*",  "DPSW=0100",   "restored", "<-NS", NS_CTX_REL.nsF, "active_restore", "-", "empty"),
+          ],
+          nest: ["(空: 次StepでNS復帰)"], nestHi: true,
+        },
+        {
+          title: "TRRTE 実行（HW: NS へ復帰・SSC 完了）",
+          actor: "HW 自動", actorKind: "HW", wid: [2, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RT", to: "NS", label: "TRRTE\n(NS復帰)" },
+          desc: [
+            "HW が PC_ns+4 / PSW_ns を pop し、IPL[4]=0 マスクして",
+            "NS 側へ安全に復帰。ISP_TR も空に戻ります。",
+          ],
+          changes: [
+            ["HW", "ISP_TR pop: PC_ns+4=0x7FF1_0124, PSW_ns"],
+            ["HW", "ISP_TR: 8200_0FF8 -> 8200_1000 (空)"],
+            ["HW", "PSW &= 0xEFFF_FFFF / WID=2(NS), LI=0"],
+          ],
+          psw: "IPL=04 PM=0 U=0 I=1", pswHi: "HW", pc: "0x7FF1_0124", pcHi: "HW",
+          banked: makeBanked(ISP_TR_BASE), bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: ISP_TR_BASE, ispTrStack: [],
+          rows: makeEmptyRows("ns", "NS", { r2: "0xABCD_0001", r3: "NS値復元済", acc: "0x0000_0010", dr: "3.14159" }),
+          nest: ["(空: 通常 NS 実行)"],
+        },
+      ],
+    },
+
+    // =========================================================================
+    // 3. NSSC (S -> NS -> S) ※ IPL[4] マスクを明示！
+    // =========================================================================
+    {
+      id: "nssc",
+      label: "3. NSSC (S→NS)",
+      summary: "Secure が NS の補助処理を呼ぶ基本往復（NSSC）です。Root が S の秘密値を RAM[S_CTX] へ退避・クリアして NS へ渡します。NS 遷移の TRRTE で IPL[4] が強制 0 マスクされ、S 復帰時に IPL=18 が復元されます。",
+      shortSteps: ["S呼出直前", "TRCALL#2→RT", "S退避・NS枠", "TRRTE→NS", "TRCALL#0→RT", "S復元", "TRRTE→S"],
+      steps: [
+        {
+          title: "Secure 実行中（NSSC 呼び出し直前）",
+          actor: "S SW", actorKind: "S", wid: [1, 0, 0, 0],
+          desc: [
+            "Secure が IPL=18 (0x12, bit4=1) の状態で、",
+            "NS の補助処理を呼ぶ TRCALL #2 (NSSC) を実行する直前。",
+          ],
+          changes: [
+            ["S", "PSW.IPL = 18 (12h: NS上限15超え!), サービスID=0 (仮)"],
+            ["S", "R2=0x5EC0_CAFE (秘密データ), DR0=9.87654"],
+          ],
+          lookup: { tbl: "TRCTB", key: 2, who: "S", tok: "#2 / id=0", kind: "HW", preview: true },
+          psw: "IPL=18 PM=0 U=0 I=1", pc: "0xFFF2_0500",
+          banked: makeBanked(ISP_TR_BASE), ispTrPtr: ISP_TR_BASE, ispTrStack: [],
+          rows: makeEmptyRows("s", "S", { r1: "0x0000_0010", r2: "0x5EC0_CAFE", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104" }),
+          nest: ["(空: 通常 S 実行)"],
+        },
+        {
+          title: "TRCALL #2 実行（HW 自動遷移）",
+          actor: "HW 自動", actorKind: "HW", wid: [0, 1, 0, 1], widHi: "HW",
+          arrow: { from: "S", to: "RT", label: "TRCALL #2\n(NSSC)" },
+          desc: [
+            "HW が WID と PC_s+4 / PSW_s(IPL=18) を ISP_TR へ退避し、",
+            "Root ワールドへ遷移。LIVE には秘密値が残存。",
+          ],
+          changes: [
+            ["HW", "WID: BWI=1, BWID=1(S), WID=0(Root)"],
+            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (8B push)"],
+            ["HW", "PC=*(TRCTB+2*4)=0xFFF0_0500, PSW.I=0"],
+          ],
+          lookup: { tbl: "TRCTB", key: 2, who: "S", tok: "#2 / id=0", kind: "HW" },
+          warning: "機密漏えい注意: S の秘密値・FPU 値が LIVE に残存！", warnKind: "danger",
+          psw: "IPL=18 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0500", pcHi: "HW",
+          banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("dirty", "S", { r1: "0x0000_0010", r2: "0x5EC0_CAFE", r3: "S値残存!", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", f: "!!" }),
+          nest: ["(遷移受付中: TRCALL #2)"],
+        },
+        {
+          title: "Root SW: S 退避・0クリア・NS 枠積載",
+          actor: "Root SW", actorKind: "SW", wid: [0, 2, 0, 1], widHi: "SW",
+          arrow: { from: "RT", to: "LOCAL", label: "SW: 退避 & 積載" },
+          desc: [
+            "S の秘密値を RAM[S_CTX] へ退避し、LIVE を 0 クリア。",
+            "故意に IPL=18 の PSW_ns を積んで TRRTE のマスク動作も確認。",
+          ],
+          changes: [
+            ["SW", "BWID=1確認 → id=0範囲検査 → *(NSSC_API_TBL+0*4)=0x7FF1_0800"],
+            ["SW", "LIVE -> RAM[S_CTX] / R1以外 0クリア"],
+            ["SW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 (PC_ns/PSW_ns)"],
+            ["SW", "WID.BWID=2(NS), Nest[#0] = NSSC (S->NS)"],
+          ],
+          lookup: { tbl: "NSSC_API_TBL", key: 0, prevTbl: "TRCTB", prevKey: 2, who: "S", tok: "#2 / id=0", kind: "SW" },
+          psw: "IPL=18 PM=0 U=0 I=0", pc: "0xFFF0_0548", pcHi: "SW",
+          banked: makeBanked(0x82000FF0), bankedHi: { ISP: [["TR", "SW"]] },
+          ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_ns   = 0x7FF1_0800", "SW"],
+            [0x82000FF4, "PSW_ns  = IPL=18 I=1", "SW"],
+            [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+          ],
+          rows: [
+            r("R1 (arg)",  "0x0000_0010", "sw",    "->S", "-", "empty", "0x0000_0010", "active_save"),
+            r("R2",        "0x0000_0000", "clear", "->S", "-", "empty", S_CTX_FULL.s2, "active_save"),
+            r("R3..R15",   "0x0000_0000", "clear", "->S", "-", "empty", S_CTX_FULL.s3, "active_save"),
+            r("ACC0 / 1",  "0x0000_0000", "clear", "->S", "-", "empty", S_CTX_FULL.sA, "active_save"),
+            r("DR0..DR15", "0.0 (zero)",  "clear", "->S", "-", "empty", S_CTX_FULL.sD, "active_save"),
+            r("FPU制御*",  "DPSW=0100",   "clear", "->S", "-", "empty", S_CTX_FULL.sF, "active_save"),
+          ],
+          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504)"], nestHi: true,
+        },
+        {
+          title: "TRRTE 実行（HW: NS へ遷移 & IPL[4] マスク!）",
+          actor: "HW 自動", actorKind: "HW", wid: [2, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RT", to: "NS", label: "TRRTE\n(IPL[4]=0)" },
+          desc: [
+            "WID.BWID==2 のため、HW が PSW &= 0xEFFF_FFFF を実行。",
+            "スタック上の IPL=18 (12h) は IPL=02 (02h) へ強制マスク！",
+          ],
+          changes: [
+            ["HW", "ISP_TR pop: PC_ns=0x7FF1_0800, PSW_ns"],
+            ["HW", "ISP_TR: 8200_0FF0 -> 8200_0FF8"],
+            ["HW", "PSW.IPL: 18(12h) -> 2(02h) ※bit4強制0!"],
+            ["HW", "WID: WID=2(NS), BWID=0, LI=0"],
+          ],
+          warning: "重要: NS は IPL 16..31 を持てないため HW が自動マスク！", warnKind: "warn",
+          psw: "IPL=02 PM=0 U=0 I=1", pswHi: "HW", pc: "0x7FF1_0800", pcHi: "HW",
+          banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("clear", "", { r1: "0x0000_0010", r3: "0x0000_0000", dr: "0.0 (zero)", ...S_CTX_FULL, s1: "0x0000_0010", sSt: "saved" }),
+          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504)"],
+        },
+        {
+          title: "NS 補助処理完了 → TRCALL #0 で Root 復帰",
+          actor: "HW 自動", actorKind: "HW", wid: [0, 2, 0, 1], widHi: "HW",
+          arrow: { from: "NS", to: "RT", label: "TRCALL #0\n(NSSC完了)" },
+          desc: [
+            "NS 側のコールバック完了後、TRCALL #0 で Root へ戻る。",
+            "※ まだ WID.BWID=2(NS) なので次Stepで 1(S) に戻す。",
+          ],
+          changes: [
+            ["HW", "WID: BWI=1, BWID=2(NS), WID=0(Root)"],
+            ["HW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 (8B push)"],
+            ["HW", "PC=*(TRCTB+0*4)=0xFFF0_0680, PSW.I=0"],
+          ],
+          lookup: { tbl: "TRCTB", key: 0, who: "NS", tok: "#0", kind: "HW" },
+          psw: "IPL=02 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0680", pcHi: "HW",
+          banked: makeBanked(0x82000FF0), bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_ns+4 = 0x7FF1_0844", "HW"],
+            [0x82000FF4, "PSW_ns  = IPL=02 I=1", "HW"],
+            [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("dirty", "NS", { r1: "0x0000_0001", r2: "0x0000_7777", r3: "NS値残存!", f: "!!", ...S_CTX_FULL, s1: "0x0000_0010", sSt: "saved" }),
+          nest: ["#0 NSSC 完了(次Stepでpop)"],
+        },
+        {
+          title: "Root SW: 破棄・S_CTX 復元・BWID=1 設定",
+          actor: "Root SW", actorKind: "SW", wid: [0, 1, 0, 1], widHi: "SW",
+          arrow: { from: "RT", to: "LOCAL", label: "SW: 復元 & BWID=1" },
+          desc: [
+            "TRCALL #0 の 8B を破棄し、RAM[S_CTX] から全復元。",
+            "WID.BWID=1(S) に設定して TRRTE に備えます。",
+          ],
+          changes: [
+            ["SW", "ISP_TR: 8200_0FF0 -> 8200_0FF8 (8B 破棄)"],
+            ["SW", "RAM[S_CTX] -> LIVE 完全復元 & 解放"],
+            ["SW", "WID.BWID = 1(S) / Nest[#0] pop"],
+          ],
+          psw: "IPL=02 PM=0 U=0 I=0", pc: "0xFFF0_06B4", pcHi: "SW",
+          banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "SW"]] },
+          ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+          ],
+          rows: [
+            r("R1 (arg)",  "0x0000_0010", "restored", "<-S", "-", "empty", S_CTX_REL.s1, "active_restore"),
+            r("R2",        "0x5EC0_CAFE", "restored", "<-S", "-", "empty", S_CTX_REL.s2, "active_restore"),
+            r("R3..R15",   "S値復元済",    "restored", "<-S", "-", "empty", S_CTX_REL.s3, "active_restore"),
+            r("ACC0 / 1",  "0x00AA_5500", "restored", "<-S", "-", "empty", S_CTX_REL.sA, "active_restore"),
+            r("DR0..DR15", "9.87654",     "restored", "<-S", "-", "empty", S_CTX_REL.sD, "active_restore"),
+            r("FPU制御*",  "DPSW=0104",   "restored", "<-S", "-", "empty", S_CTX_REL.sF, "active_restore"),
+          ],
+          nest: ["(空: 次StepでS復帰)"], nestHi: true,
+        },
+        {
+          title: "TRRTE 実行（HW: Secure へ復帰・IPL=18 も復元）",
+          actor: "HW 自動", actorKind: "HW", wid: [1, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RT", to: "S", label: "TRRTE\n(S復帰)" },
+          desc: [
+            "Secure 復帰のため IPL[4] はマスクされず、",
+            "元の PSW.IPL=18・秘密データ・FPU 値が完全復帰！",
+          ],
+          changes: [
+            ["HW", "ISP_TR pop: PC_s+4=0xFFF2_0504, PSW_s(IPL=18)"],
+            ["HW", "ISP_TR: 8200_0FF8 -> 8200_1000 (空)"],
+            ["HW", "WID: WID=1(S), BWID=0, LI=0"],
+          ],
+          psw: "IPL=18 PM=0 U=0 I=1", pswHi: "HW", pc: "0xFFF2_0504", pcHi: "HW",
+          banked: makeBanked(ISP_TR_BASE), bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: ISP_TR_BASE, ispTrStack: [],
+          rows: makeEmptyRows("s", "S", { r1: "0x0000_0010", r2: "0x5EC0_CAFE", r3: "S値復元済", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104" }),
+          nest: ["(空: 通常 S 実行)"],
+        },
+      ],
+    },
+
+    // =========================================================================
+    // 4. SSC中 NS割込（レビュー反映・厳密13ステップ）
+    // =========================================================================
+    {
+      id: "ssc_ns_irq",
+      label: "4. SSC中 NS割込",
+      summary: "NS が SSC で S を実行している最中に、NS 宛割込 (vec=28) が割り込む複合パターンです。S→NS の直接遷移はできないため、Root が NS_CTX と S_CTX の両方を RAM に隔離し「NS割込処理 → S再開」の順に戻します。",
+      shortSteps: ["NS呼出直前", "TRCALL#1→RT", "NS退避・S枠", "TRRTE→S", "S機密処理中", "NS割込→RT", "S値退避", "NS割込枠積載", "TRRTE→NS", "NS割込処理", "TRCALL#0→RT", "S値復元", "TRRTE→S再開"],
+      steps: [
+        {
+          title: "NS 実行中（SSC 呼び出し直前）",
+          actor: "NS SW", actorKind: "NS", wid: [2, 0, 0, 0],
+          desc: [
+            "Non-secure ワールド (PM=0) で動作中。",
+            "引数 R1=0x1234 を設定し、TRCALL #1 (SSC) 直前。",
+            "RAM 上のバックアップ (NS_CTX / S_CTX) は空。",
+          ],
+          changes: [
+            ["NS", "R1=0x1234 (SSC引数), R2=0xABCD_0001, サービスID=0 (仮)"],
+            ["NS", "DR0=3.14159, DPSW=0x0000_0100 (DDN=1)"],
+          ],
+          lookup: { tbl: "TRCTB", key: 1, who: "NS", tok: "#1 / id=0", kind: "HW", preview: true },
+          psw: "IPL=04 PM=0 U=0 I=1", pc: "0x7FF1_0120",
+          banked: makeBanked(ISP_TR_BASE), ispTrPtr: ISP_TR_BASE, ispTrStack: [],
+          rows: makeEmptyRows("ns", "NS", { r1: "0x0000_1234", r2: "0xABCD_0001", acc: "0x0000_0010", dr: "3.14159" }),
+          nest: ["(空: 通常 NS 実行)"],
+        },
+        {
+          title: "TRCALL #1 実行（HW 自動遷移）",
+          actor: "HW 自動", actorKind: "HW", wid: [0, 2, 0, 1], widHi: "HW",
+          arrow: { from: "NS", to: "RT", label: "TRCALL #1\n(SSC)" },
+          desc: [
+            "HW が WID と PC/PSW のみ退避して Root へ遷移。",
+            "共有レジスタの LIVE 値は自動で消えないため未退避。",
+          ],
+          changes: [
+            ["HW", "WID: BWI=1, BWID=2(NS), WID=0(Root)"],
+            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (8B push)"],
+            ["HW", "PSW.I=0, U=0, PM=0"],
+            ["HW", "PC = *(TRCTB+1*4) = 0xFFF0_0400"],
+          ],
+          lookup: { tbl: "TRCTB", key: 1, who: "NS", tok: "#1 / id=0", kind: "HW" },
+          warning: "DIRTY: 共有レジスタ LIVE に NS 値が未退避で残存！", warnKind: "danger",
+          psw: "IPL=04 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0400", pcHi: "HW",
+          banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("dirty", "NS", { r1: "0x0000_1234", r2: "0xABCD_0001", r3: "NS値残存!", acc: "0x0000_0010", dr: "3.14159", f: "!!" }),
+          nest: ["(遷移受付中: TRCALL #1)"],
+        },
+        {
+          title: "Root SW: NS 退避・0クリア・S 遷移枠を準備",
+          actor: "Root SW", actorKind: "SW", wid: [0, 1, 0, 1], widHi: "SW",
+          arrow: { from: "RT", to: "LOCAL", label: "SW: 退避 & 枠準備" },
+          desc: [
+            "Root Monitor が NS 値を RAM[NS_CTX] へ退避しクリア。",
+            "さらに Secure へ TRRTE するための PC_s / PSW_s を",
+            "ISP_TR に push し、WID.BWID を 1(S) に設定する。",
+          ],
+          changes: [
+            ["SW", "BWID=2確認 → id=0範囲検査 → *(SSC_API_TBL+0*4)=0xFFF2_0200"],
+            ["SW", "LIVE -> RAM[NS_CTX] / 不要レジスタ 0 クリア"],
+            ["SW", "Nest[#0] = SSC (NS -> S) を記録"],
+            ["SW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 / BWID=1(S)"],
+          ],
+          lookup: { tbl: "SSC_API_TBL", key: 0, prevTbl: "TRCTB", prevKey: 1, who: "NS", tok: "#1 / id=0", kind: "SW" },
+          psw: "IPL=04 PM=0 U=0 I=0", pc: "0xFFF0_0460", pcHi: "SW",
+          banked: makeBanked(0x82000FF0), bankedHi: { ISP: [["TR", "SW"]] },
+          ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_s    = 0xFFF2_0200", "SW"],
+            [0x82000FF4, "PSW_s   = IPL=04 I=1", "SW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: [
+            r("R1 (arg)",  "0x0000_1234", "sw",    "->NS", NS_CTX_FULL.ns1, "active_save", "-", "empty"),
+            r("R2",        "0x0000_0000", "clear", "->NS", NS_CTX_FULL.ns2, "active_save", "-", "empty"),
+            r("R3..R15",   "0x0000_0000", "clear", "->NS", NS_CTX_FULL.ns3, "active_save", "-", "empty"),
+            r("ACC0 / 1",  "0x0000_0000", "clear", "->NS", NS_CTX_FULL.nsA, "active_save", "-", "empty"),
+            r("DR0..DR15", "0.0 (zero)",  "clear", "->NS", NS_CTX_FULL.nsD, "active_save", "-", "empty"),
+            r("FPU制御*",  "DPSW=0100",   "clear", "->NS", NS_CTX_FULL.nsF, "active_save", "-", "empty"),
+          ],
+          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"], nestHi: true,
+        },
+        {
+          title: "TRRTE 実行（HW: Secure へ遷移）",
+          actor: "HW 自動", actorKind: "HW", wid: [1, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RT", to: "S", label: "TRRTE\n(WID→1)" },
+          desc: [
+            "HW が ISP_TR 先頭の PC_s / PSW_s を pop して遷移。",
+            "NS の退避値は RAM[NS_CTX] に隔離されたまま。",
+          ],
+          changes: [
+            ["HW", "ISP_TR pop: PC_s=0xFFF2_0200, PSW_s(I=1)"],
+            ["HW", "ISP_TR: 8200_0FF0 -> 8200_0FF8"],
+            ["HW", "WID: WID=1(S), BWID=0, BITW=0, BWI=0, LI=0"],
+          ],
+          psw: "IPL=04 PM=0 U=0 I=1", pswHi: "HW", pc: "0xFFF2_0200", pcHi: "HW",
+          banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("clear", "", { r1: "0x0000_1234", r3: "0x0000_0000", dr: "0.0 (zero)", ...NS_CTX_FULL, nsSt: "saved" }),
+          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"],
+        },
+        {
+          title: "Secure で SSC 機密処理を実行中",
+          actor: "S SW", actorKind: "S", wid: [1, 0, 0, 0],
+          desc: [
+            "Secure カーネルが秘密値 0x5EC0_CAFE を R2 に読込。",
+            "SAVE #0 で HW 退避バンク Bank_S[0] を使用（分離済）。",
+            "ここで NS 宛割込 (vec=28, IPL=8) が到来！",
+          ],
+          changes: [
+            ["S", "R2 = 0x5EC0_CAFE (秘密データ)"],
+            ["S", "DR0 = 9.87654, DPSW=0x0000_0104 (DCV=1)"],
+            ["S", "SAVE #0 -> HW Bank_S[0] 使用 (SW退避不要)"],
+          ],
+          warning: "次Step: 現ワールド(S) ≠ 割込宛先(NS) → 遷移割込！", warnKind: "warn",
+          psw: "IPL=04 PM=0 U=0 I=1", pc: "0xFFF2_0268", pcHi: "S",
+          banked: makeBanked(0x82000FF8, { ispS: "8200_2FE0" }),
+          bankedHi: { ISP: [["S", "S"]] },
+          banks: ["0/16", "1/16", "0/16"], banksHi: "S",
+          ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("s", "S", { r1: "0x0000_1234", r2: "0x5EC0_CAFE", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", ...NS_CTX_FULL, nsSt: "saved" }),
+          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"],
+        },
+        {
+          title: "NS 宛割り込み発生（HW ワールド遷移受付）",
+          actor: "HW 自動", actorKind: "HW", wid: [0, 1, 2, 0], widHi: "HW",
+          arrow: { from: "S", to: "RT", label: "NS割込\nvec=28" },
+          desc: [
+            "HW が Root の WINTB[2] へ強制遷移する。",
+            "IVC_TR と IVC_NS の両方へベクタ 28 (1Ch) を記録。",
+          ],
+          changes: [
+            ["HW", "WID: BWID=1(S), BITW=2(NS), WID=0(Root)"],
+            ["HW", "IVC_TR.BWINM = IVC_NS.BWINM = 1Ch"],
+            ["HW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 (PC_s/PSW_s)"],
+            ["HW", "PC = *(WINTB+2*4) = 0xFFF0_0600, IPL=8"],
+          ],
+          lookup: { tbl: "WINTB", key: 2, who: "S (割込宛先NS)", tok: "BITW=2 / vec=28", kind: "HW" },
+          warning: "機密漏えい注意: S_CTX 未退避 & LIVE に秘密値残存！", warnKind: "danger",
+          psw: "IPL=08 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0600", pcHi: "HW",
+          banked: makeBanked(0x82000FF0, { ispS: "8200_2FE0", bwTR: "1Ch", bwNS: "1Ch" }),
+          bankedHi: { ISP: [["TR", "HW"]], IVC: [["TR", "HW"], ["NS", "HW"]] },
+          banks: ["0/16", "1/16", "0/16"],
+          ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_s    = 0xFFF2_0268", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=04 I=1", "HW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("dirty", "S", { r1: "0x0000_1234", r2: "0x5EC0_CAFE", r3: "S値残存!", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", f: "!!", ...NS_CTX_FULL, nsSt: "saved" }),
+          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"],
+        },
+        {
+          title: "Root SW: LIVE → RAM(S_CTX) 退避 & 0 クリア",
+          actor: "Root SW", actorKind: "SW", wid: [0, 1, 2, 0],
+          arrow: { from: "RT", to: "LOCAL", label: "SW: 退避 & クリア" },
+          desc: [
+            "Root (WID=0) のまま Secure の秘密値をすべて",
+            "RAM[S_CTX] へ退避し、LIVE 側を 0 クリアして隠蔽。",
+          ],
+          changes: [
+            ["SW", "LIVE -> RAM[S_CTX] (R1-15, ACC, DR, FPU制御)"],
+            ["SW", "全共有レジスタの LIVE を 0 クリア"],
+            ["SW", "Nest[#1] = NS_IRQ(28, ret:S) を積む"],
+          ],
+          psw: "IPL=08 PM=0 U=0 I=0", pc: "0xFFF0_0640", pcHi: "SW",
+          banked: makeBanked(0x82000FF0, { ispS: "8200_2FE0", bwTR: "1Ch", bwNS: "1Ch" }),
+          banks: ["0/16", "1/16", "0/16"], ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_s    = 0xFFF2_0268", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=04 I=1", "HW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: [
+            r("R1 (arg)",  "0x0000_0000", "clear", "->S", NS_CTX_FULL.ns1, "saved", S_CTX_FULL.s1, "active_save"),
+            r("R2",        "0x0000_0000", "clear", "->S", NS_CTX_FULL.ns2, "saved", S_CTX_FULL.s2, "active_save"),
+            r("R3..R15",   "0x0000_0000", "clear", "->S", NS_CTX_FULL.ns3, "saved", S_CTX_FULL.s3, "active_save"),
+            r("ACC0 / 1",  "0x0000_0000", "clear", "->S", NS_CTX_FULL.nsA, "saved", S_CTX_FULL.sA, "active_save"),
+            r("DR0..DR15", "0.0 (zero)",  "clear", "->S", NS_CTX_FULL.nsD, "saved", S_CTX_FULL.sD, "active_save"),
+            r("FPU制御*",  "DPSW=0100",   "clear", "->S", NS_CTX_FULL.nsF, "saved", S_CTX_FULL.sF, "active_save"),
+          ],
+          nest: ["#1 NS_IRQ(28): S->NS (ret:S)", "#0 SSC: NS->S (ret 0x7FF1_0124)"], nestHi: true,
+        },
+        {
+          title: "Root SW: NS 割込ディスパッチ枠を ISP_TR へ積む",
+          actor: "Root SW", actorKind: "SW", wid: [0, 2, 2, 0], widHi: "SW",
+          arrow: { from: "RT", to: "LOCAL", label: "SW: ISP_TR 積載" },
+          desc: [
+            "TRRTE は必ず ISP_TR 先頭を pop するため、ここで",
+            "NS 割込入口 (0x7FF0_0300) の PC/PSW を push し、",
+            "WID.BWID=2(NS) をセットしておく（S 枠は下で保持）。",
+          ],
+          changes: [
+            ["SW", "ISP_TR: 8200_0FF0 -> 8200_0FE8 (8B push)"],
+            ["SW", "push PSW_irq(IPL=08,I=0), PC_irq=0x7FF0_0300"],
+            ["SW", "WID.BWID = 2(NS) ※TRRTEでIPL[4]=0マスク"],
+          ],
+          psw: "IPL=08 PM=0 U=0 I=0", pc: "0xFFF0_0664", pcHi: "SW",
+          banked: makeBanked(0x82000FE8, { ispS: "8200_2FE0", bwTR: "1Ch", bwNS: "1Ch" }),
+          bankedHi: { ISP: [["TR", "SW"]] },
+          banks: ["0/16", "1/16", "0/16"], ispTrPtr: 0x82000FE8,
+          ispTrStack: [
+            [0x82000FE8, "PC_irq  = 0x7FF0_0300", "SW"],
+            [0x82000FEC, "PSW_irq = IPL=08 I=0", "SW"],
+            [0x82000FF0, "PC_s    = 0xFFF2_0268", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=04 I=1", "HW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)", ...NS_CTX_FULL, nsSt: "saved", ...S_CTX_FULL, sSt: "saved" }),
+          nest: ["#1 NS_IRQ(28): S->NS (ret:S)", "#0 SSC: NS->S (ret 0x7FF1_0124)"],
+        },
+        {
+          title: "TRRTE 実行（HW: NS 割込ディスパッチャへ遷移）",
+          actor: "HW 自動", actorKind: "HW", wid: [2, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RT", to: "NS", label: "TRRTE\n(WID→2)" },
+          desc: [
+            "HW が ISP_TR から PC_irq / PSW_irq を pop し NS へ。",
+            "BWID==2 のため PSW.IPL[4] を強制 0 マスクする。",
+            "IVC.BWINM は TRRTE で消えず 1Ch を保持！",
+          ],
+          changes: [
+            ["HW", "ISP_TR pop: PC_irq=0x7FF0_0300, PSW_irq"],
+            ["HW", "ISP_TR: 8200_0FE8 -> 8200_0FF0"],
+            ["HW", "PSW &= 0xEFFF_FFFF (IPL[4]強制クリア)"],
+            ["HW", "WID: WID=2(NS), BWID=0, BITW=0, LI=0"],
+          ],
+          psw: "IPL=08 PM=0 U=0 I=0", pswHi: "HW", pc: "0x7FF0_0300", pcHi: "HW",
+          banked: makeBanked(0x82000FF0, { ispS: "8200_2FE0", bwTR: "1Ch", bwNS: "1Ch" }),
+          bankedHi: { ISP: [["TR", "HW"]] },
+          banks: ["0/16", "1/16", "0/16"], ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_s    = 0xFFF2_0268", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=04 I=1", "HW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)", ...NS_CTX_FULL, nsSt: "saved", ...S_CTX_FULL, sSt: "saved" }),
+          nest: ["#1 NS_IRQ(28): S->NS (ret:S)", "#0 SSC: NS->S (ret 0x7FF1_0124)"],
+        },
+        {
+          title: "NS 割込処理実行（INT #28 → RTE）",
+          actor: "NS SW", actorKind: "NS", wid: [2, 0, 0, 0],
+          desc: [
+            "NS ディスパッチャが IVC_NS.BWINM(=1Ch) を使い、",
+            "INT #28 → 既存 NS ISR → RTE を実行（ISP_NS 使用）。",
+            "R2 は上書きされるが S の秘密値は RAM[S_CTX] で安全。",
+          ],
+          changes: [
+            ["NS", "INT #28 → *(INTB_NS+28*4)=0x7FF0_0380 (ISP_NS使用)"],
+            ["NS", "R2 = 0x0000_9999 (NS 割込が書換)"],
+            ["NS", "RTE (pop→0200_5000) で TRCALL #0 直前"],
+          ],
+          lookup: { tbl: "INTB_NS", key: 28, prevTbl: "WINTB", prevKey: 2, who: "NS", tok: "BWINM=1Ch (#28)", kind: "NS" },
+          psw: "IPL=08 PM=0 U=0 I=0", pc: "0x7FF0_0324",
+          banked: makeBanked(0x82000FF0, { ispS: "8200_2FE0", ispNS: "0200_5000", bwTR: "1Ch", bwNS: "1Ch" }),
+          bankedHi: { ISP: [["NS", "NS"]] },
+          banks: ["0/16", "1/16", "0/16"], ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_s    = 0xFFF2_0268", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=04 I=1", "HW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("ns", "NS", { r2: "0x0000_9999", r3: "NS割込値", ...NS_CTX_FULL, nsSt: "saved", ...S_CTX_FULL, sSt: "saved" }),
+          nest: ["#1 NS_IRQ(28): S->NS (ret:S)", "#0 SSC: NS->S (ret 0x7FF1_0124)"],
+        },
+        {
+          title: "TRCALL #0 実行（HW: 割込完了で Root へ）",
+          actor: "HW 自動", actorKind: "HW", wid: [0, 2, 0, 0], widHi: "HW",
+          arrow: { from: "NS", to: "RT", label: "TRCALL #0\n(割込完了)" },
+          desc: [
+            "NS 割込完了通知として TRCALL #0 が実行され、",
+            "HW が Root へ遷移し ISP_TR に 8B push する。",
+            "※ まだ WID.BWID は 2(NS) のまま！",
+          ],
+          changes: [
+            ["HW", "WID: BWI=0, BWID=2(NS), WID=0(Root)"],
+            ["HW", "ISP_TR: 8200_0FF0 -> 8200_0FE8 (8B push)"],
+            ["HW", "PC = *(TRCTB+0*4) = 0xFFF0_0680"],
+          ],
+          lookup: { tbl: "TRCTB", key: 0, who: "NS", tok: "#0", kind: "HW" },
+          warning: "ここで BWID=2 のまま TRRTE すると NS に誤復帰！", warnKind: "danger",
+          psw: "IPL=08 PM=0 U=0 I=0", pc: "0xFFF0_0680", pcHi: "HW",
+          banked: makeBanked(0x82000FE8, { ispS: "8200_2FE0", ispNS: "0200_5000", bwTR: "1Ch", bwNS: "1Ch" }),
+          bankedHi: { ISP: [["TR", "HW"]] },
+          banks: ["0/16", "1/16", "0/16"], ispTrPtr: 0x82000FE8,
+          ispTrStack: [
+            [0x82000FE8, "PC_ret  = 0x7FF0_0328", "HW"],
+            [0x82000FEC, "PSW_ret = IPL=08 I=0", "HW"],
+            [0x82000FF0, "PC_s    = 0xFFF2_0268", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=04 I=1", "HW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("dirty", "NS", { r2: "0x0000_9999", r3: "NS割込値", f: "!!", ...NS_CTX_FULL, nsSt: "saved", ...S_CTX_FULL, sSt: "saved" }),
+          nest: ["#1 NS_IRQ(28) 完了(次Stepでpop)", "#0 SSC: NS->S (ret 0x7FF1_0124)"],
+        },
+        {
+          title: "Root SW: 破棄・S_CTX 復元・BWID=1 設定",
+          actor: "Root SW", actorKind: "SW", wid: [0, 1, 0, 0], widHi: "SW",
+          arrow: { from: "RT", to: "LOCAL", label: "SW: 復元 & BWID=1" },
+          desc: [
+            "Root SW が Nest[#1] の正当性を確認して pop。",
+            "TRCALL #0 が積んだ 8B を破棄し、RAM[S_CTX] を復元、",
+            "さらに WID.BWID=1(S) に戻して TRRTE に備える。",
+          ],
+          changes: [
+            ["SW", "ISP_TR: 8200_0FE8 -> 8200_0FF0 (8B 破棄)"],
+            ["SW", "RAM[S_CTX] -> LIVE 完全復元 & 解放"],
+            ["SW", "WID.BWID = 1(S) に復元 (重要!)"],
+            ["SW", "Nest[#1] pop (残るは #0 SSC のみ)"],
+          ],
+          psw: "IPL=08 PM=0 U=0 I=0", pc: "0xFFF0_06B4", pcHi: "SW",
+          banked: makeBanked(0x82000FF0, { ispS: "8200_2FE0", ispNS: "0200_5000", bwTR: "1Ch", bwNS: "1Ch" }),
+          bankedHi: { ISP: [["TR", "SW"]] },
+          banks: ["0/16", "1/16", "0/16"], ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_s    = 0xFFF2_0268", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=04 I=1", "HW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: [
+            r("R1 (arg)",  "0x0000_1234", "restored", "<-S", NS_CTX_FULL.ns1, "saved", S_CTX_REL.s1, "active_restore"),
+            r("R2",        "0x5EC0_CAFE", "restored", "<-S", NS_CTX_FULL.ns2, "saved", S_CTX_REL.s2, "active_restore"),
+            r("R3..R15",   "S値復元済",    "restored", "<-S", NS_CTX_FULL.ns3, "saved", S_CTX_REL.s3, "active_restore"),
+            r("ACC0 / 1",  "0x00AA_5500", "restored", "<-S", NS_CTX_FULL.nsA, "saved", S_CTX_REL.sA, "active_restore"),
+            r("DR0..DR15", "9.87654",     "restored", "<-S", NS_CTX_FULL.nsD, "saved", S_CTX_REL.sD, "active_restore"),
+            r("FPU制御*",  "DPSW=0104",   "restored", "<-S", NS_CTX_FULL.nsF, "saved", S_CTX_REL.sF, "active_restore"),
+          ],
+          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"], nestHi: true,
+        },
+        {
+          title: "TRRTE 実行（HW: SSC 処理を再開！）",
+          actor: "HW 自動", actorKind: "HW", wid: [1, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RT", to: "S", label: "TRRTE\n(S再開)" },
+          desc: [
+            "HW が ISP_TR 先頭から PC_s / PSW_s を pop し、",
+            "Secure の中断地点 (0xFFF2_0268) から再開する。",
+            "※ IVC.BWINM は SW で消さない限り 1Ch を保持。",
+          ],
+          changes: [
+            ["HW", "ISP_TR pop: PC_s=0xFFF2_0268, PSW_s(IPL=4)"],
+            ["HW", "ISP_TR: 8200_0FF0 -> 8200_0FF8"],
+            ["HW", "WID: WID=1(S), BWID=0, LI=0"],
+            ["HW", "IVC.BWINM は不変 (1Ch 保持)"],
+          ],
+          psw: "IPL=04 PM=0 U=0 I=1", pswHi: "HW", pc: "0xFFF2_0268", pcHi: "HW",
+          banked: makeBanked(0x82000FF8, { ispS: "8200_2FE0", ispNS: "0200_5000", bwTR: "1Ch", bwNS: "1Ch" }),
+          bankedHi: { ISP: [["TR", "HW"]] },
+          banks: ["0/16", "1/16", "0/16"], ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("s", "S", { r1: "0x0000_1234", r2: "0x5EC0_CAFE", r3: "S値復元済", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", ...NS_CTX_FULL, nsSt: "saved" }),
+          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"],
+        },
+      ],
+    },
+
+    // =========================================================================
+    // 5. NSSC中 S割込
+    // =========================================================================
+    {
+      id: "nssc_s_irq",
+      label: "5. NSSC中 S割込",
+      summary: "S→NSSC で NS が動作中（PSW.I=0 で割込禁止中）に、高優先度の S 宛割込 (vec=30, IPR=20) が IVC_TR.NSIC=1 で突き抜けるパターンです。S_CTX を保持したまま S 割込を処理し、NSSC へ戻ります。",
+      shortSteps: ["NSSC実行中", "S割込→RT", "NS退避・S枠", "TRRTE→S割込", "TRCALL#0→RT", "NS値復元", "TRRTE→NS再開"],
+      steps: [
+        {
+          title: "NSSC 実行中（NS 側で動作・PSW.I=0 だが NSIC=1）",
+          actor: "NS SW", actorKind: "NS", wid: [2, 0, 0, 0],
+          desc: [
+            "S→NSSC で NS 補助処理を実行中（S_CTX は退避済み）。",
+            "NS が PSW.I=0 で割込禁止しているが、IVC_TR.NSIC=1。",
+            "ここで高優先度 S 宛割込 (vec=30, IPR=20 > 15) が到来！",
+          ],
+          changes: [
+            ["NS", "R2=0xABCD_0001, DR0=3.14159 (NS作業値)"],
+            ["NS", "PSW.I=0 だが IVC_TR.NSIC=1 (WPRI.WIPL=0)"],
+          ],
+          warning: "次Step: IPR=20 > 15 & NSIC=1 → PSW.I=0 でも割込受付！", warnKind: "warn",
+          psw: "IPL=04 PM=0 U=0 I=0", pc: "0x7FF1_0820",
+          banked: makeBanked(0x82000FF8, { nsic: 1 }), ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("ns", "NS", { r1: "0x0000_0010", r2: "0xABCD_0001", acc: "0x0000_0010", dr: "3.14159", ...S_NSSC_CTX, sSt: "saved" }),
+          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504)"],
+        },
+        {
+          title: "S 宛割込発生（HW ワールド遷移受付）",
+          actor: "HW 自動", actorKind: "HW", wid: [0, 2, 1, 0], widHi: "HW",
+          arrow: { from: "NS", to: "RT", label: "S割込\nvec=30" },
+          desc: [
+            "IPR=20 > 15 かつ WPRI.WIPL(0) < 20 を満たし受付！",
+            "IVC_TR と IVC_S の両方に 1Eh (30) が書かれ、WINTB[1] へ。",
+          ],
+          changes: [
+            ["HW", "WID: BWID=2(NS), BITW=1(S), WID=0(Root)"],
+            ["HW", "IVC_TR.BWINM = IVC_S.BWINM = 1Eh"],
+            ["HW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 (PC_ns/PSW_ns)"],
+            ["HW", "PC=*(WINTB+1*4)=0xFFF0_0580, IPL=20"],
+          ],
+          lookup: { tbl: "WINTB", key: 1, who: "NS (割込宛先S)", tok: "BITW=1 / vec=30", kind: "HW" },
+          warning: "DIRTY: NS の値が未退避で LIVE に残存！", warnKind: "danger",
+          psw: "IPL=20 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0580", pcHi: "HW",
+          banked: makeBanked(0x82000FF0, { bwTR: "1Eh", bwS: "1Eh" }),
+          bankedHi: { ISP: [["TR", "HW"]], IVC: [["TR", "HW"], ["S", "HW"]] },
+          ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_ns   = 0x7FF1_0820", "HW"],
+            [0x82000FF4, "PSW_ns  = IPL=04 I=0", "HW"],
+            [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("dirty", "NS", { r1: "0x0000_0010", r2: "0xABCD_0001", r3: "NS値残存!", acc: "0x0000_0010", dr: "3.14159", f: "!!", ...S_NSSC_CTX, sSt: "saved" }),
+          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504)"],
+        },
+        {
+          title: "Root SW: NS 退避 & S 割込枠を ISP_TR 積載",
+          actor: "Root SW", actorKind: "SW", wid: [0, 1, 1, 0], widHi: "SW",
+          arrow: { from: "RT", to: "LOCAL", label: "SW: 退避 & 積載" },
+          desc: [
+            "NS 値を RAM[NS_CTX] へ退避しクリア。",
+            "S 割込入口 (0xFFF2_0900) を ISP_TR へ積み、BWID=1(S) 設定。",
+          ],
+          changes: [
+            ["SW", "LIVE -> RAM[NS_CTX] / LIVE 0クリア"],
+            ["SW", "Nest[#1] = S_IRQ(30, ret:NS) を積む"],
+            ["SW", "ISP_TR: 8200_0FF0 -> 8200_0FE8 / BWID=1(S)"],
+          ],
+          psw: "IPL=20 PM=0 U=0 I=0", pc: "0xFFF0_05C0", pcHi: "SW",
+          banked: makeBanked(0x82000FE8, { bwTR: "1Eh", bwS: "1Eh" }),
+          bankedHi: { ISP: [["TR", "SW"]] },
+          ispTrPtr: 0x82000FE8,
+          ispTrStack: [
+            [0x82000FE8, "PC_sirq = 0xFFF2_0900", "SW"],
+            [0x82000FEC, "PSW_sirq= IPL=20 I=0", "SW"],
+            [0x82000FF0, "PC_ns   = 0x7FF1_0820", "HW"],
+            [0x82000FF4, "PSW_ns  = IPL=04 I=0", "HW"],
+            [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+          ],
+          rows: [
+            r("R1 (arg)",  "0x0000_0000", "clear", "->NS", "0x0000_0010", "active_save", S_NSSC_CTX.s1, "saved"),
+            r("R2",        "0x0000_0000", "clear", "->NS", NS_CTX_FULL.ns2, "active_save", S_NSSC_CTX.s2, "saved"),
+            r("R3..R15",   "0x0000_0000", "clear", "->NS", NS_CTX_FULL.ns3, "active_save", S_NSSC_CTX.s3, "saved"),
+            r("ACC0 / 1",  "0x0000_0000", "clear", "->NS", NS_CTX_FULL.nsA, "active_save", S_NSSC_CTX.sA, "saved"),
+            r("DR0..DR15", "0.0 (zero)",  "clear", "->NS", NS_CTX_FULL.nsD, "active_save", S_NSSC_CTX.sD, "saved"),
+            r("FPU制御*",  "DPSW=0100",   "clear", "->NS", NS_CTX_FULL.nsF, "active_save", S_NSSC_CTX.sF, "saved"),
+          ],
+          nest: ["#1 S_IRQ(30): NS->S (ret:NS)", "#0 NSSC: S->NS (ret 0xFFF2_0504)"], nestHi: true,
+        },
+        {
+          title: "TRRTE 実行（HW: Secure 割込ディスパッチャへ）",
+          actor: "HW 自動", actorKind: "HW", wid: [1, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RT", to: "S", label: "TRRTE\n(WID→1)" },
+          desc: [
+            "ISP_TR 先頭の PC_sirq / PSW_sirq(IPL=20) を pop。",
+            "Secure 側で IVC_S.BWINM(=1Eh) を使い ISR を実行。",
+          ],
+          changes: [
+            ["HW", "ISP_TR pop: PC_sirq=0xFFF2_0900, IPL=20"],
+            ["HW", "ISP_TR: 8200_0FE8 -> 8200_0FF0"],
+            ["HW", "WID=1(S), BWID=0, LI=0 (BWINM=1Eh 保持)"],
+          ],
+          psw: "IPL=20 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF2_0900", pcHi: "HW",
+          banked: makeBanked(0x82000FF0, { bwTR: "1Eh", bwS: "1Eh" }),
+          bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_ns   = 0x7FF1_0820", "HW"],
+            [0x82000FF4, "PSW_ns  = IPL=04 I=0", "HW"],
+            [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)", ...NS_CTX_FULL, ns1: "0x0000_0010", nsSt: "saved", ...S_NSSC_CTX, sSt: "saved" }),
+          nest: ["#1 S_IRQ(30): NS->S (ret:NS)", "#0 NSSC: S->NS (ret 0xFFF2_0504)"],
+        },
+        {
+          title: "S 割込処理完了 → TRCALL #0 で Root 復帰",
+          actor: "HW 自動", actorKind: "HW", wid: [0, 1, 0, 0], widHi: "HW",
+          arrow: { from: "S", to: "RT", label: "TRCALL #0\n(割込完了)" },
+          desc: [
+            "INT #30 → S ISR → RTE 完了後に TRCALL #0。",
+            "※ 秘密データ R2=0xDEAD_BEEF が LIVE に残存！",
+          ],
+          changes: [
+            ["S", "INT #30 → *(INTB_S+30*4)=0xFFF2_0980 → RTE"],
+            ["HW", "WID: BWI=0, BWID=1(S), WID=0(Root)"],
+            ["HW", "ISP_TR: 8200_0FF0 -> 8200_0FE8 (8B push)"],
+            ["HW", "PC=*(TRCTB+0*4)=0xFFF0_0680"],
+          ],
+          lookup: { tbl: "TRCTB", key: 0, who: "S", tok: "#0 (直前: INT #30)", kind: "HW" },
+          warning: "機密漏えい注意: NS 復帰前に S 割込の秘密値を必ずクリア！", warnKind: "danger",
+          psw: "IPL=20 PM=0 U=0 I=0", pc: "0xFFF0_0680", pcHi: "HW",
+          banked: makeBanked(0x82000FE8, { bwTR: "1Eh", bwS: "1Eh" }),
+          bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FE8,
+          ispTrStack: [
+            [0x82000FE8, "PC_ret  = 0xFFF2_0928", "HW"],
+            [0x82000FEC, "PSW_ret = IPL=20 I=0", "HW"],
+            [0x82000FF0, "PC_ns   = 0x7FF1_0820", "HW"],
+            [0x82000FF4, "PSW_ns  = IPL=04 I=0", "HW"],
+            [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("dirty", "S", { r2: "0xDEAD_BEEF", r3: "S割込値!", f: "!!", ...NS_CTX_FULL, ns1: "0x0000_0010", nsSt: "saved", ...S_NSSC_CTX, sSt: "saved" }),
+          nest: ["#1 S_IRQ(30) 完了(次Stepでpop)", "#0 NSSC: S->NS (ret 0xFFF2_0504)"],
+        },
+        {
+          title: "Root SW: 破棄・NS_CTX 復元・BWID=2 設定",
+          actor: "Root SW", actorKind: "SW", wid: [0, 2, 0, 0], widHi: "SW",
+          arrow: { from: "RT", to: "LOCAL", label: "SW: 復元 & BWID=2" },
+          desc: [
+            "TRCALL #0 の 8B を破棄し、RAM[NS_CTX] で上書き復元。",
+            "S 割込の秘密値は完全に隠蔽され、BWID=2(NS) を設定。",
+          ],
+          changes: [
+            ["SW", "ISP_TR: 8200_0FE8 -> 8200_0FF0 (8B 破棄)"],
+            ["SW", "RAM[NS_CTX] -> LIVE 完全復元 & 解放"],
+            ["SW", "WID.BWID=2(NS) / Nest[#1] pop"],
+          ],
+          psw: "IPL=20 PM=0 U=0 I=0", pc: "0xFFF0_06B4", pcHi: "SW",
+          banked: makeBanked(0x82000FF0, { bwTR: "1Eh", bwS: "1Eh" }),
+          bankedHi: { ISP: [["TR", "SW"]] },
+          ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_ns   = 0x7FF1_0820", "HW"],
+            [0x82000FF4, "PSW_ns  = IPL=04 I=0", "HW"],
+            [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+          ],
+          rows: [
+            r("R1 (arg)",  "0x0000_0010", "restored", "<-NS", NS_CTX_REL.ns1, "active_restore", S_NSSC_CTX.s1, "saved"),
+            r("R2",        "0xABCD_0001", "restored", "<-NS", NS_CTX_REL.ns2, "active_restore", S_NSSC_CTX.s2, "saved"),
+            r("R3..R15",   "NS値復元済",   "restored", "<-NS", NS_CTX_REL.ns3, "active_restore", S_NSSC_CTX.s3, "saved"),
+            r("ACC0 / 1",  "0x0000_0010", "restored", "<-NS", NS_CTX_REL.nsA, "active_restore", S_NSSC_CTX.sA, "saved"),
+            r("DR0..DR15", "3.14159",     "restored", "<-NS", NS_CTX_REL.nsD, "active_restore", S_NSSC_CTX.sD, "saved"),
+            r("FPU制御*",  "DPSW=0100",   "restored", "<-NS", NS_CTX_REL.nsF, "active_restore", S_NSSC_CTX.sF, "saved"),
+          ],
+          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504)"], nestHi: true,
+        },
+        {
+          title: "TRRTE 実行（HW: NSSC 処理を再開！）",
+          actor: "HW 自動", actorKind: "HW", wid: [2, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RT", to: "NS", label: "TRRTE\n(NS再開)" },
+          desc: [
+            "ISP_TR から PC_ns / PSW_ns(IPL=04, I=0) を pop。",
+            "S_CTX はそのまま保持され、NSSC が中断地点から再開。",
+          ],
+          changes: [
+            ["HW", "ISP_TR pop: PC_ns=0x7FF1_0820, PSW_ns"],
+            ["HW", "ISP_TR: 8200_0FF0 -> 8200_0FF8"],
+            ["HW", "WID=2(NS), BWID=0, LI=0 (BWINM=1Eh 保持)"],
+          ],
+          psw: "IPL=04 PM=0 U=0 I=0", pswHi: "HW", pc: "0x7FF1_0820", pcHi: "HW",
+          banked: makeBanked(0x82000FF8, { bwTR: "1Eh", bwS: "1Eh" }),
+          bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("ns", "NS", { r1: "0x0000_0010", r2: "0xABCD_0001", r3: "NS値復元済", acc: "0x0000_0010", dr: "3.14159", ...S_NSSC_CTX, sSt: "saved" }),
+          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504)"],
+        },
+      ],
+    },
+
+    // =========================================================================
+    // 6. S割込 (NS中・PSW.I=0 突き抜け)
+    // =========================================================================
+    {
+      id: "s_irq_in_ns",
+      label: "6. S割込 (NS中)",
+      summary: "通常の NS 実行中（PSW.I=0 で割込禁止中）に、緊急の S 宛割込 (vec=30, IPR=20) が IVC_TR.NSIC=1 によって突き抜け、Root 経由で Secure 割込ハンドラへ遷移する流れです。",
+      shortSteps: ["NS禁止中", "S割込→RT", "NS退避・S枠", "TRRTE→S割込"],
+      steps: [
+        {
+          title: "NS 実行中（PSW.I=0 で割込禁止中だが NSIC=1）",
+          actor: "NS SW", actorKind: "NS", wid: [2, 0, 0, 0],
+          desc: [
+            "NS のクリティカルセクションで PSW.I=0 に設定中。",
+            "しかし Root が IVC_TR.NSIC=1 を設定しているため、",
+            "IPR >= 16 (> WPRI.WIPL=0) の S 割込は防げません。",
+          ],
+          changes: [
+            ["NS", "PSW.I = 0 (NS側の割込禁止)"],
+            ["NS", "IVC_TR.NSIC = 1, WPRI.WIPL = 0"],
+          ],
+          psw: "IPL=00 PM=0 U=0 I=0", pc: "0x7FF1_0400",
+          banked: makeBanked(ISP_TR_BASE, { nsic: 1 }), ispTrPtr: ISP_TR_BASE, ispTrStack: [],
+          rows: makeEmptyRows("ns", "NS", { r2: "0xABCD_0001", dr: "3.14159" }),
+          nest: ["(空: 通常 NS 実行)"],
+        },
+        {
+          title: "S 宛割込 (vec=30, IPR=20) が突き抜けて受付！",
+          actor: "HW 自動", actorKind: "HW", wid: [0, 2, 1, 0], widHi: "HW",
+          arrow: { from: "NS", to: "RT", label: "S割込\nvec=30" },
+          desc: [
+            "表5.1 条件: IVC_TR.NSIC=1 && 15 < IPR(20) && WIPL(0) < 20。",
+            "PSW.I=0 でも強制的に Root (WINTB[1]) へ遷移します。",
+          ],
+          changes: [
+            ["HW", "WID: BWID=2(NS), BITW=1(S), WID=0(Root)"],
+            ["HW", "IVC_TR.BWINM = IVC_S.BWINM = 1Eh"],
+            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (8B push)"],
+            ["HW", "PC=*(WINTB+1*4)=0xFFF0_0580, IPL=20"],
+          ],
+          lookup: { tbl: "WINTB", key: 1, who: "NS (割込宛先S)", tok: "BITW=1 / vec=30", kind: "HW" },
+          warning: "DIRTY: NS 値が未退避で LIVE に残存！", warnKind: "danger",
+          psw: "IPL=20 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0580", pcHi: "HW",
+          banked: makeBanked(0x82000FF8, { bwTR: "1Eh", bwS: "1Eh" }),
+          bankedHi: { ISP: [["TR", "HW"]], IVC: [["TR", "HW"], ["S", "HW"]] },
+          ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_ns   = 0x7FF1_0400", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=00 I=0", "HW"],
+          ],
+          rows: makeEmptyRows("dirty", "NS", { r2: "0xABCD_0001", r3: "NS値残存!", dr: "3.14159", f: "!!" }),
+          nest: ["(遷移受付中: S割込 vec=30)"],
+        },
+        {
+          title: "Root SW: NS 退避 & S 割込枠積載",
+          actor: "Root SW", actorKind: "SW", wid: [0, 1, 1, 0], widHi: "SW",
+          arrow: { from: "RT", to: "LOCAL", label: "SW: 退避 & 積載" },
+          desc: [
+            "NS の共有レジスタを RAM[NS_CTX] へ退避・クリアし、",
+            "S 割込入口 (0xFFF2_0900) を ISP_TR へ push。",
+          ],
+          changes: [
+            ["SW", "LIVE -> RAM[NS_CTX] / LIVE 0クリア"],
+            ["SW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 / BWID=1(S)"],
+            ["SW", "Nest[#0] = S_IRQ(30, ret:NS)"],
+          ],
+          psw: "IPL=20 PM=0 U=0 I=0", pc: "0xFFF0_05C0", pcHi: "SW",
+          banked: makeBanked(0x82000FF0, { bwTR: "1Eh", bwS: "1Eh" }),
+          bankedHi: { ISP: [["TR", "SW"]] },
+          ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_sirq = 0xFFF2_0900", "SW"],
+            [0x82000FF4, "PSW_sirq= IPL=20 I=0", "SW"],
+            [0x82000FF8, "PC_ns   = 0x7FF1_0400", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=00 I=0", "HW"],
+          ],
+          rows: [
+            r("R1 (arg)",  "0x0000_0000", "clear", "->NS", "0x0000_0000", "active_save", "-", "empty"),
+            r("R2",        "0x0000_0000", "clear", "->NS", "0xABCD_0001", "active_save", "-", "empty"),
+            r("R3..R15",   "0x0000_0000", "clear", "->NS", "NS値退避済",   "active_save", "-", "empty"),
+            r("ACC0 / 1",  "0x0000_0000", "clear", "->NS", "0x0000_0000", "active_save", "-", "empty"),
+            r("DR0..DR15", "0.0 (zero)",  "clear", "->NS", "3.14159",     "active_save", "-", "empty"),
+            r("FPU制御*",  "DPSW=0100",   "clear", "->NS", "DPSW=0100",   "active_save", "-", "empty"),
+          ],
+          nest: ["#0 S_IRQ(30): NS->S (ret:NS)"], nestHi: true,
+        },
+        {
+          title: "TRRTE 実行（HW: Secure 割込へ）",
+          actor: "HW 自動", actorKind: "HW", wid: [1, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RT", to: "S", label: "TRRTE\n(WID→1)" },
+          desc: [
+            "NS 側の PSW.I=0 に関わらず、緊急の Secure 割込処理",
+            "（例: タンパ・安全監視タイマ）が即座に実行されます。",
+          ],
+          changes: [
+            ["HW", "ISP_TR pop: PC_sirq=0xFFF2_0900, IPL=20"],
+            ["HW", "ISP_TR: 8200_0FF0 -> 8200_0FF8"],
+            ["HW", "WID=1(S), BWID=0, LI=0"],
+          ],
+          lookup: { tbl: "INTB_S", key: 30, prevTbl: "WINTB", prevKey: 1, who: "S (次でINT #30)", tok: "BWINM=1Eh (#30)", kind: "S", preview: true },
+          psw: "IPL=20 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF2_0900", pcHi: "HW",
+          banked: makeBanked(0x82000FF8, { bwTR: "1Eh", bwS: "1Eh" }),
+          bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_ns   = 0x7FF1_0400", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=00 I=0", "HW"],
+          ],
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)", ns1: "0x0000_0000", ns2: "0xABCD_0001", ns3: "NS値退避済", nsA: "0x0000_0000", nsD: "3.14159", nsF: "DPSW=0100", nsSt: "saved" }),
+          nest: ["#0 S_IRQ(30): NS->S (ret:NS)"],
+        },
+      ],
+    },
+
+    // =========================================================================
+    // 7. セキュア例外
+    // =========================================================================
+    {
+      id: "sec_exc",
+      label: "7. セキュア例外",
+      summary: "NS が Secure 専用空間（bit31=1）へ不正アクセスし、HW がセキュア例外として EXTB_TR+08h へ強制遷移する流れです。復帰不可のため Root が SESTS/SEA を記録して隔離・停止（リセット）します。",
+      shortSteps: ["不正アクセス前", "例外→RT", "記録・隔離停止"],
+      steps: [
+        {
+          title: "NS が Secure 空間へ不正アクセス直前",
+          actor: "NS SW", actorKind: "NS", wid: [2, 0, 0, 0],
+          desc: [
+            "Non-secure プログラムが bit31=1 の Secure 空間",
+            "(例: 0x8200_0000 = SRAM0 Secure) へリードを試行。",
+          ],
+          changes: [
+            ["NS", "PC=0x7FF1_0900: MOV.L [0x8200_0000], R1 (擬似表記)"],
+            ["NS", "SAU 判定: NS アクセス → S 空間 = 違反!"],
+          ],
+          warning: "次Step: 命令取消型セキュア例外（元プログラム復帰不可）！", warnKind: "warn",
+          psw: "IPL=04 PM=0 U=0 I=1", pc: "0x7FF1_0900",
+          sau: "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000",
+          banked: makeBanked(ISP_TR_BASE), ispTrPtr: ISP_TR_BASE, ispTrStack: [],
+          rows: makeEmptyRows("ns", "NS", { r1: "0x0000_0000", r2: "0xBAD0_0001" }),
+          nest: ["(空: 通常 NS 実行)"],
+        },
+        {
+          title: "セキュア例外発生（HW: EXTB_TR + 08h へ強制遷移）",
+          actor: "HW 自動", actorKind: "HW", wid: [0, 2, 0, 0], widHi: "HW",
+          arrow: { from: "NS", to: "RT", label: "セキュア例外\n(EXTB+08h)" },
+          desc: [
+            "トランザクションは発行されず、SAU が SESTS.DSER=1 と",
+            "SEA=0x8200_0000 を記録し、Root 例外ベクタへ強制遷移。",
+            "※ 矢印は図1.10の下端表記に注意（実体は EXTB_TR+08h）。",
+          ],
+          changes: [
+            ["HW", "WID: BWID=2(NS), WID=0(Root)"],
+            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (PC=0x7FF1_0900)"],
+            ["HW", "SESTS.DSER=1, SEA=0x8200_0000"],
+            ["HW", "PC=*(EXTB_TR+08h)=0xFFF0_0700"],
+          ],
+          lookup: { tbl: "EXTB_TR", key: 2, who: "NS (SAU違反)", tok: "オフセット+08h", kind: "HW" },
+          warning: "復帰不可: TRRTE で元の NS 命令へ戻してはいけません！", warnKind: "danger",
+          psw: "IPL=04 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0700", pcHi: "HW",
+          sau: "SESTS: ISER=0 DSER=1 | SEA=0x8200_0000", sauDirty: true,
+          banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_ns   = 0x7FF1_0900", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("dirty", "NS", { r2: "0xBAD0_0001", r3: "NS値残存!", f: "!!" }),
+          nest: ["(異常: セキュア例外・復帰不可)"],
+        },
+        {
+          title: "Root SW: SESTS/SEA 記録・SECLR クリア・停止/リセット",
+          actor: "Root SW", actorKind: "SW", wid: [0, 2, 0, 0],
+          arrow: { from: "RT", to: "LOCAL", label: "SW: 隔離 & 停止" },
+          desc: [
+            "Root が SESTS/SEA で違反内容をログ記録し SECLR.CLR=1。",
+            "※ もし HW 前処理中に発生したら IVC_TR.EXCSE=1 となり、",
+            "その場合も復帰不可のため、システムリセット等で隔離します。",
+          ],
+          changes: [
+            ["SW", "SESTS=02h(DSER), SEA=0x8200_0000 をログ保存"],
+            ["SW", "SAU.SECLR.CLR = 1 -> SESTS.DSER=0"],
+            ["SW", "共有レジスタの LIVE を 0 クリアして隔離"],
+            ["SW", "NS を再開せず安全停止 or システムリセット"],
+          ],
+          psw: "IPL=04 PM=0 U=0 I=0", pc: "0xFFF0_0740", pcHi: "SW",
+          sau: "SESTS: ISER=0 DSER=0 (SECLR済) | SEA=0x8200_0000",
+          banked: makeBanked(0x82000FF8),
+          ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_ns   = 0x7FF1_0900", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
+          nest: ["(終了: 停止 / リセット待機)"], nestHi: true,
+        },
+      ],
+    },
+  ];
+
+  // =========================================================================
+  // Self-check validator (runs on load; also usable from Node)
+  // =========================================================================
+  const parsePsw = (s) => {
+    const m = /IPL=(\d+)\s+PM=(\d+)\s+U=(\d+)\s+I=(\d+)/.exec(s || "");
+    return m ? { ipl: Number(m[1]), pm: Number(m[2]), u: Number(m[3]), i: Number(m[4]) } : null;
+  };
+  const VALID_LIVE_ST = new Set(["ns", "s", "sw", "clear", "restored", "dirty"]);
+  const VALID_CTX_ST = new Set(["empty", "saved", "active_save", "active_restore"]);
+
+  const stkNote = (lbl) => {
+    const pm = /0x[0-9A-Fa-f_]+/.exec(lbl);
+    return pm ? (PC_NOTE[pm[0]] || "") : "";
+  };
+
+  function classifyIspDelta(prev, s) {
+    const isNonRet = s.ispTrStack.length >= 2 && stkNote(s.ispTrStack[0][1]).includes("復帰不可");
+    const worldIspDiff = prev ? [1, 2]
+      .filter((wi) => prev.banked.ISP[wi] !== s.banked.ISP[wi])
+      .map((wi) => `ISP_${["TR", "S", "NS"][wi]}: ${prev.banked.ISP[wi]} → ${s.banked.ISP[wi]}`) : [];
+    const isInitTr = !!(prev && prev.isReset && !s.isReset && s.ispTrPtr !== prev.ispTrPtr);
+    const isPop = !!(prev && !prev.isReset && s.ispTrPtr > prev.ispTrPtr && prev.ispTrStack.length >= 2);
+    const isPush = !!(prev && !prev.isReset && s.ispTrPtr < prev.ispTrPtr);
+    const isSwDiscard = isPop && s.actorKind === "SW";
+    const isReplace = !!(prev && !prev.isReset && !isPop && !isPush
+      && s.ispTrPtr === prev.ispTrPtr && prev.ispTrStack.length >= 2 && s.ispTrStack.length >= 2
+      && (prev.ispTrStack[0][1] !== s.ispTrStack[0][1] || prev.ispTrStack[1][1] !== s.ispTrStack[1][1]));
+    let kind = "empty";
+    if (isInitTr) kind = "init";
+    else if (isSwDiscard) kind = "discard";
+    else if (isPop) kind = "pop";
+    else if (isReplace) kind = "replace";
+    else if (isPush) kind = "push";
+    else if (worldIspDiff.length) kind = "world_isp";
+    else if (isNonRet) kind = "nonret";
+    else if (s.ispTrStack.length >= 2) kind = "hold";
+    return { kind, isNonRet, isInitTr, isPop, isPush, isSwDiscard, isReplace, worldIspDiff };
+  }
+
+  function validateAll(scenarios) {
+    const errs = [];
+    // Check vector/dispatch table regions, entry bounds, and step PCs
+    const tblList = Object.entries(ADDR_TABLES).map(([id, t]) => {
+      const start = t.base >>> 0;
+      const end = start + t.size - 1;
+      if (end > 0xFFFFFFFF) errs.push(`[ADDR] table ${id} overflows 32-bit space`);
+      const seen = new Set();
+      for (const e of t.entries) {
+        if (!Number.isInteger(e.key) || e.key < 0 || e.key * 4 + 4 > t.size) {
+          errs.push(`[ADDR] table ${id} key ${e.key} out of bounds (${t.size}B)`);
+        }
+        if (seen.has(e.key)) errs.push(`[ADDR] table ${id} duplicate key ${e.key}`);
+        seen.add(e.key);
+      }
+      return { id, start, end };
+    });
+    tblList.push({ id: "INTB_TR", start: INTB_TR_BASE >>> 0, end: (INTB_TR_BASE >>> 0) + 1023 });
+    tblList.push({ id: "EXTB_NS", start: EXTB_NS_BASE >>> 0, end: (EXTB_NS_BASE >>> 0) + 123 });
+    tblList.push({ id: "RESET_VEC", start: 0xFFFFFFFC, end: 0xFFFFFFFF });
+    for (let i = 0; i < tblList.length; i++) {
+      for (let j = i + 1; j < tblList.length; j++) {
+        const a = tblList[i], b = tblList[j];
+        if (a.start <= b.end && b.start <= a.end) errs.push(`[ADDR] table overlap: ${a.id} <-> ${b.id}`);
+      }
+    }
+    const PC_RE = /^0x[0-9A-Fa-f]{4}_[0-9A-Fa-f]{4}$/;
+    const parseHex = (str) => parseInt(str.replace(/^0x/i, "").replace(/_/g, ""), 16) >>> 0;
+    for (const sc of scenarios) {
+      if (!sc.summary) errs.push(`[${sc.id}] missing summary`);
+      if (!Array.isArray(sc.shortSteps) || sc.shortSteps.length !== sc.steps.length || sc.shortSteps.some((t) => typeof t !== "string" || !t.trim())) {
+        errs.push(`[${sc.id}] shortSteps invalid`);
+      }
+      sc.steps.forEach((s, idx) => {
+        const tag = `[${sc.id} Step ${idx + 1}]`;
+        if (!PC_RE.test(s.pc)) {
+          errs.push(`${tag} invalid PC format: ${s.pc}`);
+        } else {
+          const pcNum = parseHex(s.pc);
+          for (const t of tblList) {
+            if (pcNum >= t.start && pcNum <= t.end) errs.push(`${tag} PC ${s.pc} overlaps ${t.id}`);
+          }
+        }
+        if (s.lookup) {
+          const lk = s.lookup;
+          const tbl = ADDR_TABLES[lk.tbl];
+          const ent = tbl && tbl.entries.find((e) => e.key === lk.key);
+          if (!ent) errs.push(`${tag} invalid lookup ${lk.tbl}[${lk.key}]`);
+          else if (tbl.stage === 1 && !lk.preview && s.pc !== ent.target) {
+            errs.push(`${tag} stage1 lookup ${lk.tbl}[${lk.key}] target ${ent.target} != PC ${s.pc}`);
+          } else if (tbl.stage === 2 && !lk.tbl.startsWith("INTB_")) {
+            const next = sc.steps[idx + 1];
+            if (next && next.actorKind === "HW" && next.arrow && next.arrow.label.startsWith("TRRTE") && ent.target !== next.pc) {
+              errs.push(`${tag} stage2 lookup ${lk.tbl}[${lk.key}] target ${ent.target} != next TRRTE PC ${next.pc}`);
+            }
+          }
+          if (lk.prevTbl) {
+            const pt = ADDR_TABLES[lk.prevTbl];
+            if (!pt || !pt.entries.some((e) => e.key === lk.prevKey)) errs.push(`${tag} invalid prev lookup ${lk.prevTbl}[${lk.prevKey}]`);
+            else if (pt.stage !== 1) errs.push(`${tag} prev lookup ${lk.prevTbl} must be stage 1`);
+          }
+        }
+        const psw = parsePsw(s.psw);
+        if (!psw) errs.push(`${tag} invalid PSW format: ${s.psw}`);
+        if (![0, 1, 2].includes(s.wid[0])) errs.push(`${tag} invalid WID: ${s.wid[0]}`);
+        if (s.banked.ISP[0] !== fmtAddr(s.ispTrPtr)) errs.push(`${tag} ISP_TR text mismatch`);
+        if (s.rows.length !== 6) errs.push(`${tag} rows.length ${s.rows.length} != 6`);
+        s.rows.forEach((row) => {
+          if (!VALID_LIVE_ST.has(row.liveSt)) errs.push(`${tag} invalid liveSt: ${row.liveSt}`);
+          if (!VALID_CTX_ST.has(row.nsSt)) errs.push(`${tag} invalid nsSt: ${row.nsSt}`);
+          if (!VALID_CTX_ST.has(row.sSt)) errs.push(`${tag} invalid sSt: ${row.sSt}`);
+        });
+        if (s.banked.ISP[s.wid[0]] === "0000_0000" && psw && psw.i === 1) {
+          errs.push(`${tag} ISP_${WNAME[s.wid[0]]}=0 with PSW.I=1 (crash risk)`);
+        }
+        if (s.banked.INTB[s.wid[0]] === "(不定)" && psw && psw.i === 1) {
+          errs.push(`${tag} INTB_${WNAME[s.wid[0]]} undefined with PSW.I=1 (crash risk)`);
+        }
+        if (s.isReset) {
+          if (s.ispTrPtr !== 0 || s.ispTrStack.length !== 0) errs.push(`${tag} reset ISP_TR must be 0/empty`);
+          if (s.banked.ISP[1] !== "0000_0000" || s.banked.ISP[2] !== "0000_0000") errs.push(`${tag} reset ISP_S/NS must be 0`);
+          if (!s.banked.IVC[0].includes("NSIC=0")) errs.push(`${tag} reset IVC_TR.NSIC must be 0`);
+          if (s.usp !== "0000_0000") errs.push(`${tag} reset USP must be 0`);
+        } else {
+          if (s.ispTrPtr > ISP_TR_BASE) errs.push(`${tag} ISP_TR underflow > base`);
+          if ((s.ispTrPtr - ISP_TR_BASE) % 8 !== 0) errs.push(`${tag} ISP_TR not 8B aligned`);
+          if (s.ispTrStack.length === 0) {
+            if (s.ispTrPtr !== ISP_TR_BASE) errs.push(`${tag} empty stack ptr != base`);
+          } else {
+            s.ispTrStack.forEach(([addr, lbl], k) => {
+              if (addr !== s.ispTrPtr + k * 4) errs.push(`${tag} stack addr gap at ${k}`);
+              const pm = /0x[0-9A-Fa-f_]+/.exec(lbl);
+              if (pm && !PC_NOTE[pm[0]]) errs.push(`${tag} missing PC_NOTE for ${pm[0]}`);
+            });
+            if (s.ispTrStack.length * 4 !== ISP_TR_BASE - s.ispTrPtr) errs.push(`${tag} stack depth mismatch`);
+          }
+        }
+        if (idx > 0) {
+          const prev = sc.steps[idx - 1];
+          const prevPsw = parsePsw(prev.psw);
+          const stkChanged = JSON.stringify(prev.ispTrStack) !== JSON.stringify(s.ispTrStack);
+          const ispKind = classifyIspDelta(prev, s).kind;
+          if (stkChanged && (ispKind === "hold" || ispKind === "empty" || ispKind === "nonret")) {
+            errs.push(`${tag} ispTrStack changed but classifyIspDelta=${ispKind}`);
+          }
+          if ((prev.wid[0] === 1 && s.wid[0] === 2) || (prev.wid[0] === 2 && s.wid[0] === 1)) {
+            errs.push(`${tag} direct S<->NS transition forbidden`);
+          }
+          ["ISP", "INTB", "EXTB", "IVC"].forEach((rn) => {
+            const hiCols = new Set(((s.bankedHi && s.bankedHi[rn]) || []).map(([c]) => c));
+            ["TR", "S", "NS"].forEach((cn, ci) => {
+              if (prev.banked[rn][ci] !== s.banked[rn][ci] && !hiCols.has(cn)) {
+                errs.push(`${tag} ${rn}_${cn} changed without highlight`);
+              }
+            });
+          });
+          if (s.actorKind === "HW" && s.arrow && s.arrow.label.startsWith("TRRTE")) {
+            if (prev.wid[1] !== s.wid[0]) errs.push(`${tag} TRRTE target ${s.wid[0]} != prev BWID ${prev.wid[1]}`);
+            if (s.ispTrPtr !== prev.ispTrPtr + 8) errs.push(`${tag} TRRTE must pop 8B`);
+            if (prev.ispTrStack.length < 2) {
+              errs.push(`${tag} TRRTE on empty ISP_TR stack`);
+            } else {
+              const pcM = /0x[0-9A-Fa-f_]+/.exec(prev.ispTrStack[0][1]);
+              if (!pcM || s.pc !== pcM[0]) errs.push(`${tag} TRRTE PC ${s.pc} != popped ${pcM ? pcM[0] : "?"}`);
+              const pswM = /IPL=(\d+)\s+I=(\d+)/.exec(prev.ispTrStack[1][1]);
+              if (psw && pswM) {
+                const expIpl = s.wid[0] === 2 ? Number(pswM[1]) & 0x0f : Number(pswM[1]);
+                if (psw.ipl !== expIpl) errs.push(`${tag} TRRTE IPL ${psw.ipl} != popped ${expIpl}`);
+                if (psw.i !== Number(pswM[2])) errs.push(`${tag} TRRTE I ${psw.i} != popped ${pswM[2]}`);
+              }
+            }
+            if (s.wid[1] !== 0 || s.wid[2] !== 0 || s.wid[3] !== 0) errs.push(`${tag} TRRTE must clear BWID/BITW/BWI`);
+            if (s.wid[0] === 2 && psw && psw.ipl > 15) errs.push(`${tag} NS TRRTE IPL ${psw.ipl} > 15`);
+          }
+          if (s.actorKind === "HW" && s.arrow) {
+            const lbl = s.arrow.label;
+            const isTrCall = lbl.startsWith("TRCALL");
+            const isExcOrIrq = !isTrCall && (lbl.includes("割込") || lbl.startsWith("セキュア例外"));
+            if (isTrCall || isExcOrIrq) {
+              if (s.wid[0] !== 0) errs.push(`${tag} trap/IRQ/exc must enter Root`);
+              if (s.wid[1] !== prev.wid[0]) errs.push(`${tag} BWID must save prev WID`);
+              if (s.ispTrPtr !== prev.ispTrPtr - 8) errs.push(`${tag} trap/IRQ/exc must push 8B`);
+              if (psw && psw.i !== 0) errs.push(`${tag} trap/IRQ/exc must clear PSW.I`);
+            }
+            if (isTrCall && prevPsw && s.wid[3] !== prevPsw.i) errs.push(`${tag} TRCALL BWI != prev PSW.I`);
+          }
+        }
+      });
+    }
+    return errs;
+  }
+
+  // Expose validator for headless Node testing
+  if (typeof globalThis !== "undefined") {
+    globalThis.__PZ_SIM_TEST__ = { SCENARIOS, validateAll, ADDR_TABLES, classifyIspDelta };
+  }
+  if (typeof document === "undefined") return;
+
+  // =========================================================================
+  // DOM Rendering & Playback
+  // =========================================================================
+  const $ = (id) => document.getElementById(id);
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const elSvg = (tag, attrs = {}) => {
+    const n = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    return n;
+  };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  let scnIdx = 3; // Default: 4. SSC中 NS割込
+  let stepIdx = 0;
+  let dotsScnIdx = -1;
+  let inFlight = false;
+  let playing = false;
+  const TRANS_MS = 300;
+  let timer = null;
+  let transTimer = null;
+
+  const errs = validateAll(SCENARIOS);
+  if (errs.length) {
+    const box = $("chkErr");
+    box.style.display = "block";
+    box.textContent = "Self-check failed: " + errs.join(" | ");
+  }
+
+  // Build scenario buttons once
+  const scnBar = $("scnBar");
+  SCENARIOS.forEach((sc, i) => {
+    const b = document.createElement("button");
+    b.className = "scn-btn";
+    b.textContent = sc.label;
+    b.onclick = () => selectScenario(i);
+    scnBar.appendChild(b);
+  });
+
+  function stopTimers(settle = false) {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (transTimer) {
+      clearTimeout(transTimer);
+      transTimer = null;
+      if (settle && inFlight) {
+        inFlight = false;
+        const dst = SCENARIOS[scnIdx].steps[stepIdx];
+        renderState(dst, dst.arrow || null, false, stepIdx);
+        return;
+      }
+    }
+    inFlight = false;
+  }
+
+  function setPlaying(on, settle = true) {
+    stopTimers(settle);
+    playing = on;
+    const btn = $("btnPlay");
+    btn.textContent = on ? "Playing" : "Play";
+    btn.classList.toggle("playing", on);
+    if (on) scheduleNext();
+  }
+
+  function scheduleNext() {
+    if (!playing) return;
+    const sc = SCENARIOS[scnIdx];
+    timer = setTimeout(() => {
+      if (stepIdx < sc.steps.length - 1) goStep(stepIdx + 1, true);
+      else setPlaying(false);
+    }, 2000);
+  }
+
+  function selectScenario(i) {
+    setPlaying(false, false);
+    scnIdx = i;
+    stepIdx = 0;
+    renderState(SCENARIOS[scnIdx].steps[0], null, false, 0);
+  }
+
+  function goStep(target, fromAuto = false) {
+    stopTimers(false);
+    const sc = SCENARIOS[scnIdx];
+    const prevIdx = stepIdx;
+    const next = Math.max(0, Math.min(sc.steps.length - 1, target));
+    const cur = sc.steps[prevIdx];
+    const dst = sc.steps[next];
+
+    // If moving forward onto a cross-world HW arrow, animate on `prev` state first
+    const isForwardJump = next === prevIdx + 1 && dst.arrow && dst.arrow.from !== "RST" && dst.arrow.to !== "LOCAL";
+    stepIdx = next;
+    if (isForwardJump) {
+      inFlight = true;
+      renderState(cur, dst.arrow, true, prevIdx, `${cur.title} → ${dst.title}`);
+      transTimer = setTimeout(() => {
+        transTimer = null;
+        inFlight = false;
+        renderState(dst, dst.arrow, false, stepIdx);
+        if (fromAuto) scheduleNext();
+      }, TRANS_MS);
+    } else {
+      renderState(dst, dst.arrow || null, false, stepIdx);
+      if (fromAuto) scheduleNext();
+    }
+  }
+
+  const measureLabelW = (s) =>
+    [...s].reduce((w, ch) => w + (/[^\x00-\x7f]/.test(ch) ? 9.6 : 5.6), 0);
+
+  function drawArrow(arrow, animate) {
+    const g = $("dynArrow");
+    g.innerHTML = "";
+    if (!arrow || arrow.to === "LOCAL" || arrow.from === "RST") return;
+    const paths = {
+      "NS->RT": { x1: 246, y1: 133, x2: 330, y2: 133, lx: 288, ly: 96 },
+      "RT->NS": { x1: 330, y1: 133, x2: 246, y2: 133, lx: 288, ly: 162 },
+      "RT->S":  { x1: 490, y1: 133, x2: 574, y2: 133, lx: 532, ly: 96 },
+      "S->RT":  { x1: 574, y1: 133, x2: 490, y2: 133, lx: 532, ly: 162 },
+    };
+    const p = paths[`${arrow.from}->${arrow.to}`];
+    if (!p) return;
+    const color = "#1d4ed8";
+    g.appendChild(elSvg("line", {
+      x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2,
+      stroke: color, "stroke-width": 4, "marker-end": "url(#arrHW)",
+    }));
+    const lines = arrow.label.split("\n");
+    const bw = Math.min(82, Math.max(...lines.map(measureLabelW)) + 10);
+    const bh = lines.length * 13 + 8;
+    g.appendChild(elSvg("rect", {
+      x: p.lx - bw / 2, y: p.ly - bh / 2, width: bw, height: bh, rx: 4, fill: color,
+    }));
+    lines.forEach((ln, i) => {
+      const t = elSvg("text", {
+        x: p.lx, y: p.ly - bh / 2 + 13 + i * 13,
+        "text-anchor": "middle", "font-size": 9.5, "font-weight": 700, fill: "#fff",
+      });
+      t.textContent = ln;
+      g.appendChild(t);
+    });
+    if (animate) {
+      const dot = elSvg("circle", { r: 6, fill: color, stroke: "#fff", "stroke-width": 2 });
+      const anim = elSvg("animateMotion", {
+        path: `M ${p.x1} ${p.y1} L ${p.x2} ${p.y2}`,
+        dur: `${(TRANS_MS - 30) / 1000}s`, begin: "indefinite", fill: "freeze",
+      });
+      dot.appendChild(anim);
+      g.appendChild(dot);
+      if (anim.beginElement) anim.beginElement();
+    }
+  }
+
+  const REG_HI_STYLE = {
+    HW: { fill: "#dbeafe", stroke: "#1d4ed8", fg: "#1d4ed8" },
+    SW: { fill: "#ffedd5", stroke: "#c2410c", fg: "#c2410c" },
+    S:  { fill: "#d6ecfa", stroke: "#0c4a6e", fg: "#0c4a6e" },
+    NS: { fill: "#d9ead3", stroke: "#2d5016", fg: "#2d5016" },
+  };
+  const BANKED_REGS = ["ISP", "INTB", "EXTB", "BPC", "BPSW", "IVC"];
+  const WORLD_KEY = ["TR", "S", "NS"];
+
+  function renderWorldRegs(gId, x, w, worldIdx, s, activeWorld, prev) {
+    const g = $(gId);
+    g.innerHTML = "";
+    const isAct = worldIdx === activeWorld;
+
+    const drawRow = (ry, label, val, hiKind, extraFill, extraStroke, extraFg) => {
+      const hs = hiKind && REG_HI_STYLE[hiKind];
+      const fill = hs ? hs.fill : (extraFill || (isAct ? "#ffffff" : "rgba(255,255,255,0.52)"));
+      const stroke = hs ? hs.stroke : (extraStroke || (isAct ? "#cbd5e1" : "#e2e8f0"));
+      const fg = hs ? hs.fg : (extraFg || (isAct ? "#0f172a" : "#64748b"));
+      g.appendChild(elSvg("rect", {
+        x: x + 8, y: ry, width: w - 16, height: 15, rx: 3,
+        fill, stroke, "stroke-width": hs ? 1.5 : 0.8,
+      }));
+      const tl = elSvg("text", {
+        x: x + 13, y: ry + 10.8, "font-size": 9, "font-weight": 700,
+        "font-family": "ui-monospace,Consolas,monospace", fill: hs ? hs.fg : (extraFg || "#334155"),
+      });
+      tl.textContent = label;
+      g.appendChild(tl);
+      const tv = elSvg("text", {
+        x: x + w - 13, y: ry + 10.8, "text-anchor": "end", "font-size": 9.2,
+        "font-weight": (hs || isAct) ? 700 : 400,
+        "font-family": "ui-monospace,Consolas,monospace", fill: fg,
+      });
+      tv.textContent = val;
+      g.appendChild(tv);
+    };
+
+    BANKED_REGS.forEach((rn, i) => {
+      const hiList = (s.bankedHi && s.bankedHi[rn]) || [];
+      const hit = hiList.find(([c]) => c === WORLD_KEY[worldIdx]);
+      drawRow(249 + i * 17, rn, s.banked[rn][worldIdx], hit ? hit[1] : null);
+    });
+
+    const banks = s.banks || ["0/16", "0/16", "0/16"];
+    const bn = WORLD_KEY[worldIdx];
+    const bHi = s.banksHi === bn ? REG_HI_STYLE.S : null;
+    g.appendChild(elSvg("rect", {
+      x: x + 8, y: 353, width: w - 16, height: 16, rx: 3,
+      fill: bHi ? bHi.fill : (isAct ? "#f8fafc" : "rgba(255,255,255,0.52)"),
+      stroke: bHi ? bHi.stroke : "#cbd5e1", "stroke-width": bHi ? 1.5 : 0.8,
+    }));
+    const tb = elSvg("text", {
+      x: x + w / 2, y: 364.2, "text-anchor": "middle", "font-size": 9, "font-weight": 700,
+      fill: bHi ? bHi.fg : (isAct ? "#334155" : "#64748b"),
+    });
+    tb.textContent = `Bank_${bn}: ${banks[worldIdx]} 面使用`;
+    g.appendChild(tb);
+
+    if (worldIdx === 0) {
+      const trctb = s.isReset ? "8000_0000" : fmtAddr(TRCTB_BASE);
+      const wintb = s.isReset ? "8000_0000" : fmtAddr(WINTB_BASE);
+      const tblHi = prev && prev.isReset && !s.isReset ? "SW" : null;
+      const rf = isAct ? "#fff1f2" : "rgba(255,255,255,0.52)";
+      const rs = isAct ? "#fecdd3" : "#e2e8f0";
+      const rg = isAct ? "#7f1d1d" : "#64748b";
+      drawRow(373, "TRCTB", trctb, tblHi, rf, rs, rg);
+      drawRow(390, "WINTB", wintb, tblHi, rf, rs, rg);
+    } else {
+      const n1 = elSvg("text", { x: x + w / 2, y: 384, "text-anchor": "middle", "font-size": 8.4, fill: "#64748b" });
+      n1.textContent = "SAVE/RSTR: R1-15, USP, FPSW, ACC0/1";
+      g.appendChild(n1);
+      const n2 = elSvg("text", { x: x + w / 2, y: 397, "text-anchor": "middle", "font-size": 8.4, fill: "#64748b" });
+      n2.textContent = "※ 倍精度FPU (DR0-15 等) は対象外";
+      g.appendChild(n2);
+    }
+  }
+
+  function renderState(s, arrow, isInFlight, dispIdx = stepIdx, displayTitle) {
+    const sc = SCENARIOS[scnIdx];
+    const total = sc.steps.length;
+    const prev = dispIdx > 0 ? sc.steps[dispIdx - 1] : null;
+
+    // Scenario buttons & overview summary
+    [...scnBar.querySelectorAll(".scn-btn")].forEach((b, i) => b.classList.toggle("active", i === scnIdx));
+    $("scnSummary").textContent = sc.summary;
+
+    $("stepTitle").textContent = `Step ${dispIdx + 1} / ${total} : ${displayTitle || s.title}`;
+    $("cfgPill").textContent = s.cfg || "PRTZC=1 / AAS.NS=1";
+
+    const ts = $("transState");
+    if (isInFlight) { ts.className = "badge b-hw"; ts.textContent = "遷移中…"; }
+    else { ts.className = "badge"; ts.textContent = ""; }
+
+    // Nav buttons, dots & stepFlow chips (rebuild only when scenario changes to keep focus)
+    $("btnFirst").disabled = dispIdx === 0;
+    $("btnPrev").disabled = dispIdx === 0;
+    $("btnNext").disabled = dispIdx === total - 1;
+    $("btnLast").disabled = dispIdx === total - 1;
+    const dots = $("dots");
+    const sf = $("stepFlow");
+    if (dotsScnIdx !== scnIdx) {
+      dots.innerHTML = "";
+      sf.innerHTML = "";
+      sc.steps.forEach((st, i) => {
+        const d = document.createElement("button");
+        d.className = "dot";
+        d.title = `Step ${i + 1}`;
+        d.onclick = () => { setPlaying(false, false); goStep(i); };
+        dots.appendChild(d);
+
+        if (i > 0) {
+          const a = document.createElement("span");
+          a.className = "sf-arr";
+          a.textContent = "→";
+          sf.appendChild(a);
+        }
+        const c = document.createElement("button");
+        c.className = "sf-chip";
+        c.title = st.title;
+        c.innerHTML = `<span class="sf-n">${i + 1}</span><span>${esc(sc.shortSteps[i])}</span>`;
+        c.onclick = () => { setPlaying(false, false); goStep(i); };
+        sf.appendChild(c);
+      });
+      dotsScnIdx = scnIdx;
+    }
+    [...dots.children].forEach((d, i) => {
+      d.className = "dot" + (i === dispIdx ? " cur" : i < dispIdx ? " past" : "");
+    });
+    [...sf.querySelectorAll(".sf-chip")].forEach((c, i) => {
+      const kCls = `k-${sc.steps[i].actorKind.toLowerCase()}`;
+      c.className = "sf-chip " + (i === dispIdx ? `cur ${kCls}` : i < dispIdx ? "past" : "");
+    });
+
+    // Block diagram lanes
+    const w = s.wid[0];
+    $("laneNS").setAttribute("stroke", w === 2 ? "#2d5016" : "#b7d0b0");
+    $("laneNS").setAttribute("stroke-width", w === 2 ? 3 : 1.5);
+    $("boxNS").setAttribute("stroke", w === 2 ? "#1a3b0e" : "none");
+    $("boxNS").setAttribute("stroke-width", w === 2 ? 3 : 0);
+    $("runNS").style.display = w === 2 ? "" : "none";
+
+    $("laneRT").setAttribute("stroke", w === 0 ? "#7f1d1d" : "#e5b4b4");
+    $("laneRT").setAttribute("stroke-width", w === 0 ? 3 : 1.5);
+    $("boxRT").setAttribute("stroke", w === 0 ? "#5a0f0f" : "none");
+    $("boxRT").setAttribute("stroke-width", w === 0 ? 3 : 0);
+    $("runRT").style.display = w === 0 ? "" : "none";
+    $("hintRT").style.display = w === 0 ? "none" : "";
+    if (w === 0) {
+      const isLocal = s.arrow && s.arrow.to === "LOCAL";
+      $("runRTBg").setAttribute("fill", isLocal ? "#c2410c" : "#7f1d1d");
+      $("runRTTxt").textContent = isLocal ? `● ${s.arrow.label}` : "● 実行中 (WID=0)";
+    }
+
+    $("laneS").setAttribute("stroke", w === 1 ? "#0c4a6e" : "#e5cfa3");
+    $("laneS").setAttribute("stroke-width", w === 1 ? 3 : 1.5);
+    $("boxS").setAttribute("stroke", w === 1 ? "#082f49" : "none");
+    $("boxS").setAttribute("stroke-width", w === 1 ? 3 : 0);
+    $("runS").style.display = w === 1 ? "" : "none";
+
+    $("boxRST").setAttribute("stroke", s.arrow && s.arrow.from === "RST" ? "#78350f" : "none");
+    $("boxRST").setAttribute("stroke-width", s.arrow && s.arrow.from === "RST" ? 3 : 0);
+
+    // Per-world PC indicator & banked registers inside each lane
+    const fmtWorldPc = (world) => {
+      if (w === world) return `PC: ${s.pc}`;
+      const saved = findWorldPc(s.ispTrStack, world);
+      return saved ? `ISP_TR: ${saved}` : "ISP_TR: なし";
+    };
+    $("pcNS").textContent = fmtWorldPc(2);
+    $("pcRT").textContent = w === 0 ? `PC: ${s.pc}` : "(非実行中)";
+    $("pcS").textContent  = fmtWorldPc(1);
+
+    renderWorldRegs("regsNS", 10, 256, 2, s, w, prev);
+    renderWorldRegs("regsRT", 314, 192, 0, s, w, prev);
+    renderWorldRegs("regsS",  554, 256, 1, s, w, prev);
+
+    drawArrow(arrow, isInFlight);
+
+    // Info card
+    const ab = $("actorBadge");
+    ab.className = "badge " + ({ NS: "b-ns", HW: "b-hw", SW: "b-sw", S: "b-s" }[s.actorKind] || "");
+    ab.textContent = s.actor;
+    $("stepDesc").innerHTML = s.desc.map((l) => `<p>${esc(l)}</p>`).join("");
+    $("chgList").innerHTML = s.changes.map(([k, txt]) =>
+      `<li><span class="badge ${{ HW: "b-hw", SW: "b-sw", NS: "b-ns", S: "b-s" }[k]}">${esc(k)}</span><code>${esc(txt)}</code></li>`
+    ).join("");
+    $("warnBox").innerHTML = s.warning
+      ? `<div class="callout ${s.warnKind === "danger" ? "danger" : "warn"}"><span class="badge ${s.warnKind === "danger" ? "b-danger" : "b-warn"}">${s.warnKind === "danger" ? "警告" : "注意"}</span><span>${esc(s.warning)}</span></div>`
+      : "";
+
+    // LIVE top registers
+    const [wid, bwid, bitw, bwi] = s.wid;
+    const rw = $("regWID");
+    rw.className = "reg-box" + (s.widHi === "HW" ? " hi-hw" : s.widHi === "SW" ? " hi-sw" : "");
+    rw.textContent = `WID=${wid}(${WNAME[wid]}) BWID=${bwid}(${WNAME[bwid]}) BITW=${bitw} BWI=${bwi}`;
+
+    const rp = $("regPSW");
+    rp.className = "reg-box" + (s.pswHi === "HW" ? " hi-hw" : s.pswHi === "SW" ? " hi-sw" : s.pswHi === "NS" ? " hi-ns" : s.pswHi === "S" ? " hi-s" : "");
+    rp.textContent = s.psw;
+
+    const rc = $("regPC");
+    rc.className = "reg-box" + (s.pcHi === "HW" ? " hi-hw" : s.pcHi === "SW" ? " hi-sw" : s.pcHi === "S" ? " hi-s" : s.pcHi === "NS" ? " hi-ns" : "");
+    rc.textContent = s.pc;
+
+    const usp = s.usp ?? (s.isReset ? "0000_0000" : "0200_7000");
+    $("singleRegs").innerHTML =
+      `<b>Root/S:</b> <span class="mono">WPRI=0000_0000</span> &nbsp;|&nbsp; <b>全ワールド:</b> <span class="mono">USP=${usp}  FPSW=0000_0100</span>(DN=1) &nbsp;|&nbsp; <b>FINTV:</b> 未使用(Flat専用)`;
+
+    const sau = $("sauBar");
+    sau.className = "sau-bar" + (s.sauDirty ? " hi-dirty" : "");
+    sau.textContent = `SAU: ${s.sau || "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000"}`;
+
+    // Comparison table
+    const liveCls = {
+      ns: "st-ns", s: "st-s", sw: "st-sw", clear: "st-clear",
+      restored: "st-restored", dirty: "st-dirty",
+    };
+    const ctxCls = {
+      empty: "st-empty", saved_ns: "st-saved-ns", saved_s: "st-saved-s",
+      active_save: "st-active-save", active_restore: "st-active-restore",
+    };
+    const flowBadge = (f) => {
+      if (f === "->NS" || f === "->S") return `<span class="badge b-sw">→退避</span>`;
+      if (f === "<-NS" || f === "<-S") return `<span class="badge b-ok">←復元</span>`;
+      if (f === "!!") return `<span class="badge b-dirty">未退避!</span>`;
+      return "";
+    };
+    $("cmpBody").innerHTML = s.rows.map((row) => `
+      <tr>
+        <td class="reg-name">${esc(row.name)}</td>
+        <td class="mono ${liveCls[row.liveSt] || ""}">${esc(row.live)}</td>
+        <td class="flow-cell">${flowBadge(row.flow)}</td>
+        <td class="mono ${ctxCls[row.nsSt === "saved" ? "saved_ns" : row.nsSt] || ""}">${esc(row.nsBk)}</td>
+        <td class="mono ${ctxCls[row.sSt === "saved" ? "saved_s" : row.sSt] || ""}">${esc(row.sBk)}</td>
+      </tr>
+    `).join("");
+
+    // RAM boxes & ISP_TR delta / popped-frame visualization
+    const ispDelta = $("ispDelta");
+    const ispBox = $("ispTrBox");
+    const idf = classifyIspDelta(prev, s);
+    const { kind, isNonRet, isPop, isPush, isSwDiscard, isReplace, worldIspDiff } = idf;
+
+    if (kind === "init") {
+      ispDelta.className = "isp-delta hi-sw";
+      ispDelta.textContent = `ISP_TR: ${fmtAddr(prev.ispTrPtr)} → ${fmtAddr(s.ispTrPtr)}（Root 初期設定）`;
+    } else if (kind === "pop") {
+      ispDelta.className = "isp-delta hi-ok";
+      ispDelta.textContent = `ISP_TR: ${fmtAddr(prev.ispTrPtr)} → ${fmtAddr(s.ispTrPtr)}（HW pop 8B → PC=${s.pc}, PSW=${s.psw.replace(" PM=0 U=0", "")}）`;
+    } else if (kind === "discard") {
+      const nxt = s.ispTrStack[0] ? `[${fmtAddr(s.ispTrStack[0][0])}] ${s.ispTrStack[0][1].trim()}` : "(空)";
+      ispDelta.className = "isp-delta hi-sw";
+      ispDelta.textContent = `ISP_TR: ${fmtAddr(prev.ispTrPtr)} → ${fmtAddr(s.ispTrPtr)}（SW 8B 破棄 / 次先頭: ${nxt}）`;
+    } else if (kind === "replace") {
+      ispDelta.className = "isp-delta hi-sw";
+      ispDelta.textContent = `ISP_TR: ${fmtAddr(prev.ispTrPtr)} → ${fmtAddr(prev.ispTrPtr + 8)}（SW 8B 破棄）→ ${fmtAddr(s.ispTrPtr)}（SW push 8B）`;
+    } else if (kind === "push") {
+      ispDelta.className = `isp-delta ${s.actorKind === "HW" ? "hi-hw" : "hi-sw"}`;
+      ispDelta.textContent = `ISP_TR: ${fmtAddr(prev.ispTrPtr)} → ${fmtAddr(s.ispTrPtr)}（${s.actorKind} push 8B${isNonRet ? " / 復帰不可" : ""}）`;
+    } else if (kind === "world_isp") {
+      ispDelta.className = `isp-delta ${s.actorKind === "NS" ? "hi-ns" : "hi-s"}`;
+      ispDelta.textContent = worldIspDiff.join(" / ");
+    } else if (kind === "nonret") {
+      ispDelta.className = "isp-delta";
+      ispDelta.textContent = `ISP_TR = ${fmtAddr(s.ispTrPtr)}（復帰不可フレーム保持・TRRTE 禁止）`;
+    } else if (kind === "hold") {
+      ispDelta.className = "isp-delta";
+      ispDelta.textContent = `ISP_TR = ${fmtAddr(s.ispTrPtr)}（次TRRTE復帰元: [${fmtAddr(s.ispTrStack[0][0])}]）`;
+    } else {
+      ispDelta.className = "isp-delta";
+      ispDelta.textContent = s.isReset ? "ISP_TR = 0000_0000（リセット初期値）" : `ISP_TR = ${fmtAddr(s.ispTrPtr)}（空・復帰枠なし）`;
+    }
+
+    const parts = [];
+    const pushStkRow = (cls, addr, lbl, extraTag) => {
+      const note = stkNote(lbl);
+      parts.push(`<div class="stk-item ${cls}"><span>[${fmtAddr(addr)}] ${esc(lbl)}</span><span class="stk-badges">${note ? `<span class="stk-note">${esc(note)}</span>` : ""}${extraTag}</span></div>`);
+    };
+    const showDiscard = isSwDiscard || isReplace;
+    if (isPop || isReplace) {
+      prev.ispTrStack.slice(0, 2).forEach(([addr, lbl], idx) => {
+        const tag = showDiscard
+          ? `<span class="stk-tag disc">SW破棄</span>`
+          : `<span class="stk-tag pop">${idx === 0 ? "POP→PC" : "POP→PSW"}</span>`;
+        pushStkRow(showDiscard ? "discarded" : "popped", addr, lbl, tag);
+      });
+    }
+    if (s.ispTrStack.length) {
+      s.ispTrStack.forEach(([addr, lbl, kind2], idx) => {
+        const pushTag = (isPush || isReplace) && idx < 2 ? `<span class="stk-tag push">NEW</span>` : "";
+        const topTag = idx === 0
+          ? (isNonRet ? `<span class="stk-tag nonret">復帰不可</span>` : `<span class="stk-tag sp">次TRRTE</span>`)
+          : "";
+        pushStkRow(kind2 === "HW" ? "hw" : "sw", addr, lbl, `${pushTag}${topTag}`);
+      });
+    } else {
+      parts.push(`<div class="ram-box-empty">${isPop ? "(現在の ISP_TR は空)" : "(空)"}</div>`);
+    }
+    ispBox.innerHTML = parts.join("");
+
+    const nestBox = $("nestBox");
+    nestBox.className = "ram-box" + (s.nestHi ? " hi" : "");
+    nestBox.innerHTML = s.nest.map((n) => `<div class="nest-item">${esc(n)}</div>`).join("");
+
+    renderLookup(s);
+  }
+
+  function renderLookup(s) {
+    const lk = s.lookup;
+    const badge = $("lkBadge");
+    const flow = $("lkFlow");
+    const form = $("lkFormula");
+    const grid = $("lkGrid");
+
+    const hiCls = { HW: "hi-hw", SW: "hi-sw", NS: "hi-ns", S: "hi-s" };
+    const hitCls = { HW: "hit-hw", SW: "hit-sw", NS: "hit-ns", S: "hit-s" };
+    const bCls = { HW: "b-hw", SW: "b-sw", NS: "b-ns", S: "b-s" };
+    const getEnt = (tid, key) => {
+      const t = ADDR_TABLES[tid];
+      return t ? { t, e: t.entries.find((x) => x.key === key) } : null;
+    };
+
+    const cur = lk ? getEnt(lk.tbl, lk.key) : null;
+    const prevRaw = lk && lk.prevTbl ? getEnt(lk.prevTbl, lk.prevKey) : null;
+    const prev = prevRaw && prevRaw.e && prevRaw.t.stage === 1 ? prevRaw : null;
+
+    if (!lk) {
+      badge.className = "badge";
+      badge.textContent = "参照なし";
+      flow.innerHTML =
+        `<div class="lk-node"><div class="k">呼出元 / トリガ</div><div class="v">番号のみ送信</div><div class="s">S番地は不可視</div></div>` +
+        `<div class="lk-arr">→</div>` +
+        `<div class="lk-node"><div class="k">第1段 HW [Root専用]</div><div class="v">TRCTB / WINTB / EXTB_TR</div><div class="s">Root入口へ分岐</div></div>` +
+        `<div class="lk-arr">→</div>` +
+        `<div class="lk-node"><div class="k">第2段 SW/INTB [非共有]</div><div class="v">API_TBL / INTB_S・NS</div><div class="s">範囲検査・ベクタ参照</div></div>` +
+        `<div class="lk-arr">→</div>` +
+        `<div class="lk-node"><div class="k">最終ジャンプ先</div><div class="v">S API / NS処理 / ISR</div><div class="s">TRRTE / INT で到達</div></div>`;
+      form.className = "lk-formula";
+      form.textContent = "このステップではテーブル参照なし（TRCALL / 割込 / 例外 / SW ディスパッチのステップで式と該当行が点灯します）";
+    } else if (!cur || !cur.e) {
+      badge.className = "badge b-danger";
+      badge.textContent = "不正な参照";
+      flow.innerHTML = "";
+      form.className = "lk-formula";
+      form.textContent = `不正な lookup 定義: ${lk.tbl}[${lk.key}]`;
+    } else {
+      const st1 = cur.t.stage === 1 ? cur : prev;
+      const st2 = cur.t.stage === 2 ? cur : null;
+      const kc = hiCls[lk.kind] || "hi-hw";
+      const on1 = cur.t.stage === 1;
+      const on2 = cur.t.stage === 2;
+      const isIntb = on2 && lk.tbl.startsWith("INTB_");
+      const slotAddr = fmtAddr((cur.t.base + cur.e.key * 4) >>> 0);
+      const role = on1 ? "Root専用" : (isIntb ? "各ワールド専用" : "Root隠蔽");
+
+      badge.className = "badge " + (bCls[lk.kind] || "b-hw");
+      badge.textContent = `${lk.preview ? "予告: " : ""}第${cur.t.stage}段 ${lk.tbl}[${cur.e.disp}]`;
+
+      const n1Sub = isIntb && st1 ? `第1段: ${st1.e.disp} / 第2段: ${lk.tok}` : `渡すのは ${lk.tok} のみ`;
+      const arr1 = isIntb && st1 ? `${st1.e.disp} →` : `${lk.tok} →`;
+      const arr2 = on2 ? (isIntb ? `INT ${lk.tok} →` : "範囲検査 →") : "→";
+
+      const n1 = `<div class="lk-node ${on1 ? kc : ""}"><div class="k">呼出元 / トリガ</div><div class="v">${esc(lk.who)}</div><div class="s">${esc(n1Sub)}</div></div>`;
+      const n2 = st1
+        ? `<div class="lk-node ${on1 ? kc : ""}"><div class="k">第1段 HW [Root専用]</div><div class="v">${esc(st1.t.label.split(" ")[0])}[${esc(st1.e.disp)}]</div><div class="s">→ ${esc(st1.e.target)} (${esc(st1.e.note)})</div></div>`
+        : `<div class="lk-node"><div class="k">第1段 HW [Root専用]</div><div class="v">TRCTB / WINTB</div><div class="s">通過済</div></div>`;
+      const n3 = st2
+        ? `<div class="lk-node ${on2 ? kc : ""}"><div class="k">第2段 非共有 [${role}]</div><div class="v">${esc(st2.t.label.split(" ")[0])}[${esc(st2.e.disp)}]</div><div class="s">→ ${esc(st2.e.target)} (${esc(st2.e.note)})</div></div>`
+        : `<div class="lk-node"><div class="k">第2段 非共有</div><div class="v">Root SW / INTB</div><div class="s">${lk.tbl === "EXTB_TR" ? "例外処理へ（復帰不可）" : (lk.tbl === "TRCTB" && lk.key === 0 ? "ネスト検証して復帰" : "次Stepで解決")}</div></div>`;
+      const finalTxt = st2 ? st2.e.target : st1.e.target;
+      const finalNote = st2 ? st2.e.note : (lk.tbl === "EXTB_TR" ? "セキュア例外処理" : "Root入口で停止");
+      const n4 = `<div class="lk-node ${kc}"><div class="k">遷移先</div><div class="v">${esc(finalTxt)}</div><div class="s">${esc(finalNote)}</div></div>`;
+
+      flow.innerHTML =
+        n1 + `<div class="lk-arr ${on1 ? kc : ""}">${esc(arr1)}</div>` +
+        n2 + `<div class="lk-arr ${on2 ? kc : ""}">${esc(arr2)}</div>` +
+        n3 + `<div class="lk-arr ${kc}">→</div>` + n4;
+
+      const prefix = lk.preview ? "【予告】 " : "";
+      const guard = on2 && !isIntb ? "BWID確認 → id範囲検査 → " : "";
+      form.className = "lk-formula " + kc;
+      form.textContent = `${prefix}${guard}*(0x${fmtAddr(cur.t.base)} + ${cur.e.key}*4) = *(0x${slotAddr}) → ${cur.e.target} [${role}: ${cur.e.note}]`;
+    }
+
+    // Compact table cards highlighting active row
+    const validCur = cur && cur.e;
+    grid.innerHTML = Object.entries(ADDR_TABLES).map(([id, t]) => {
+      const hitKey = validCur && lk.tbl === id ? lk.key : (validCur && prev && lk.prevTbl === id ? lk.prevKey : null);
+      const isPrimary = validCur && lk.tbl === id;
+      const rCls = hitKey !== null ? (isPrimary ? (hitCls[lk.kind] || "hit-hw") : "hit-hw") : "";
+      const rows = t.entries.map((e) => {
+        const slot = fmtAddr((t.base + e.key * 4) >>> 0);
+        const cls = e.key === hitKey ? rCls : "";
+        return `<tr class="${cls}"><td class="mono">${esc(e.disp)}</td><td class="mono">${slot}</td><td class="mono">${esc(e.target)}</td><td>${esc(e.note)}</td></tr>`;
+      }).join("");
+      return `<div class="lk-tbl"><div class="lk-tbl-hdr ${t.cls}"><span>${esc(t.label)}</span><span class="mono">0x${fmtAddr(t.base)}</span></div><table><tbody>${rows}</tbody></table></div>`;
+    }).join("");
+  }
+
+  // Controls
+  $("btnFirst").onclick = () => { setPlaying(false, false); goStep(0); };
+  $("btnPrev").onclick  = () => { setPlaying(false, false); goStep(stepIdx - 1); };
+  $("btnNext").onclick  = () => { setPlaying(false, false); goStep(stepIdx + 1); };
+  $("btnLast").onclick  = () => { setPlaying(false, false); goStep(SCENARIOS[scnIdx].steps.length - 1); };
+  $("btnPlay").onclick  = () => {
+    const restarted = !playing && stepIdx === SCENARIOS[scnIdx].steps.length - 1;
+    if (restarted) {
+      stepIdx = 0;
+      renderState(SCENARIOS[scnIdx].steps[0], null, false, 0);
+    }
+    setPlaying(!playing, !restarted);
+  };
+
+  window.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (e.key === "ArrowRight") { e.preventDefault(); setPlaying(false, false); goStep(stepIdx + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); setPlaying(false, false); goStep(stepIdx - 1); }
+    else if (e.key === "Home") { e.preventDefault(); setPlaying(false, false); goStep(0); }
+    else if (e.key === "End") { e.preventDefault(); setPlaying(false, false); goStep(SCENARIOS[scnIdx].steps.length - 1); }
+    else if (e.key === " ") { e.preventDefault(); $("btnPlay").click(); }
+    else if (/^\d$/.test(e.key)) {
+      const n = Number(e.key);
+      if (n >= 1 && n <= SCENARIOS.length) selectScenario(n - 1);
+    }
+  });
+
+  renderState(SCENARIOS[scnIdx].steps[0], null, false, 0);
+})();
+</script>
+</body>
+</html>
