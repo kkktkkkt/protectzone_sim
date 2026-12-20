@@ -90,9 +90,25 @@
   .dot.cur { background: #2563eb; transform: scale(1.2); }
 
   main { max-width: 1380px; margin: 0 auto; padding: 8px 14px 10px; display: grid; gap: 8px; }
-  .row-top { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(320px, 1fr); gap: 8px; }
-  .row-bot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.24fr); gap: 8px; }
-  @media (max-width: 1060px) { .row-top, .row-bot { grid-template-columns: 1fr; } }
+  .row-top { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr); gap: 8px; }
+  @media (max-width: 1060px) { .row-top { grid-template-columns: 1fr; } }
+
+  /* Scenario overview & clickable step timeline */
+  .flow-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px; display: grid; gap: 6px; }
+  .flow-sum { font-size: 11.5px; line-height: 1.5; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .step-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+  .sf-chip {
+    display: inline-flex; align-items: center; gap: 3px; cursor: pointer;
+    border: 1.5px solid var(--border); border-radius: 5px; background: #f8fafc; color: var(--muted);
+    padding: 2px 5px; font-size: 9.5px; font-weight: 700; font-family: inherit;
+  }
+  .sf-chip .sf-n { opacity: 0.8; font-family: var(--mono); }
+  .sf-chip.past { background: #f1f5f9; color: #334155; }
+  .sf-chip.cur.k-hw { background: var(--hw-bg); border-color: var(--hw); color: var(--hw); }
+  .sf-chip.cur.k-sw { background: var(--sw-bg); border-color: var(--sw); color: var(--sw); }
+  .sf-chip.cur.k-ns { background: var(--ns-light); border-color: var(--ns-box); color: var(--ns-dark); }
+  .sf-chip.cur.k-s  { background: var(--s-light); border-color: var(--s-box); color: var(--s-dark); }
+  .sf-arr { color: #94a3b8; font-size: 9px; }
 
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: 10px;
@@ -129,15 +145,12 @@
   /* LIVE CPU Panel */
   .sub-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); margin: 6px 0 3px; }
   .sub-lbl:first-child { margin-top: 0; }
-  .top-regs { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(145px, 1.05fr) minmax(92px, 0.78fr); gap: 6px; }
-  @media (max-width: 1260px) {
-    .top-regs { grid-template-columns: 1fr 1fr; }
-    .top-regs #regWID { grid-column: 1 / -1; }
-  }
+  .shared-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .top-regs { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 520px; }
   .reg-box {
     font-family: var(--mono); font-size: 10.5px; font-weight: 700;
-    padding: 6px 8px; border-radius: 5px; background: #f8fafc;
-    border: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    padding: 5px 8px; border-radius: 5px; background: #f8fafc;
+    border: 1px solid var(--border); white-space: nowrap;
   }
   .reg-box.hi-hw { background: var(--hw-bg); border: 2px solid var(--hw); color: var(--hw); }
   .reg-box.hi-sw { background: var(--sw-bg); border: 2px solid var(--sw); color: var(--sw); }
@@ -146,12 +159,12 @@
 
   .single-regs {
     background: #f8fafc; border: 1px solid var(--border); border-radius: 5px;
-    padding: 5px 8px; font-size: 10.5px; line-height: 1.55;
+    padding: 4px 8px; font-size: 10.5px; line-height: 1.45; flex: 1 1 360px;
   }
   .single-regs .mono { font-family: var(--mono); font-size: 10px; }
   .sau-bar {
-    margin-top: 5px; padding: 4px 8px; border-radius: 5px; font-size: 10.5px;
-    background: #f8fafc; border: 1px solid var(--border); display: flex; gap: 10px; flex-wrap: wrap;
+    padding: 4px 8px; border-radius: 5px; font-size: 10.5px;
+    background: #f8fafc; border: 1px solid var(--border);
     font-family: var(--mono);
   }
   .sau-bar.hi-dirty { background: var(--dirty-bg); border: 2px solid var(--dirty); color: var(--dirty); font-weight: 700; }
@@ -160,21 +173,6 @@
   th, td { border: 1px solid var(--border); padding: 3px 6px; text-align: left; }
   th { background: #f1f5f9; font-weight: 700; }
   td.mono { font-family: var(--mono); font-size: 10.5px; }
-  td.inactive { background: #fafafa; color: var(--muted); }
-  th.col-rt { background: var(--rt-light); color: var(--rt-dark); }
-  th.col-s  { background: var(--s-light); color: var(--s-dark); }
-  th.col-ns { background: var(--ns-light); color: var(--ns-dark); }
-  td.hi-hw { background: var(--hw-bg); outline: 2px solid var(--hw); outline-offset: -2px; color: var(--hw); font-weight: 700; }
-  td.hi-sw { background: var(--sw-bg); outline: 2px solid var(--sw); outline-offset: -2px; color: var(--sw); font-weight: 700; }
-  td.hi-s  { background: var(--s-light); outline: 2px solid var(--s-box); outline-offset: -2px; color: var(--s-dark); font-weight: 700; }
-  td.hi-ns { background: var(--ns-light); outline: 2px solid var(--ns-box); outline-offset: -2px; color: var(--ns-dark); font-weight: 700; }
-
-  .banks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .bank-item {
-    border: 1px solid var(--border); border-radius: 5px; background: #f8fafc;
-    padding: 5px 8px; font-weight: 700; font-size: 10.5px; text-align: center;
-  }
-  .bank-item.hi { background: var(--s-light); border: 2px solid var(--s-box); color: var(--s-dark); }
   .note { font-size: 9.5px; color: var(--muted); margin-top: 4px; }
 
   /* Comparison table */
@@ -194,11 +192,11 @@
   td.st-active-restore, td.st-restored { background: var(--ok-bg); color: var(--ok); outline: 2px solid var(--ok); outline-offset: -2px; font-weight: 700; }
   td.st-dirty { background: var(--dirty-bg); color: var(--dirty); outline: 2px solid var(--dirty); outline-offset: -2px; font-weight: 700; }
 
-  .ram-bottom { display: grid; grid-template-columns: 1.52fr 0.88fr; gap: 8px; margin-top: 8px; }
+  .ram-bottom { display: grid; grid-template-columns: 1.45fr 1fr; gap: 8px; margin-top: 8px; }
   @media (max-width: 780px) { .ram-bottom { grid-template-columns: 1fr; } }
   .ram-box {
     border: 1px solid var(--ram-ol); border-radius: 6px; background: #fffbf5;
-    padding: 6px; min-height: 122px; display: flex; flex-direction: column; gap: 4px;
+    padding: 6px; min-height: 92px; display: flex; flex-direction: column; gap: 4px;
   }
   .ram-box.hi { background: var(--sw-bg); border: 2px solid var(--sw); }
   .ram-box-empty { color: var(--muted); margin: auto; }
@@ -214,6 +212,26 @@
   }
   .stk-item.hw { background: var(--hw-bg); border-color: var(--hw); color: var(--hw); }
   .stk-item.sw { background: var(--sw-bg); border-color: var(--sw); color: var(--sw); }
+  .stk-item.popped { background: var(--ok-bg); border: 1.5px dashed var(--ok); color: var(--ok); opacity: 0.92; }
+  .stk-item.discarded { background: #f1f5f9; border: 1.5px dashed #94a3b8; color: #475569; opacity: 0.85; }
+  .stk-item.discarded > span:first-child { text-decoration: line-through; }
+  .stk-badges { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+  .stk-tag { font-family: var(--sans); font-size: 8.5px; font-weight: 700; padding: 0 4px; border-radius: 3px; white-space: nowrap; }
+  .stk-tag.sp { background: #1e3a8a; color: #fff; }
+  .stk-tag.pop { background: var(--ok); color: #fff; }
+  .stk-tag.disc { background: #64748b; color: #fff; }
+  .stk-tag.nonret { background: var(--dirty); color: #fff; }
+  .stk-tag.push { background: var(--sw); color: #fff; }
+  .isp-delta {
+    font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+    padding: 3px 6px; border-radius: 4px; margin-bottom: 4px;
+    background: #f8fafc; border: 1px solid var(--border); color: var(--text);
+  }
+  .isp-delta.hi-hw { background: var(--hw-bg); border-color: var(--hw); color: var(--hw); }
+  .isp-delta.hi-sw { background: var(--sw-bg); border-color: var(--sw); color: var(--sw); }
+  .isp-delta.hi-ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .isp-delta.hi-ns { background: var(--ns-light); border-color: var(--ns-box); color: var(--ns-dark); }
+  .isp-delta.hi-s  { background: var(--s-light); border-color: var(--s-box); color: var(--s-dark); }
   .nest-item {
     background: #fff; border: 1px solid #94a3b8; border-radius: 4px;
     padding: 5px 8px; font-size: 10.5px; font-weight: 700;
@@ -313,14 +331,19 @@
 <div class="chk-err" id="chkErr"></div>
 
 <main>
+  <section class="flow-card">
+    <div class="flow-sum"><span class="badge b-hw">全体の流れ</span><span id="scnSummary"></span></div>
+    <div class="step-flow" id="stepFlow"></div>
+  </section>
+
   <section class="row-top">
     <div class="card">
       <div class="card-hdr">
-        <span>ワールド遷移ブロック図（PM=0 構成 / リセット起点 = 中央 Root）</span>
+        <span>ワールド遷移ブロック図 &amp; 各ワールドの CPU レジスタ（PM=0 / リセット起点 = 中央 Root）</span>
         <span class="badge" id="transState"></span>
       </div>
       <div class="card-body diag-wrap">
-        <svg viewBox="0 0 820 250" aria-label="Protect Zone 3ワールド遷移ブロック図">
+        <svg viewBox="0 0 820 422" aria-label="Protect Zone 3ワールド遷移ブロック図">
           <defs>
             <marker id="arrHW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"></path>
@@ -331,7 +354,7 @@
           </defs>
 
           <!-- NS lane -->
-          <rect id="laneNS" x="10" y="10" width="256" height="230" rx="10" fill="#eef5ec" stroke="#b7d0b0" stroke-width="1.5"/>
+          <rect id="laneNS" x="10" y="10" width="256" height="402" rx="10" fill="#eef5ec" stroke="#b7d0b0" stroke-width="1.5"/>
           <text x="138" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#2d5016">Non-secure (WID=2)</text>
           <rect id="boxNS" x="30" y="80" width="216" height="106" rx="10" fill="#5f8d4e"/>
           <text x="138" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">プラットホーム OS</text>
@@ -340,12 +363,15 @@
           <rect x="44" y="159" width="188" height="19" rx="4" fill="rgba(0,0,0,0.22)"/>
           <text id="pcNS" x="138" y="172" text-anchor="middle" font-size="9.5" font-weight="700" font-family="ui-monospace,Consolas,monospace" fill="#fff"></text>
           <g id="runNS" style="display:none">
-            <rect x="78" y="201" width="120" height="22" rx="5" fill="#2d5016"/>
-            <text x="138" y="216" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">● 実行中 (WID=2)</text>
+            <rect x="78" y="198" width="120" height="22" rx="5" fill="#2d5016"/>
+            <text x="138" y="213" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">● 実行中 (WID=2)</text>
           </g>
+          <line x1="18" y1="230" x2="258" y2="230" stroke="#b7d0b0" stroke-width="1"/>
+          <text x="138" y="242" text-anchor="middle" font-size="9" font-weight="700" fill="#2d5016">HW分離レジスタ (_NS)</text>
+          <g id="regsNS"></g>
 
           <!-- Root lane -->
-          <rect id="laneRT" x="314" y="10" width="192" height="230" rx="10" fill="#fdf2f2" stroke="#e5b4b4" stroke-width="1.5"/>
+          <rect id="laneRT" x="314" y="10" width="192" height="402" rx="10" fill="#fdf2f2" stroke="#e5b4b4" stroke-width="1.5"/>
           <text x="410" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#7f1d1d">Root (WID=0)</text>
           <rect id="boxRST" x="348" y="42" width="124" height="24" rx="5" fill="#d9932b"/>
           <text x="410" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">リセット</text>
@@ -358,13 +384,16 @@
           <rect x="340" y="159" width="140" height="19" rx="4" fill="rgba(0,0,0,0.22)"/>
           <text id="pcRT" x="410" y="172" text-anchor="middle" font-size="9.5" font-weight="700" font-family="ui-monospace,Consolas,monospace" fill="#fff"></text>
           <g id="runRT" style="display:none">
-            <rect id="runRTBg" x="336" y="201" width="148" height="22" rx="5" fill="#7f1d1d"/>
-            <text id="runRTTxt" x="410" y="216" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">● 実行中 (WID=0)</text>
+            <rect id="runRTBg" x="336" y="198" width="148" height="22" rx="5" fill="#7f1d1d"/>
+            <text id="runRTTxt" x="410" y="213" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">● 実行中 (WID=0)</text>
           </g>
-          <text id="hintRT" x="410" y="216" text-anchor="middle" font-size="10" fill="#7f1d1d">必ず Root 経由で遷移</text>
+          <text id="hintRT" x="410" y="213" text-anchor="middle" font-size="10" fill="#7f1d1d">必ず Root 経由で遷移</text>
+          <line x1="322" y1="230" x2="498" y2="230" stroke="#e5b4b4" stroke-width="1"/>
+          <text x="410" y="242" text-anchor="middle" font-size="9" font-weight="700" fill="#7f1d1d">HW分離 (_TR) + Root専用</text>
+          <g id="regsRT"></g>
 
           <!-- Secure lane -->
-          <rect id="laneS" x="554" y="10" width="256" height="230" rx="10" fill="#fff8ec" stroke="#e5cfa3" stroke-width="1.5"/>
+          <rect id="laneS" x="554" y="10" width="256" height="402" rx="10" fill="#fff8ec" stroke="#e5cfa3" stroke-width="1.5"/>
           <text x="682" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#0c4a6e">Secure (WID=1)</text>
           <rect id="boxS" x="574" y="80" width="216" height="106" rx="10" fill="#4a9fd8"/>
           <text x="682" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">セキュアカーネル</text>
@@ -373,9 +402,12 @@
           <rect x="588" y="159" width="188" height="19" rx="4" fill="rgba(0,0,0,0.22)"/>
           <text id="pcS" x="682" y="172" text-anchor="middle" font-size="9.5" font-weight="700" font-family="ui-monospace,Consolas,monospace" fill="#fff"></text>
           <g id="runS" style="display:none">
-            <rect x="622" y="201" width="120" height="22" rx="5" fill="#0c4a6e"/>
-            <text x="682" y="216" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">● 実行中 (WID=1)</text>
+            <rect x="622" y="198" width="120" height="22" rx="5" fill="#0c4a6e"/>
+            <text x="682" y="213" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">● 実行中 (WID=1)</text>
           </g>
+          <line x1="562" y1="230" x2="802" y2="230" stroke="#e5cfa3" stroke-width="1"/>
+          <text x="682" y="242" text-anchor="middle" font-size="9" font-weight="700" fill="#0c4a6e">HW分離レジスタ (_S)</text>
+          <g id="regsS"></g>
 
           <!-- Static connectors -->
           <line x1="246" y1="133" x2="330" y2="133" stroke="#cbd5e1" stroke-width="3"/>
@@ -402,73 +434,53 @@
     </div>
   </section>
 
-  <section class="row-bot">
-    <div class="card live-card">
-      <div class="card-hdr">
-        <span>LIVE : CPU 実在レジスタ &amp; HW 退避バンク（RXv3e 仕様どおり）</span>
-      </div>
-      <div class="card-body">
-        <div class="top-regs">
-          <div class="reg-box" id="regWID"></div>
-          <div class="reg-box" id="regPSW"></div>
-          <div class="reg-box" id="regPC"></div>
-        </div>
-
-        <div class="sub-lbl">単一実体 制御レジスタ（RXv3e 実在: アクセス権別）</div>
-        <div class="single-regs" id="singleRegs"></div>
-        <div class="sau-bar" id="sauBar"></div>
-
-        <div class="sub-lbl">バンキング制御レジスタ（HW 自動分離: 実在 6種 × 3ワールド）</div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width:60px">REG</th>
-              <th id="thTR">_TR (Root)</th>
-              <th id="thS">_S (Secure)</th>
-              <th id="thNS">_NS (Non-sec)</th>
-            </tr>
-          </thead>
-          <tbody id="bankedBody"></tbody>
-        </table>
-
-        <div class="sub-lbl">レジスタ退避バンク [HW 実在・分離済] (SAVE/RSTR: R1-15, USP, FPSW, ACC0/1)</div>
-        <div class="banks" id="banksGrid"></div>
-        <div class="note">※ HW 分離のため Root 退避不要。ただし倍精度 FPU (DR0-15, DPSW/DCMR/DECNT/DEPC) は対象外！</div>
-      </div>
+  <section class="card live-card">
+    <div class="card-hdr">
+      <span>共通・単一実体 CPU レジスタ（全ワールド共有 / アクセス権別）</span>
     </div>
-
-    <div class="card ram-card">
-      <div class="card-hdr">
-        <span>共有レジスタ: 今の値 (LIVE) vs RAM バックアップ（SW 管理・非実在）</span>
+    <div class="card-body shared-bar">
+      <div class="top-regs">
+        <div class="reg-box" id="regWID"></div>
+        <div class="reg-box" id="regPSW"></div>
+        <div class="reg-box" id="regPC"></div>
       </div>
-      <div class="card-body">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:82px">レジスタ</th>
-              <th class="c-live" style="width:128px">LIVE (今のCPU値)</th>
-              <th style="width:58px;text-align:center">移動</th>
-              <th class="c-ns">RAM: NS_CTX [非実在]</th>
-              <th class="c-s">RAM: S_CTX [非実在]</th>
-            </tr>
-          </thead>
-          <tbody id="cmpBody"></tbody>
-        </table>
-        <div class="note">* FPU制御 = DPSW / DCMR / DECNT / DEPC（実在・共有・SAVE/RSTR 対象外）</div>
+      <div class="single-regs" id="singleRegs"></div>
+      <div class="sau-bar" id="sauBar"></div>
+    </div>
+  </section>
 
-        <div class="ram-bottom">
-          <div>
-            <div class="sub-lbl" style="color:var(--ram-fg);display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-              <span>RAM: Root ISP_TR スタック</span>
-              <span class="badge b-hw">HW push/pop</span>
-              <span class="badge b-sw">SW書込可</span>
-            </div>
-            <div class="ram-box" id="ispTrBox"></div>
+  <section class="card ram-card">
+    <div class="card-hdr">
+      <span>共有レジスタ: 今の値 (LIVE) vs RAM バックアップ（SW 管理・非実在）</span>
+    </div>
+    <div class="card-body">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:92px">レジスタ</th>
+            <th class="c-live" style="width:150px">LIVE (今のCPU値)</th>
+            <th style="width:66px;text-align:center">移動</th>
+            <th class="c-ns">RAM: NS_CTX [非実在]</th>
+            <th class="c-s">RAM: S_CTX [非実在]</th>
+          </tr>
+        </thead>
+        <tbody id="cmpBody"></tbody>
+      </table>
+      <div class="note">* FPU制御 = DPSW / DCMR / DECNT / DEPC（実在・共有・SAVE/RSTR 対象外）</div>
+
+      <div class="ram-bottom">
+        <div>
+          <div class="sub-lbl" style="color:var(--ram-fg);display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+            <span>RAM: Root ISP_TR スタック</span>
+            <span class="badge b-hw">HW push/pop</span>
+            <span class="badge b-sw">SW書込可</span>
           </div>
-          <div>
-            <div class="sub-lbl" style="color:var(--ram-fg)">RAM: Hypervisor ネスト枠 [SW管理・非実在]</div>
-            <div class="ram-box" id="nestBox"></div>
-          </div>
+          <div class="isp-delta" id="ispDelta"></div>
+          <div class="ram-box" id="ispTrBox"></div>
+        </div>
+        <div>
+          <div class="sub-lbl" style="color:var(--ram-fg)">RAM: Hypervisor ネスト枠 [SW管理・非実在]</div>
+          <div class="ram-box" id="nestBox"></div>
         </div>
       </div>
     </div>
@@ -615,6 +627,8 @@
     {
       id: "reset",
       label: "1. リセット起動",
+      summary: "リセット直後は必ず Root (WID=0) で起動します。Root は自ワールドと専用レジスタだけ設定し、Secure → Non-secure の順に遷移して各ワールドが自身の ISP / INTB を独立に初期化し、最後に NS が共通レジスタの USP を設定します。",
+      shortSteps: ["リセット解除", "Root初期化", "S起動枠積載", "TRRTE→S", "S自己初期化", "TRCALL#0→RT", "NS起動枠積載", "TRRTE→NS", "NS自己初期化"],
       steps: [
         {
           isReset: true,
@@ -839,6 +853,8 @@
     {
       id: "ssc",
       label: "2. SSC (NS→S)",
+      summary: "Non-secure が Secure のサービスを呼ぶ基本往復（SSC）です。NS は番号（#1 / id=0）だけ渡し、Root が NS 値を RAM[NS_CTX] へ退避・クリアして S へ渡し、完了後は S の秘密値を消して NS 値を復元します。",
+      shortSteps: ["NS呼出直前", "TRCALL#1→RT", "NS退避・S枠", "TRRTE→S", "S処理完了", "TRCALL#0→RT", "NS復元", "TRRTE→NS"],
       steps: [
         {
           title: "NS 実行中（SSC 呼び出し直前）",
@@ -1044,6 +1060,8 @@
     {
       id: "nssc",
       label: "3. NSSC (S→NS)",
+      summary: "Secure が NS の補助処理を呼ぶ基本往復（NSSC）です。Root が S の秘密値を RAM[S_CTX] へ退避・クリアして NS へ渡します。NS 遷移の TRRTE で IPL[4] が強制 0 マスクされ、S 復帰時に IPL=18 が復元されます。",
+      shortSteps: ["S呼出直前", "TRCALL#2→RT", "S退避・NS枠", "TRRTE→NS", "TRCALL#0→RT", "S復元", "TRRTE→S"],
       steps: [
         {
           title: "Secure 実行中（NSSC 呼び出し直前）",
@@ -1230,6 +1248,8 @@
     {
       id: "ssc_ns_irq",
       label: "4. SSC中 NS割込",
+      summary: "NS が SSC で S を実行している最中に、NS 宛割込 (vec=28) が割り込む複合パターンです。S→NS の直接遷移はできないため、Root が NS_CTX と S_CTX の両方を RAM に隔離し「NS割込処理 → S再開」の順に戻します。",
+      shortSteps: ["NS呼出直前", "TRCALL#1→RT", "NS退避・S枠", "TRRTE→S", "S機密処理中", "NS割込→RT", "S値退避", "NS割込枠積載", "TRRTE→NS", "NS割込処理", "TRCALL#0→RT", "S値復元", "TRRTE→S再開"],
       steps: [
         {
           title: "NS 実行中（SSC 呼び出し直前）",
@@ -1606,6 +1626,8 @@
     {
       id: "nssc_s_irq",
       label: "5. NSSC中 S割込",
+      summary: "S→NSSC で NS が動作中（PSW.I=0 で割込禁止中）に、高優先度の S 宛割込 (vec=30, IPR=20) が IVC_TR.NSIC=1 で突き抜けるパターンです。S_CTX を保持したまま S 割込を処理し、NSSC へ戻ります。",
+      shortSteps: ["NSSC実行中", "S割込→RT", "NS退避・S枠", "TRRTE→S割込", "TRCALL#0→RT", "NS値復元", "TRRTE→NS再開"],
       steps: [
         {
           title: "NSSC 実行中（NS 側で動作・PSW.I=0 だが NSIC=1）",
@@ -1816,6 +1838,8 @@
     {
       id: "s_irq_in_ns",
       label: "6. S割込 (NS中)",
+      summary: "通常の NS 実行中（PSW.I=0 で割込禁止中）に、緊急の S 宛割込 (vec=30, IPR=20) が IVC_TR.NSIC=1 によって突き抜け、Root 経由で Secure 割込ハンドラへ遷移する流れです。",
+      shortSteps: ["NS禁止中", "S割込→RT", "NS退避・S枠", "TRRTE→S割込"],
       steps: [
         {
           title: "NS 実行中（PSW.I=0 で割込禁止中だが NSIC=1）",
@@ -1928,6 +1952,8 @@
     {
       id: "sec_exc",
       label: "7. セキュア例外",
+      summary: "NS が Secure 専用空間（bit31=1）へ不正アクセスし、HW がセキュア例外として EXTB_TR+08h へ強制遷移する流れです。復帰不可のため Root が SESTS/SEA を記録して隔離・停止（リセット）します。",
+      shortSteps: ["不正アクセス前", "例外→RT", "記録・隔離停止"],
       steps: [
         {
           title: "NS が Secure 空間へ不正アクセス直前",
@@ -2015,6 +2041,35 @@
   const VALID_LIVE_ST = new Set(["ns", "s", "sw", "clear", "restored", "dirty"]);
   const VALID_CTX_ST = new Set(["empty", "saved", "active_save", "active_restore"]);
 
+  const stkNote = (lbl) => {
+    const pm = /0x[0-9A-Fa-f_]+/.exec(lbl);
+    return pm ? (PC_NOTE[pm[0]] || "") : "";
+  };
+
+  function classifyIspDelta(prev, s) {
+    const isNonRet = s.ispTrStack.length >= 2 && stkNote(s.ispTrStack[0][1]).includes("復帰不可");
+    const worldIspDiff = prev ? [1, 2]
+      .filter((wi) => prev.banked.ISP[wi] !== s.banked.ISP[wi])
+      .map((wi) => `ISP_${["TR", "S", "NS"][wi]}: ${prev.banked.ISP[wi]} → ${s.banked.ISP[wi]}`) : [];
+    const isInitTr = !!(prev && prev.isReset && !s.isReset && s.ispTrPtr !== prev.ispTrPtr);
+    const isPop = !!(prev && !prev.isReset && s.ispTrPtr > prev.ispTrPtr && prev.ispTrStack.length >= 2);
+    const isPush = !!(prev && !prev.isReset && s.ispTrPtr < prev.ispTrPtr);
+    const isSwDiscard = isPop && s.actorKind === "SW";
+    const isReplace = !!(prev && !prev.isReset && !isPop && !isPush
+      && s.ispTrPtr === prev.ispTrPtr && prev.ispTrStack.length >= 2 && s.ispTrStack.length >= 2
+      && (prev.ispTrStack[0][1] !== s.ispTrStack[0][1] || prev.ispTrStack[1][1] !== s.ispTrStack[1][1]));
+    let kind = "empty";
+    if (isInitTr) kind = "init";
+    else if (isSwDiscard) kind = "discard";
+    else if (isPop) kind = "pop";
+    else if (isReplace) kind = "replace";
+    else if (isPush) kind = "push";
+    else if (worldIspDiff.length) kind = "world_isp";
+    else if (isNonRet) kind = "nonret";
+    else if (s.ispTrStack.length >= 2) kind = "hold";
+    return { kind, isNonRet, isInitTr, isPop, isPush, isSwDiscard, isReplace, worldIspDiff };
+  }
+
   function validateAll(scenarios) {
     const errs = [];
     // Check vector/dispatch table regions, entry bounds, and step PCs
@@ -2044,6 +2099,10 @@
     const PC_RE = /^0x[0-9A-Fa-f]{4}_[0-9A-Fa-f]{4}$/;
     const parseHex = (str) => parseInt(str.replace(/^0x/i, "").replace(/_/g, ""), 16) >>> 0;
     for (const sc of scenarios) {
+      if (!sc.summary) errs.push(`[${sc.id}] missing summary`);
+      if (!Array.isArray(sc.shortSteps) || sc.shortSteps.length !== sc.steps.length || sc.shortSteps.some((t) => typeof t !== "string" || !t.trim())) {
+        errs.push(`[${sc.id}] shortSteps invalid`);
+      }
       sc.steps.forEach((s, idx) => {
         const tag = `[${sc.id} Step ${idx + 1}]`;
         if (!PC_RE.test(s.pc)) {
@@ -2111,6 +2170,11 @@
         if (idx > 0) {
           const prev = sc.steps[idx - 1];
           const prevPsw = parsePsw(prev.psw);
+          const stkChanged = JSON.stringify(prev.ispTrStack) !== JSON.stringify(s.ispTrStack);
+          const ispKind = classifyIspDelta(prev, s).kind;
+          if (stkChanged && (ispKind === "hold" || ispKind === "empty" || ispKind === "nonret")) {
+            errs.push(`${tag} ispTrStack changed but classifyIspDelta=${ispKind}`);
+          }
           if ((prev.wid[0] === 1 && s.wid[0] === 2) || (prev.wid[0] === 2 && s.wid[0] === 1)) {
             errs.push(`${tag} direct S<->NS transition forbidden`);
           }
@@ -2160,7 +2224,7 @@
 
   // Expose validator for headless Node testing
   if (typeof globalThis !== "undefined") {
-    globalThis.__PZ_SIM_TEST__ = { SCENARIOS, validateAll, ADDR_TABLES };
+    globalThis.__PZ_SIM_TEST__ = { SCENARIOS, validateAll, ADDR_TABLES, classifyIspDelta };
   }
   if (typeof document === "undefined") return;
 
@@ -2181,6 +2245,7 @@
   let dotsScnIdx = -1;
   let inFlight = false;
   let playing = false;
+  const TRANS_MS = 300;
   let timer = null;
   let transTimer = null;
 
@@ -2216,7 +2281,7 @@
     inFlight = false;
   }
 
-  function setPlaying(on, settle = !on) {
+  function setPlaying(on, settle = true) {
     stopTimers(settle);
     playing = on;
     const btn = $("btnPlay");
@@ -2260,7 +2325,7 @@
         inFlight = false;
         renderState(dst, dst.arrow, false, stepIdx);
         if (fromAuto) scheduleNext();
-      }, 950);
+      }, TRANS_MS);
     } else {
       renderState(dst, dst.arrow || null, false, stepIdx);
       if (fromAuto) scheduleNext();
@@ -2305,7 +2370,7 @@
       const dot = elSvg("circle", { r: 6, fill: color, stroke: "#fff", "stroke-width": 2 });
       const anim = elSvg("animateMotion", {
         path: `M ${p.x1} ${p.y1} L ${p.x2} ${p.y2}`,
-        dur: "0.9s", begin: "indefinite", fill: "freeze",
+        dur: `${(TRANS_MS - 30) / 1000}s`, begin: "indefinite", fill: "freeze",
       });
       dot.appendChild(anim);
       g.appendChild(dot);
@@ -2313,12 +2378,93 @@
     }
   }
 
+  const REG_HI_STYLE = {
+    HW: { fill: "#dbeafe", stroke: "#1d4ed8", fg: "#1d4ed8" },
+    SW: { fill: "#ffedd5", stroke: "#c2410c", fg: "#c2410c" },
+    S:  { fill: "#d6ecfa", stroke: "#0c4a6e", fg: "#0c4a6e" },
+    NS: { fill: "#d9ead3", stroke: "#2d5016", fg: "#2d5016" },
+  };
+  const BANKED_REGS = ["ISP", "INTB", "EXTB", "BPC", "BPSW", "IVC"];
+  const WORLD_KEY = ["TR", "S", "NS"];
+
+  function renderWorldRegs(gId, x, w, worldIdx, s, activeWorld, prev) {
+    const g = $(gId);
+    g.innerHTML = "";
+    const isAct = worldIdx === activeWorld;
+
+    const drawRow = (ry, label, val, hiKind, extraFill, extraStroke, extraFg) => {
+      const hs = hiKind && REG_HI_STYLE[hiKind];
+      const fill = hs ? hs.fill : (extraFill || (isAct ? "#ffffff" : "rgba(255,255,255,0.52)"));
+      const stroke = hs ? hs.stroke : (extraStroke || (isAct ? "#cbd5e1" : "#e2e8f0"));
+      const fg = hs ? hs.fg : (extraFg || (isAct ? "#0f172a" : "#64748b"));
+      g.appendChild(elSvg("rect", {
+        x: x + 8, y: ry, width: w - 16, height: 15, rx: 3,
+        fill, stroke, "stroke-width": hs ? 1.5 : 0.8,
+      }));
+      const tl = elSvg("text", {
+        x: x + 13, y: ry + 10.8, "font-size": 9, "font-weight": 700,
+        "font-family": "ui-monospace,Consolas,monospace", fill: hs ? hs.fg : (extraFg || "#334155"),
+      });
+      tl.textContent = label;
+      g.appendChild(tl);
+      const tv = elSvg("text", {
+        x: x + w - 13, y: ry + 10.8, "text-anchor": "end", "font-size": 9.2,
+        "font-weight": (hs || isAct) ? 700 : 400,
+        "font-family": "ui-monospace,Consolas,monospace", fill: fg,
+      });
+      tv.textContent = val;
+      g.appendChild(tv);
+    };
+
+    BANKED_REGS.forEach((rn, i) => {
+      const hiList = (s.bankedHi && s.bankedHi[rn]) || [];
+      const hit = hiList.find(([c]) => c === WORLD_KEY[worldIdx]);
+      drawRow(249 + i * 17, rn, s.banked[rn][worldIdx], hit ? hit[1] : null);
+    });
+
+    const banks = s.banks || ["0/16", "0/16", "0/16"];
+    const bn = WORLD_KEY[worldIdx];
+    const bHi = s.banksHi === bn ? REG_HI_STYLE.S : null;
+    g.appendChild(elSvg("rect", {
+      x: x + 8, y: 353, width: w - 16, height: 16, rx: 3,
+      fill: bHi ? bHi.fill : (isAct ? "#f8fafc" : "rgba(255,255,255,0.52)"),
+      stroke: bHi ? bHi.stroke : "#cbd5e1", "stroke-width": bHi ? 1.5 : 0.8,
+    }));
+    const tb = elSvg("text", {
+      x: x + w / 2, y: 364.2, "text-anchor": "middle", "font-size": 9, "font-weight": 700,
+      fill: bHi ? bHi.fg : (isAct ? "#334155" : "#64748b"),
+    });
+    tb.textContent = `Bank_${bn}: ${banks[worldIdx]} 面使用`;
+    g.appendChild(tb);
+
+    if (worldIdx === 0) {
+      const trctb = s.isReset ? "8000_0000" : fmtAddr(TRCTB_BASE);
+      const wintb = s.isReset ? "8000_0000" : fmtAddr(WINTB_BASE);
+      const tblHi = prev && prev.isReset && !s.isReset ? "SW" : null;
+      const rf = isAct ? "#fff1f2" : "rgba(255,255,255,0.52)";
+      const rs = isAct ? "#fecdd3" : "#e2e8f0";
+      const rg = isAct ? "#7f1d1d" : "#64748b";
+      drawRow(373, "TRCTB", trctb, tblHi, rf, rs, rg);
+      drawRow(390, "WINTB", wintb, tblHi, rf, rs, rg);
+    } else {
+      const n1 = elSvg("text", { x: x + w / 2, y: 384, "text-anchor": "middle", "font-size": 8.4, fill: "#64748b" });
+      n1.textContent = "SAVE/RSTR: R1-15, USP, FPSW, ACC0/1";
+      g.appendChild(n1);
+      const n2 = elSvg("text", { x: x + w / 2, y: 397, "text-anchor": "middle", "font-size": 8.4, fill: "#64748b" });
+      n2.textContent = "※ 倍精度FPU (DR0-15 等) は対象外";
+      g.appendChild(n2);
+    }
+  }
+
   function renderState(s, arrow, isInFlight, dispIdx = stepIdx, displayTitle) {
     const sc = SCENARIOS[scnIdx];
     const total = sc.steps.length;
+    const prev = dispIdx > 0 ? sc.steps[dispIdx - 1] : null;
 
-    // Scenario buttons
+    // Scenario buttons & overview summary
     [...scnBar.querySelectorAll(".scn-btn")].forEach((b, i) => b.classList.toggle("active", i === scnIdx));
+    $("scnSummary").textContent = sc.summary;
+
     $("stepTitle").textContent = `Step ${dispIdx + 1} / ${total} : ${displayTitle || s.title}`;
     $("cfgPill").textContent = s.cfg || "PRTZC=1 / AAS.NS=1";
 
@@ -2326,25 +2472,44 @@
     if (isInFlight) { ts.className = "badge b-hw"; ts.textContent = "遷移中…"; }
     else { ts.className = "badge"; ts.textContent = ""; }
 
-    // Nav buttons & dots (rebuild dot elements only when scenario changes to keep focus)
+    // Nav buttons, dots & stepFlow chips (rebuild only when scenario changes to keep focus)
     $("btnFirst").disabled = dispIdx === 0;
     $("btnPrev").disabled = dispIdx === 0;
     $("btnNext").disabled = dispIdx === total - 1;
     $("btnLast").disabled = dispIdx === total - 1;
     const dots = $("dots");
+    const sf = $("stepFlow");
     if (dotsScnIdx !== scnIdx) {
       dots.innerHTML = "";
-      sc.steps.forEach((_, i) => {
+      sf.innerHTML = "";
+      sc.steps.forEach((st, i) => {
         const d = document.createElement("button");
         d.className = "dot";
         d.title = `Step ${i + 1}`;
         d.onclick = () => { setPlaying(false, false); goStep(i); };
         dots.appendChild(d);
+
+        if (i > 0) {
+          const a = document.createElement("span");
+          a.className = "sf-arr";
+          a.textContent = "→";
+          sf.appendChild(a);
+        }
+        const c = document.createElement("button");
+        c.className = "sf-chip";
+        c.title = st.title;
+        c.innerHTML = `<span class="sf-n">${i + 1}</span><span>${esc(sc.shortSteps[i])}</span>`;
+        c.onclick = () => { setPlaying(false, false); goStep(i); };
+        sf.appendChild(c);
       });
       dotsScnIdx = scnIdx;
     }
     [...dots.children].forEach((d, i) => {
       d.className = "dot" + (i === dispIdx ? " cur" : i < dispIdx ? " past" : "");
+    });
+    [...sf.querySelectorAll(".sf-chip")].forEach((c, i) => {
+      const kCls = `k-${sc.steps[i].actorKind.toLowerCase()}`;
+      c.className = "sf-chip " + (i === dispIdx ? `cur ${kCls}` : i < dispIdx ? "past" : "");
     });
 
     // Block diagram lanes
@@ -2376,7 +2541,7 @@
     $("boxRST").setAttribute("stroke", s.arrow && s.arrow.from === "RST" ? "#78350f" : "none");
     $("boxRST").setAttribute("stroke-width", s.arrow && s.arrow.from === "RST" ? 3 : 0);
 
-    // Per-world PC indicator on the diagram (PC itself is a single HW register)
+    // Per-world PC indicator & banked registers inside each lane
     const fmtWorldPc = (world) => {
       if (w === world) return `PC: ${s.pc}`;
       const saved = findWorldPc(s.ispTrStack, world);
@@ -2385,6 +2550,10 @@
     $("pcNS").textContent = fmtWorldPc(2);
     $("pcRT").textContent = w === 0 ? `PC: ${s.pc}` : "(非実行中)";
     $("pcS").textContent  = fmtWorldPc(1);
+
+    renderWorldRegs("regsNS", 10, 256, 2, s, w, prev);
+    renderWorldRegs("regsRT", 314, 192, 0, s, w, prev);
+    renderWorldRegs("regsS",  554, 256, 1, s, w, prev);
 
     drawArrow(arrow, isInFlight);
 
@@ -2414,37 +2583,13 @@
     rc.className = "reg-box" + (s.pcHi === "HW" ? " hi-hw" : s.pcHi === "SW" ? " hi-sw" : s.pcHi === "S" ? " hi-s" : s.pcHi === "NS" ? " hi-ns" : "");
     rc.textContent = s.pc;
 
-    const trctb = s.isReset ? "8000_0000" : fmtAddr(TRCTB_BASE);
-    const wintb = s.isReset ? "8000_0000" : fmtAddr(WINTB_BASE);
     const usp = s.usp ?? (s.isReset ? "0000_0000" : "0200_7000");
     $("singleRegs").innerHTML =
-      `<div><b>Root専用:</b> <span class="mono">TRCTB=${trctb}  WINTB=${wintb}</span>  FINTV=未使用(Flat専用)</div>` +
-      `<div><b>Root/S:</b> <span class="mono">WPRI=0000_0000</span> &nbsp;|&nbsp; <b>全ワールド:</b> <span class="mono">USP=${usp}  FPSW=0000_0100</span>(DN=1)</div>`;
+      `<b>Root/S:</b> <span class="mono">WPRI=0000_0000</span> &nbsp;|&nbsp; <b>全ワールド:</b> <span class="mono">USP=${usp}  FPSW=0000_0100</span>(DN=1) &nbsp;|&nbsp; <b>FINTV:</b> 未使用(Flat専用)`;
 
     const sau = $("sauBar");
     sau.className = "sau-bar" + (s.sauDirty ? " hi-dirty" : "");
     sau.textContent = `SAU: ${s.sau || "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000"}`;
-
-    // Banked regs
-    $("thTR").className = w === 0 ? "col-rt" : "";
-    $("thS").className  = w === 1 ? "col-s" : "";
-    $("thNS").className = w === 2 ? "col-ns" : "";
-    const ck = ["TR", "S", "NS"];
-    $("bankedBody").innerHTML = ["ISP", "INTB", "EXTB", "BPC", "BPSW", "IVC"].map((rn) => {
-      const hiMap = Object.fromEntries((s.bankedHi && s.bankedHi[rn]) || []);
-      const tds = s.banked[rn].map((v, i) => {
-        const hk = hiMap[ck[i]];
-        const cls = hk ? `hi-${hk.toLowerCase()}` : (i !== w ? "inactive" : "");
-        return `<td class="mono ${cls}">${esc(v)}</td>`;
-      }).join("");
-      return `<tr><td class="mono"><b>${rn}</b></td>${tds}</tr>`;
-    }).join("");
-
-    // HW Save banks
-    const banks = s.banks || ["0/16", "0/16", "0/16"];
-    $("banksGrid").innerHTML = ["TR", "S", "NS"].map((bn, i) =>
-      `<div class="bank-item ${s.banksHi === bn ? "hi" : ""}">Bank_${bn}: ${banks[i]} 面使用</div>`
-    ).join("");
 
     // Comparison table
     const liveCls = {
@@ -2471,15 +2616,68 @@
       </tr>
     `).join("");
 
-    // RAM boxes
+    // RAM boxes & ISP_TR delta / popped-frame visualization
+    const ispDelta = $("ispDelta");
     const ispBox = $("ispTrBox");
-    ispBox.innerHTML = s.ispTrStack.length
-      ? s.ispTrStack.map(([addr, lbl, kind]) => {
-          const pm = /0x[0-9A-Fa-f_]+/.exec(lbl);
-          const note = pm ? PC_NOTE[pm[0]] : "";
-          return `<div class="stk-item ${kind === "HW" ? "hw" : "sw"}"><span>[${fmtAddr(addr)}] ${esc(lbl)}</span>${note ? `<span class="stk-note">${esc(note)}</span>` : ""}</div>`;
-        }).join("")
-      : `<div class="ram-box-empty">(空)</div>`;
+    const idf = classifyIspDelta(prev, s);
+    const { kind, isNonRet, isPop, isPush, isSwDiscard, isReplace, worldIspDiff } = idf;
+
+    if (kind === "init") {
+      ispDelta.className = "isp-delta hi-sw";
+      ispDelta.textContent = `ISP_TR: ${fmtAddr(prev.ispTrPtr)} → ${fmtAddr(s.ispTrPtr)}（Root 初期設定）`;
+    } else if (kind === "pop") {
+      ispDelta.className = "isp-delta hi-ok";
+      ispDelta.textContent = `ISP_TR: ${fmtAddr(prev.ispTrPtr)} → ${fmtAddr(s.ispTrPtr)}（HW pop 8B → PC=${s.pc}, PSW=${s.psw.replace(" PM=0 U=0", "")}）`;
+    } else if (kind === "discard") {
+      const nxt = s.ispTrStack[0] ? `[${fmtAddr(s.ispTrStack[0][0])}] ${s.ispTrStack[0][1].trim()}` : "(空)";
+      ispDelta.className = "isp-delta hi-sw";
+      ispDelta.textContent = `ISP_TR: ${fmtAddr(prev.ispTrPtr)} → ${fmtAddr(s.ispTrPtr)}（SW 8B 破棄 / 次先頭: ${nxt}）`;
+    } else if (kind === "replace") {
+      ispDelta.className = "isp-delta hi-sw";
+      ispDelta.textContent = `ISP_TR: ${fmtAddr(prev.ispTrPtr)} → ${fmtAddr(prev.ispTrPtr + 8)}（SW 8B 破棄）→ ${fmtAddr(s.ispTrPtr)}（SW push 8B）`;
+    } else if (kind === "push") {
+      ispDelta.className = `isp-delta ${s.actorKind === "HW" ? "hi-hw" : "hi-sw"}`;
+      ispDelta.textContent = `ISP_TR: ${fmtAddr(prev.ispTrPtr)} → ${fmtAddr(s.ispTrPtr)}（${s.actorKind} push 8B${isNonRet ? " / 復帰不可" : ""}）`;
+    } else if (kind === "world_isp") {
+      ispDelta.className = `isp-delta ${s.actorKind === "NS" ? "hi-ns" : "hi-s"}`;
+      ispDelta.textContent = worldIspDiff.join(" / ");
+    } else if (kind === "nonret") {
+      ispDelta.className = "isp-delta";
+      ispDelta.textContent = `ISP_TR = ${fmtAddr(s.ispTrPtr)}（復帰不可フレーム保持・TRRTE 禁止）`;
+    } else if (kind === "hold") {
+      ispDelta.className = "isp-delta";
+      ispDelta.textContent = `ISP_TR = ${fmtAddr(s.ispTrPtr)}（次TRRTE復帰元: [${fmtAddr(s.ispTrStack[0][0])}]）`;
+    } else {
+      ispDelta.className = "isp-delta";
+      ispDelta.textContent = s.isReset ? "ISP_TR = 0000_0000（リセット初期値）" : `ISP_TR = ${fmtAddr(s.ispTrPtr)}（空・復帰枠なし）`;
+    }
+
+    const parts = [];
+    const pushStkRow = (cls, addr, lbl, extraTag) => {
+      const note = stkNote(lbl);
+      parts.push(`<div class="stk-item ${cls}"><span>[${fmtAddr(addr)}] ${esc(lbl)}</span><span class="stk-badges">${note ? `<span class="stk-note">${esc(note)}</span>` : ""}${extraTag}</span></div>`);
+    };
+    const showDiscard = isSwDiscard || isReplace;
+    if (isPop || isReplace) {
+      prev.ispTrStack.slice(0, 2).forEach(([addr, lbl], idx) => {
+        const tag = showDiscard
+          ? `<span class="stk-tag disc">SW破棄</span>`
+          : `<span class="stk-tag pop">${idx === 0 ? "POP→PC" : "POP→PSW"}</span>`;
+        pushStkRow(showDiscard ? "discarded" : "popped", addr, lbl, tag);
+      });
+    }
+    if (s.ispTrStack.length) {
+      s.ispTrStack.forEach(([addr, lbl, kind2], idx) => {
+        const pushTag = (isPush || isReplace) && idx < 2 ? `<span class="stk-tag push">NEW</span>` : "";
+        const topTag = idx === 0
+          ? (isNonRet ? `<span class="stk-tag nonret">復帰不可</span>` : `<span class="stk-tag sp">次TRRTE</span>`)
+          : "";
+        pushStkRow(kind2 === "HW" ? "hw" : "sw", addr, lbl, `${pushTag}${topTag}`);
+      });
+    } else {
+      parts.push(`<div class="ram-box-empty">${isPop ? "(現在の ISP_TR は空)" : "(空)"}</div>`);
+    }
+    ispBox.innerHTML = parts.join("");
 
     const nestBox = $("nestBox");
     nestBox.className = "ram-box" + (s.nestHi ? " hi" : "");
@@ -2586,11 +2784,12 @@
   $("btnNext").onclick  = () => { setPlaying(false, false); goStep(stepIdx + 1); };
   $("btnLast").onclick  = () => { setPlaying(false, false); goStep(SCENARIOS[scnIdx].steps.length - 1); };
   $("btnPlay").onclick  = () => {
-    if (!playing && stepIdx === SCENARIOS[scnIdx].steps.length - 1) {
+    const restarted = !playing && stepIdx === SCENARIOS[scnIdx].steps.length - 1;
+    if (restarted) {
       stepIdx = 0;
       renderState(SCENARIOS[scnIdx].steps[0], null, false, 0);
     }
-    setPlaying(!playing);
+    setPlaying(!playing, !restarted);
   };
 
   window.addEventListener("keydown", (e) => {

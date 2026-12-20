@@ -8,9 +8,11 @@ RX74M（RXv3e コア）の Protect Zone Hypervisor（Root ワールド）設計�
 
 - 上部のパターン選択ボタン（または `1`〜`7` キー）でシナリオ切替
 - `|<` / `< Prev` / `Next >` / `>|` / `Play`（または `Home` / `←` / `→` / `End` / `Space`）で操作
-- ステップのドットをクリックすると任意ステップへ直接ジャンプ
+- 上部の「全体の流れ」チップまたはドットをクリックすると任意ステップへ直接ジャンプ
+- 各ワールドのブロック内にバンキングレジスタ 6 種・退避バンク（Root は `TRCTB` / `WINTB` も）を表示し、下部の `ISP_TR` スタックで直前の pop / SW 破棄と次の `TRRTE` 復帰元を確認可能
 - 下部の「ジャンプ解決・アドレス変換」見出しをクリックすると非共有2段テーブル参照パネルを開閉可能
 
 ## 収録資料
 
-- マニュアル変換 Markdown および事前理解メモ（`docs/`）は再配布防止のため Git 管理外（`.gitignore` 対象）にしています。
+- [docs/rxv3e_protect_zone_registers.md](docs/rxv3e_protect_zone_registers.md) — RXv3e コアの Protect Zone 関連レジスタ・ビット仕様・図表まとめ
+- マニュアル変換 Markdown およびローカル作業用メモ（`docs/*` のうち上記以外）は再配布防止のため Git 管理外（`.gitignore` 対象）にしています。

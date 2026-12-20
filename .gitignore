@@ -1,2 +1,3 @@
 # Local reference docs extracted from vendor manuals (do not publish)
-docs/
+docs/*
+!docs/rxv3e_protect_zone_registers.md
