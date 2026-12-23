@@ -263,66 +263,71 @@
   td.st-active-save { background: var(--sw-bg); color: var(--sw); outline: 2px solid var(--sw); outline-offset: -2px; font-weight: 700; }
   td.st-active-restore, td.st-restored { background: var(--ok-bg); color: var(--ok); outline: 2px solid var(--ok); outline-offset: -2px; font-weight: 700; }
   td.st-dirty { background: var(--dirty-bg); color: var(--dirty); outline: 2px solid var(--dirty); outline-offset: -2px; font-weight: 700; }
+  tr.usp-row td.reg-name { background: #fff7ed; color: #9a3412; border-left: 3px solid #ea580c; }
 
-  .ram-bottom { display: grid; grid-template-columns: 1.28fr 1fr 0.86fr; gap: 8px; margin-top: 8px; }
-  @container (max-width: 980px) { .ram-bottom { grid-template-columns: 1fr; } }
+  .r0-mux-bar {
+    flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 5px 9px; border-radius: 5px; background: #fff7ed; border: 1.5px solid #ea580c; font-size: 10.5px;
+  }
+  .r0-mux-bar code { font-family: var(--mono); font-weight: 700; }
+  .b-r0 { background: #ea580c; color: #fff; }
+
+  .ram-bottom { display: grid; grid-template-columns: 1fr 248px; gap: 8px; margin-top: 8px; }
+  @container (max-width: 1020px) { .ram-bottom { grid-template-columns: 1fr; } }
+  .stk5-panel {
+    border: 2px solid #fb923c; border-radius: 8px; background: #fffaf5; padding: 7px 8px;
+  }
+  .stk5-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    font-size: 10.5px; font-weight: 700; color: #9a3412; margin-bottom: 6px;
+  }
+  .stk5-grid { display: grid; grid-template-columns: 1.16fr 0.84fr 0.84fr 1.22fr 1.08fr; gap: 6px; }
+  @container (max-width: 900px) { .stk5-grid { grid-template-columns: repeat(2, 1fr); } }
+  .sc5 {
+    border: 1.5px solid #cbd5e1; border-radius: 6px; background: #fff; padding: 6px;
+    display: flex; flex-direction: column; gap: 4px; min-height: 158px; font-size: 9.5px; position: relative;
+  }
+  .sc5.isp { background: #f8fbff; border-color: #bfdbfe; }
+  .sc5.usp { background: #ffffff; border-color: #fdba74; }
+  .sc5.r0-on { border: 2px solid #ea580c; box-shadow: 0 0 0 2px #ffedd5; background: #fff7ed; }
+  .sc5.ev-save { border: 2px solid #c2410c; box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22); background: #fff7ed; }
+  .sc5.ev-rest { border: 2px solid var(--ok); box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.2); background: #f0fdf4; }
+  .sc5.ev-hw   { border: 2px solid var(--hw); box-shadow: 0 0 0 2px #dbeafe; }
+  .sc5-h { display: flex; justify-content: space-between; align-items: center; gap: 3px; font-weight: 700; font-size: 10px; }
+  .sc5-sp { font: 700 8.9px var(--mono); background: rgba(15,23,42,0.05); padding: 2px 4px; border-radius: 3px; color: #334155; }
+  .sc5-bar { height: 5px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .sc5-bar > div { height: 100%; border-radius: 99px; transition: width 0.18s ease; }
+  .sc5-loc { font-size: 8.8px; font-weight: 700; padding: 2px 4px; border-radius: 3px; text-align: center; }
+  .loc-hw   { background: #dbeafe; color: #1e40af; }
+  .loc-live { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+  .loc-save { background: #ea580c; color: #fff; }
+  .loc-rest { background: var(--ok); color: #fff; }
+  .loc-ram  { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .loc-dirty{ background: var(--dirty-bg); color: var(--dirty); border: 1px solid var(--dirty); }
+  .loc-off  { background: #f1f5f9; color: #64748b; }
+  .sc5-list { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .sc5-f {
+    font: 700 8.7px var(--mono); padding: 2px 4px; border-radius: 3px; border: 1px solid;
+    display: flex; justify-content: space-between; align-items: center; gap: 3px;
+  }
+  .sc5-f > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sc5-f.sw  { background: var(--sw-bg); border-color: var(--sw); color: var(--sw); }
+  .sc5-f.hw  { background: var(--hw-bg); border-color: var(--hw); color: var(--hw); }
+  .sc5-f.pop { background: var(--ok-bg); border: 1px dashed var(--ok); color: var(--ok); }
+  .sc5-f.dsc { background: #f1f5f9; border: 1px dashed #94a3b8; color: #64748b; text-decoration: line-through; }
+  .sc5-f.loc { background: #eef5ec; border-color: #86efac; color: var(--ns-dark); }
+  .sc5-f.sloc{ background: #e0f2fe; border-color: #7dd3fc; color: var(--s-dark); }
+  .sc5-f.bk  { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  .sc5-tag { font-family: var(--sans); font-size: 8px; font-weight: 700; padding: 0 3px; border-radius: 2px; background: rgba(255,255,255,0.82); white-space: nowrap; flex-shrink: 0; }
+  .sc5-emp { margin: auto; color: #94a3b8; font-weight: 700; font-size: 8.8px; text-align: center; line-height: 1.35; }
   .ram-box {
     border: 1px solid var(--ram-ol); border-radius: 6px; background: #fffbf5;
-    padding: 6px; min-height: 92px; display: flex; flex-direction: column; gap: 4px;
+    padding: 6px; min-height: 158px; display: flex; flex-direction: column; gap: 4px;
   }
   .ram-box.hi { background: var(--sw-bg); border: 2px solid var(--sw); }
-  .ram-box-empty { color: var(--muted); margin: auto; }
-  .stk-item {
-    font-family: var(--mono); font-size: 10px; font-weight: 700;
-    padding: 3px 6px; border-radius: 4px; border: 1px solid;
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  }
-  .stk-note {
-    font-family: var(--sans); font-size: 9px; font-weight: 700;
-    padding: 0 4px; border-radius: 3px; background: rgba(255, 255, 255, 0.78);
-    white-space: nowrap; flex-shrink: 0;
-  }
-  .stk-item.hw { background: var(--hw-bg); border-color: var(--hw); color: var(--hw); }
-  .stk-item.sw { background: var(--sw-bg); border-color: var(--sw); color: var(--sw); }
-  .stk-item.w-ns { border-left: 4px solid var(--ns-box); }
-  .stk-item.w-s  { border-left: 4px solid var(--s-box); }
-  .stk-tag.wns { background: var(--ns-dark); color: #fff; }
-  .stk-tag.ws  { background: var(--s-dark); color: #fff; }
-  .wret-box { display: grid; gap: 5px; }
-  .wret-slot {
-    border: 1px solid #cbd5e1; border-radius: 5px; padding: 4px 7px; background: #fff;
-    font-size: 10px; line-height: 1.4;
-  }
-  .wret-slot.w-ns { border-left: 4px solid var(--ns-box); background: #f6faf4; }
-  .wret-slot.w-s  { border-left: 4px solid var(--s-box); background: #f2f8fc; }
-  .wret-slot.w-tr { border-left: 4px solid var(--rt-dark); background: #fff7f7; }
-  .wret-slot.w-tr.nonret { border-left-color: var(--dirty); background: var(--dirty-bg); }
-  .wret-hdr { font-size: 9.5px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; gap: 4px; }
-  .wret-val { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--text); }
-  .wret-sub { font-size: 9px; color: var(--muted); margin-left: 4px; font-family: var(--sans); font-weight: 400; }
-  .stk-item.popped { background: var(--ok-bg); border: 1.5px dashed var(--ok); color: var(--ok); opacity: 0.92; }
-  .stk-item.discarded { background: #f1f5f9; border: 1.5px dashed #94a3b8; color: #475569; opacity: 0.85; }
-  .stk-item.discarded > span:first-child { text-decoration: line-through; }
-  .stk-badges { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
-  .stk-tag { font-family: var(--sans); font-size: 8.5px; font-weight: 700; padding: 0 4px; border-radius: 3px; white-space: nowrap; }
-  .stk-tag.sp { background: #1e3a8a; color: #fff; }
-  .stk-tag.pop { background: var(--ok); color: #fff; }
-  .stk-tag.disc { background: #64748b; color: #fff; }
-  .stk-tag.nonret { background: var(--dirty); color: #fff; }
-  .stk-tag.push { background: var(--sw); color: #fff; }
-  .isp-delta {
-    font-family: var(--mono); font-size: 9.5px; font-weight: 700;
-    padding: 3px 6px; border-radius: 4px; margin-bottom: 4px;
-    background: #f8fafc; border: 1px solid var(--border); color: var(--text);
-  }
-  .isp-delta.hi-hw { background: var(--hw-bg); border-color: var(--hw); color: var(--hw); }
-  .isp-delta.hi-sw { background: var(--sw-bg); border-color: var(--sw); color: var(--sw); }
-  .isp-delta.hi-ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
-  .isp-delta.hi-ns { background: var(--ns-light); border-color: var(--ns-box); color: var(--ns-dark); }
-  .isp-delta.hi-s  { background: var(--s-light); border-color: var(--s-box); color: var(--s-dark); }
   .nest-item {
     background: #fff; border: 1px solid #94a3b8; border-radius: 4px;
-    padding: 5px 8px; font-size: 10.5px; font-weight: 700;
+    padding: 5px 7px; font-size: 10px; font-weight: 700; line-height: 1.35;
   }
   .chk-err {
     margin: 8px 14px 0; padding: 6px 10px; border-radius: 6px;
@@ -530,23 +535,24 @@
       </div>
       <div class="single-regs" id="singleRegs"></div>
       <div class="sau-bar" id="sauBar"></div>
+      <div class="r0-mux-bar" id="r0MuxBar"></div>
       <div class="reg-ctrl" id="regCtrlBar"></div>
     </div>
   </section>
 
   <section class="card ram-card">
     <div class="card-hdr">
-      <span>共有レジスタ: 今の値 (LIVE) vs RAM バックアップ（SW 管理・非HWレジスタ）</span>
+      <span>共有レジスタ: 今の値 (LIVE) vs RAM バックアップ（SW 管理・深さ別スタック構造体）</span>
     </div>
     <div class="card-body">
       <table>
         <thead>
           <tr>
-            <th style="width:108px">レジスタ</th>
-            <th class="c-live" style="width:150px">LIVE (今のCPU値)</th>
+            <th style="width:116px">レジスタ</th>
+            <th class="c-live" style="width:160px">LIVE (今のCPU値)</th>
             <th style="width:66px;text-align:center">移動</th>
-            <th class="c-ns">RAM: NS_CTX [SW構造体]</th>
-            <th class="c-s">RAM: S_CTX [SW構造体]</th>
+            <th class="c-ns">RAM: NS_CTX[#depth] [深さ別スタック]</th>
+            <th class="c-s">RAM: S_CTX[#depth] [深さ別スタック]</th>
           </tr>
         </thead>
         <tbody id="cmpBody"></tbody>
@@ -554,21 +560,15 @@
       <div class="note">* 倍精度FPU制御 = DPSW / DCMR / DECNT / DEPC（実在・共有・SAVE/RSTR 対象外。DEPC は RO のため書換不可、単精度 FPSW は SAVE/RSTR 対象） / IPL は 10 進 (0–31)、BWINM・オフセットは 16 進 (h 表記)</div>
 
       <div class="ram-bottom">
-        <div>
-          <div class="sub-lbl" style="color:var(--ram-fg);display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-            <span>RAM: Root ISP_TR スタック（実体1本 / LIFO）</span>
-            <span class="badge b-hw">HW push/pop</span>
-            <span class="badge b-sw">SW書込可</span>
+        <div class="stk5-panel">
+          <div class="stk5-hdr">
+            <span>★ スタック退避・積載状況の全体俯瞰（青3本 = HW 3実体分離 ISP［ポインタ退避不要］ ／ 橙2本 = 共有1実体 USP［深さ別 CTX でポインタ退避・切替］）</span>
+            <span id="stkEventBadge"></span>
           </div>
-          <div class="isp-delta" id="ispDelta"></div>
-          <div class="ram-box" id="ispTrBox"></div>
+          <div class="stk5-grid" id="stk5Grid"></div>
         </div>
         <div>
-          <div class="sub-lbl" style="color:var(--ram-fg)">ワールド別の退避PC・遷移先PC（ISP_TR 内を整理）</div>
-          <div class="ram-box wret-box" id="worldRetBox"></div>
-        </div>
-        <div>
-          <div class="sub-lbl" style="color:var(--ram-fg)">RAM: Hypervisor ネスト枠 [SW管理・非HWレジスタ]</div>
+          <div class="sub-lbl" style="color:var(--ram-fg)">RAM: Hypervisor ネストスタック [深さ別]</div>
           <div class="ram-box" id="nestBox"></div>
         </div>
       </div>
@@ -608,7 +608,7 @@
 </main>
 
 <footer>
-  操作: ボタン または キーボード <code>←</code> / <code>→</code> (移動) ・ <code>Space</code> (再生/停止) ・ <code>Home</code> / <code>End</code> ・ <code>1</code>〜<code>7</code> (パターン切替)
+  操作: ボタン または キーボード <code>←</code> / <code>→</code> (移動) ・ <code>Space</code> (再生/停止) ・ <code>Home</code> / <code>End</code> ・ <code>1</code>〜<code>8</code> (パターン切替)
 </footer>
 
 <script>
@@ -616,6 +616,10 @@
   "use strict";
 
   const ISP_TR_BASE       = 0x82001000;
+  const ISP_S_BASE        = 0x82003000;
+  const ISP_NS_BASE       = 0x02005000;
+  const USP_S_BASE        = 0x82004000;
+  const USP_NS_BASE       = 0x02007000;
   const INTB_TR_BASE      = 0xFFF08000; // 1KB: FFF0_8000..83FF
   const TRCTB_BASE        = 0xFFF08400; // 1KB: FFF0_8400..87FF
   const WINTB_BASE        = 0xFFF08800; // 12B: FFF0_8800..880B
@@ -644,6 +648,7 @@
     ]},
     SSC_API_TBL: { label: "SSC_API_TBL (Root隠蔽)", stage: 2, cls: "st2-rt", base: SSC_API_TBL_BASE, size: 64, entries: [
       { key: 0, disp: "id=0", target: "0xFFF2_0200", note: "SSCサービス" },
+      { key: 1, disp: "id=1", target: "0xFFF2_0220", note: "SSC2(再入API)" },
     ]},
     NSSC_API_TBL: { label: "NSSC_API_TBL (Root隠蔽)", stage: 2, cls: "st2-rt", base: NSSC_API_TBL_BASE, size: 64, entries: [
       { key: 0, disp: "id=0", target: "0x7FF1_0800", note: "NSSC補助処理" },
@@ -664,12 +669,15 @@
     "0x7FF1_0124": "SSC呼出の戻り先",
     "0x7FF1_0400": "NS割込禁止中断先",
     "0x7FF1_0800": "NSSC補助処理入口",
+    "0x7FF1_0814": "CB内SSC2戻り先",
     "0x7FF1_0820": "NSSC中S割込中断先",
     "0x7FF1_0844": "NSSC TRCALL#0次",
     "0x7FF1_0900": "違反命令(復帰不可)",
     "0xFFF2_0000": "S初期化入口",
     "0xFFF2_002C": "S初期化完了の次",
     "0xFFF2_0200": "SSC処理入口",
+    "0xFFF2_0220": "SSC2再入入口",
+    "0xFFF2_0244": "SSC2完了の次",
     "0xFFF2_0268": "SSC中NS割込中断先",
     "0xFFF2_0284": "SSC完了の次",
     "0xFFF2_0504": "NSSC呼出の戻り先",
@@ -727,17 +735,18 @@
     r("R1",        v.r1   ?? "0x0000_0000", st, v.f || "", v.ns1 ?? "-", v.nsSt || "empty", v.s1 ?? "-", v.sSt || "empty"),
     r("R2",        v.r2   ?? "0x0000_0000", st, v.f || "", v.ns2 ?? "-", v.nsSt || "empty", v.s2 ?? "-", v.sSt || "empty"),
     r("R3..R15",   v.r3   ?? `${tag}値あり`, st, v.f || "", v.ns3 ?? "-", v.nsSt || "empty", v.s3 ?? "-", v.sSt || "empty"),
+    r("★ USP (U=1 SP)", v.uspRow ?? "0x0200_6FE0", v.uspSt || st, v.uf ?? v.f ?? "", v.nsU ?? "-", v.nsUSt || v.nsSt || "empty", v.sU ?? "[#0] 0x8200_4000", v.sUSt || (v.sU === "-" ? "empty" : (v.sSt || "saved"))),
     r("ACC0 / 1",  v.acc  ?? "0x0000_0000", st, v.f || "", v.nsA ?? "-", v.nsSt || "empty", v.sA ?? "-", v.sSt || "empty"),
     r("DR0..DR15", v.dr   ?? "0.0 (zero)",  st, v.f || "", v.nsD ?? "-", v.nsSt || "empty", v.sD ?? "-", v.sSt || "empty"),
     r("倍精度FPU制御*",  v.fpu  ?? "DPSW=0100",   st, v.f || "", v.nsF ?? "-", v.nsSt || "empty", v.sF ?? "-", v.sSt || "empty"),
   ];
 
   // Saved snapshot constants used across scenarios
-  const NS_CTX_FULL = { ns1: "0x0000_1234", ns2: "0xABCD_0001", ns3: "NS値退避済", nsA: "0x0000_0010", nsD: "3.14159", nsF: "DPSW=0100" };
-  const S_CTX_FULL  = { s1: "0x0000_1234", s2: "0x5EC0_CAFE", s3: "S値退避済", sA: "0x00AA_5500", sD: "9.87654", sF: "DPSW=0104" };
+  const NS_CTX_FULL = { ns1: "0x0000_1234", ns2: "0xABCD_0001", ns3: "NS値退避済", nsU: "[#0] 0x0200_6FE0", nsA: "0x0000_0010", nsD: "3.14159", nsF: "DPSW=0100" };
+  const S_CTX_FULL  = { s1: "0x0000_1234", s2: "0x5EC0_CAFE", s3: "S値退避済", sU: "[#0] 0x8200_3FE0", sA: "0x00AA_5500", sD: "9.87654", sF: "DPSW=0104" };
   const S_NSSC_CTX  = { ...S_CTX_FULL, s1: "0x0000_0010" };
-  const S_CTX_REL   = { s1: "(復元・解放)", s2: "(復元・解放)", s3: "(復元・解放)", sA: "(復元・解放)", sD: "(復元・解放)", sF: "(復元・解放)" };
-  const NS_CTX_REL  = { ns1: "(復元・解放)", ns2: "(復元・解放)", ns3: "(復元・解放)", nsA: "(復元・解放)", nsD: "(復元・解放)", nsF: "(復元・解放)" };
+  const S_CTX_REL   = { s1: "(#0 復元・解放)", s2: "(#0 復元・解放)", s3: "(#0 復元・解放)", sU: "(#0 復元・解放)", sA: "(#0 復元・解放)", sD: "(#0 復元・解放)", sF: "(#0 復元・解放)" };
+  const NS_CTX_REL  = { ns1: "(#0 復元・解放)", ns2: "(#0 復元・解放)", ns3: "(#0 復元・解放)", nsU: "(#0 復元・解放)", nsA: "(#0 復元・解放)", nsD: "(#0 復元・解放)", nsF: "(#0 復元・解放)" };
 
   const SCENARIOS = [
     // =========================================================================
@@ -746,8 +755,8 @@
     {
       id: "reset",
       label: "1. リセット起動",
-      summary: "リセット直後は必ず Root (WID=0) で起動します。Root は自ワールドと専用レジスタだけ設定し、Secure → Non-secure の順に遷移して各ワールドが自身の ISP / INTB を独立に初期化し、最後に NS が共通レジスタの USP を設定します。",
-      shortSteps: ["リセット解除", "Root初期化", "S起動枠積載", "TRRTE→S", "S自己初期化", "TRCALL#0→RT", "NS起動枠積載", "TRRTE→NS", "NS自己初期化"],
+      summary: "リセット直後は必ず Root (WID=0, U=0) で起動します。Root は自ワールド分のみ設定し、Secure → Non-secure の順に各ワールドが ISP / INTB / USP を自己初期化します。S の初期 USP_S は Root が S_CTX[#0] に退避し、NS は最後に SETPSW U で U=1 (R0=USP_NS) 運用を開始します。",
+      shortSteps: ["リセット解除", "Root初期化", "S起動枠積載", "TRRTE→S", "S自己初期化", "TRCALL#0→RT", "S_USP退避・NS枠", "TRRTE→NS", "NS初期化&U=1"],
       steps: [
         {
           isReset: true,
@@ -755,8 +764,8 @@
           actor: "HW 自動", actorKind: "HW", wid: [0, 0, 0, 0], widHi: "HW",
           arrow: { from: "RST", to: "RT", label: "リセット" },
           desc: [
-            "RXv3e は TrustZone と異なり、必ず Root ワールド (WID=0)",
-            "から実行を開始します。リセット直後は Flat-Project 動作。",
+            "RXv3e は必ず Root ワールド (WID=0, PSW.U=0) から実行開始。",
+            "ISP_TR / ISP_S / ISP_NS および共有 USP はすべて 0000_0000。",
           ],
           changes: [
             ["HW", "WID = 0(Root), PM=0, U=0, I=0, IPL=00"],
@@ -769,7 +778,7 @@
           sau: "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000",
           banked: makeBanked(0, { ispS: "0000_0000", ispNS: "0000_0000", intbTR: "(不定)", intbS: "(不定)", intbNS: "(不定)", nsic: 0 }),
           ispTrPtr: 0, ispTrStack: [], usp: "0000_0000",
-          rows: makeEmptyRows("clear", "", { r1: "(不定)", r2: "(不定)", r3: "(不定)", acc: "(不定)", dr: "(不定)", fpu: "DPSW=0100" }),
+          rows: makeEmptyRows("clear", "", { r1: "(不定)", r2: "(不定)", r3: "(不定)", uspRow: "0x0000_0000", sU: "-", acc: "(不定)", dr: "(不定)", fpu: "DPSW=0100" }),
           nest: ["(空: リセット直後)"],
         },
         {
@@ -777,9 +786,8 @@
           actor: "Root SW", actorKind: "SW", wid: [0, 0, 0, 0],
           arrow: { from: "RT", to: "LOCAL", label: "SW: Root 初期化" },
           desc: [
-            "Root が設定するのは自ワールド分 (_TR) と Root 専用",
-            "(TRCTB/WINTB/IVC_TR) のみ。S/NS の ISP・INTB は各ワールドへ",
-            "遷移後に自身で設定するため未設定のまま（SAU.AAS.NS=1 は不可逆）。",
+            "Root が設定するのは自ワールド分 (_TR) と Root 専用のみ。",
+            "S/NS の ISP・USP・INTB は各ワールドへ遷移後に自身で確定します。",
           ],
           changes: [
             ["SW", `TRMVTC で TRCTB=${fmtAddr(TRCTB_BASE)}, WINTB=${fmtAddr(WINTB_BASE)}, IVC_TR.NSIC=1`],
@@ -792,20 +800,20 @@
           banked: makeBanked(ISP_TR_BASE, { ispS: "0000_0000", ispNS: "0000_0000", intbS: "(不定)", intbNS: "(不定)" }),
           bankedHi: { ISP: [["TR", "SW"]], INTB: [["TR", "SW"]], IVC: [["TR", "SW"]] },
           ispTrPtr: ISP_TR_BASE, ispTrStack: [], usp: "0000_0000",
-          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", uspRow: "0x0000_0000", sU: "-", dr: "0.0 (zero)" }),
           nest: ["(空: Root のみ初期化完了)"],
         },
         {
-          title: "Root SW: Secure 起動枠を ISP_TR へ積載（I=0 必須）",
+          title: "Root SW: Secure 起動枠を ISP_TR へ積載（I=0, U=0）",
           actor: "Root SW", actorKind: "SW", wid: [0, 1, 0, 0], widHi: "SW",
           arrow: { from: "RT", to: "LOCAL", label: "SW: S枠+BWID=1" },
           desc: [
-            "まず Secure のスタートアップ (0xFFF2_0000) を起動。",
-            "ISP_S=0000_0000 のため PSW.I=0 (割込禁止) で遷移します。",
+            "まず Secure のスタートアップ (0xFFF2_0000) を U=0・I=0 で起動。",
+            "まだ ISP_S=0 / USP=0 のため割込禁止で遷移します。",
           ],
           changes: [
             ["SW", "ISP_TR: 8200_1000 -> 8200_0FF8 (8B push)"],
-            ["SW", "push PSW_s(IPL=00,I=0), PC_s=0xFFF2_0000"],
+            ["SW", "push PSW_s(IPL=00,U=0,I=0), PC_s=0xFFF2_0000"],
             ["SW", "MVTC で WID.BWID = 1(S)（次TRRTEの遷移先）"],
           ],
           warning: "ISP_S=0 のため PSW.I=0 で遷移必須（割込を受けると暴走）！", warnKind: "warn",
@@ -817,9 +825,9 @@
           ispTrPtr: 0x82000FF8, usp: "0000_0000",
           ispTrStack: [
             [0x82000FF8, "PC_s    = 0xFFF2_0000", "SW"],
-            [0x82000FFC, "PSW_s   = IPL=00 I=0", "SW"],
+            [0x82000FFC, "PSW_s   = IPL=00 U=0 I=0", "SW"],
           ],
-          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", uspRow: "0x0000_0000", sU: "-", dr: "0.0 (zero)" }),
           nest: ["(S 初期化起動前)"],
         },
         {
@@ -827,11 +835,11 @@
           actor: "HW 自動", actorKind: "HW", wid: [1, 0, 0, 0], widHi: "HW",
           arrow: { from: "RT", to: "S", label: "TRRTE\n(WID→1)" },
           desc: [
-            "HW が ISP_TR から PC_s / PSW_s(I=0) を pop し Secure へ。",
-            "この時点ではまだ ISP_S=0000_0000 / INTB_S=(不定) です。",
+            "Root が PSW.U=0 のため SP_TR=ISP_TR から pop し Secure へ。",
+            "この時点ではまだ ISP_S=0 / USP=0 / INTB_S=(不定) です。",
           ],
           changes: [
-            ["HW", "ISP_TR pop: PC_s=0xFFF2_0000, PSW_s(I=0)"],
+            ["HW", "ISP_TR pop: PC_s=0xFFF2_0000, PSW_s(U=0,I=0)"],
             ["HW", "ISP_TR: 8200_0FF8 -> 8200_1000 (空)"],
             ["HW", "WID: WID=1(S), BWID=0 / 内部LI=0"],
           ],
@@ -841,71 +849,73 @@
           banked: makeBanked(ISP_TR_BASE, { ispS: "0000_0000", ispNS: "0000_0000", intbS: "(不定)", intbNS: "(不定)" }),
           bankedHi: { ISP: [["TR", "HW"]] },
           ispTrPtr: ISP_TR_BASE, ispTrStack: [], usp: "0000_0000",
-          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", uspRow: "0x0000_0000", sU: "-", dr: "0.0 (zero)" }),
           nest: ["(S スタートアップ実行中)"],
         },
         {
-          title: "Secure SW: 自身で ISP_S / INTB_S を初期化",
+          title: "Secure SW: ISP_S / INTB_S / USP_S を初期化し SETPSW U",
           actor: "S SW", actorKind: "S", wid: [1, 0, 0, 0],
           desc: [
-            "Secure ワールド自身が MVTC で ISP_S と INTB_S を確定。",
-            "※ Root が S のスタック番地を知らなくても起動可能です。",
-            "※ IVC_S は R のみ（EXCSE/NSIC は常に 0）のため、必要な設定は Root 側で実施済。",
+            "Secure 自身が MVTC で ISP_S(U=0用) と USP_S(U=1用) を設定し、",
+            "SETPSW U で PSW.U=1（R0 = USP_S = 8200_4000）へ切替えます。",
+            "※ IVC_S は R のみ（EXCSE/NSIC は常に 0）のため Root 側で設定済。",
           ],
           changes: [
-            ["S", "MVTC #0x8200_3000, ISP (ISP_S が初めて確定)"],
-            ["S", `MVTC #0x${fmtAddr(INTB_S_BASE)}, INTB (INTB_S が初めて確定)`],
+            ["S", "MVTC #0x8200_3000, ISP / MVTC #0xFFF2_8000, INTB"],
+            ["S", "MVTC #0x8200_4000, USP (S用タスクスタック初期値)"],
+            ["S", "★ SETPSW U → PSW.U=1 (現役 R0 が ISP_S → USP_S に切替!)"],
           ],
-          psw: "IPL=00 PM=0 U=0 I=0", pc: "0xFFF2_0028", pcHi: "S",
+          psw: "IPL=00 PM=0 U=1 I=0", pswHi: "S", pc: "0xFFF2_0028", pcHi: "S",
           cfg: "PRTZCR.PRTZC=1 / SAU.AAS.NS=1",
           sau: "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000",
           banked: makeBanked(ISP_TR_BASE, { ispNS: "0000_0000", intbNS: "(不定)" }),
           bankedHi: { ISP: [["S", "S"]], INTB: [["S", "S"]] },
-          ispTrPtr: ISP_TR_BASE, ispTrStack: [], usp: "0000_0000",
-          rows: makeEmptyRows("s", "S", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
+          ispTrPtr: ISP_TR_BASE, ispTrStack: [], usp: "8200_4000",
+          rows: makeEmptyRows("s", "S", { r3: "0x0000_0000", uspRow: "0x8200_4000 (USP_S)", sU: "-", dr: "0.0 (zero)" }),
           nest: ["(S 初期化完了 → Root へ復帰前)"],
         },
         {
-          title: "TRCALL #0 実行（HW: S 初期化完了で Root 復帰）",
+          title: "TRCALL #0 実行（HW: U=0 強制切替 & Root 復帰）",
           actor: "HW 自動", actorKind: "HW", wid: [0, 1, 0, 0], widHi: "HW",
           arrow: { from: "S", to: "RT", label: "TRCALL #0\n(初期化完了)" },
           desc: [
-            "Secure の初期化完了を Root へ通知（起動中フラグで次ワールド起動へ分岐）。",
-            "HW が ISP_TR に 8B push し Root へ戻ります。",
+            "TRCALL 受付で HW は強制的に PSW.U=0 (R0=ISP_TR) に戻します。",
+            "共有 USP にはまだ S の 8200_4000 が残っているため次Stepで退避！",
           ],
           changes: [
-            ["HW", "WID: BWI=0, BWID=1(S), WID=0(Root)"],
-            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (8B push)"],
+            ["HW", "WID: BWI=0, BWID=1(S), WID=0(Root) / PSW.U=0 強制!"],
+            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (PSW_s.U=1 を push)"],
             ["HW", "PC = *(TRCTB+0*4) = 0xFFF0_0680"],
           ],
           lookup: { tbl: "TRCTB", key: 0, who: "S", tok: "#0", kind: "HW" },
-          psw: "IPL=00 PM=0 U=0 I=0", pc: "0xFFF0_0680", pcHi: "HW",
+          warning: "共有 USP に S のアドレス (8200_4000) が残存！ NS 起動前に退避・クリア必須", warnKind: "warn",
+          psw: "IPL=00 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0680", pcHi: "HW",
           cfg: "PRTZCR.PRTZC=1 / SAU.AAS.NS=1",
           sau: "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000",
           banked: makeBanked(0x82000FF8, { ispNS: "0000_0000", intbNS: "(不定)" }),
           bankedHi: { ISP: [["TR", "HW"]] },
-          ispTrPtr: 0x82000FF8, usp: "0000_0000",
+          ispTrPtr: 0x82000FF8, usp: "8200_4000",
           ispTrStack: [
             [0x82000FF8, "PC_s+4  = 0xFFF2_002C", "HW"],
-            [0x82000FFC, "PSW_s   = IPL=00 I=0", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=00 U=1 I=0", "HW"],
           ],
-          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", uspRow: "0x8200_4000 (未退避!)", uspSt: "dirty", uf: "!!", sU: "-", dr: "0.0 (zero)" }),
           nest: ["(S 初期化完了 → NS 起動へ)"],
         },
         {
-          title: "Root SW: 8B 破棄し NS 起動枠を積載（I=0 必須）",
+          title: "Root SW: USP_S を S_CTX[#0] へ退避・0クリア & NS 起動枠積載",
           actor: "Root SW", actorKind: "SW", wid: [0, 2, 0, 0], widHi: "SW",
-          arrow: { from: "RT", to: "LOCAL", label: "SW: NS枠+BWID=2" },
+          arrow: { from: "RT", to: "LOCAL", label: "SW: USP退避&NS枠" },
           desc: [
-            "TRCALL #0 が積んだ 8B を破棄し、Non-secure の起動枠",
-            "(0x7FF1_0000, I=0) を push。WID.BWID=2(NS) を設定。",
+            "MVFC USP で 8200_4000 を RAM[S_CTX[#0].usp] に退避し USP=0 クリア！",
+            "8B 破棄後、NS の起動枠 (0x7FF1_0000, U=0, I=0) を ISP_TR へ積載。",
           ],
           changes: [
-            ["SW", "ISP_TR: 8200_0FF8 -> 8200_1000 (破棄) -> 8200_0FF8"],
-            ["SW", "push PSW_ns(IPL=00,I=0), PC_ns=0x7FF1_0000"],
+            ["SW", "★ MVFC USP → S_CTX[#0].usp=8200_4000 退避 / MVTC #0, USP"],
+            ["SW", "ISP_TR: 8200_0FF8 -> 8200_1000 (破棄) -> 8200_0FF8 (NS枠 push)"],
             ["SW", "MVTC で WID.BWID = 2(NS)（次TRRTEの遷移先）"],
           ],
-          warning: "ISP_NS=0 のため PSW.I=0 で NS 宛割込を抑止（NSIC=1 のため IPR>=16 の S 宛割込は ISP_TR/ISP_S 経由で受付可）", warnKind: "warn",
+          warning: "ISP_NS=0 のため PSW.I=0・U=0 で遷移必須（NSIC=1 の S 宛割込は ISP_TR/ISP_S で受付可）", warnKind: "warn",
           psw: "IPL=00 PM=0 U=0 I=0", pc: "0xFFF0_00E8", pcHi: "SW",
           cfg: "PRTZCR.PRTZC=1 / SAU.AAS.NS=1",
           sau: "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000",
@@ -914,21 +924,21 @@
           ispTrPtr: 0x82000FF8, usp: "0000_0000",
           ispTrStack: [
             [0x82000FF8, "PC_ns   = 0x7FF1_0000", "SW"],
-            [0x82000FFC, "PSW_ns  = IPL=00 I=0", "SW"],
+            [0x82000FFC, "PSW_ns  = IPL=00 U=0 I=0", "SW"],
           ],
-          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
-          nest: ["(NS 初期化起動前)"],
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", uspRow: "0x0000_0000", uf: "->S", sU: "[#0] 0x8200_4000", sUSt: "active_save", dr: "0.0 (zero)" }),
+          nest: ["(NS 初期化起動前 / S_CTX[#0].usp 保管済)"],
         },
         {
           title: "TRRTE 実行（HW: Non-secure ワールド初回起動）",
           actor: "HW 自動", actorKind: "HW", wid: [2, 0, 0, 0], widHi: "HW",
           arrow: { from: "RT", to: "NS", label: "TRRTE\n(WID→2)" },
           desc: [
-            "HW が ISP_TR から PC_ns / PSW_ns(I=0) を pop し NS へ。",
-            "この時点ではまだ ISP_NS=0000_0000 / INTB_NS=(不定) です。",
+            "ISP_TR から PC_ns / PSW_ns(U=0,I=0) を pop し NS へ。",
+            "USP=0 に消去済のため S の RAM アドレスは一切漏えいしません。",
           ],
           changes: [
-            ["HW", "ISP_TR pop: PC_ns=0x7FF1_0000, PSW_ns(I=0)"],
+            ["HW", "ISP_TR pop: PC_ns=0x7FF1_0000, PSW_ns(U=0,I=0)"],
             ["HW", "ISP_TR: 8200_0FF8 -> 8200_1000 (空)"],
             ["HW", "PSW &= 0xEFFF_FFFF / WID=2(NS), BWID=0 / 内部LI=0"],
           ],
@@ -938,425 +948,459 @@
           banked: makeBanked(ISP_TR_BASE, { ispNS: "0000_0000", intbNS: "(不定)" }),
           bankedHi: { ISP: [["TR", "HW"]] },
           ispTrPtr: ISP_TR_BASE, ispTrStack: [], usp: "0000_0000",
-          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", uspRow: "0x0000_0000", sU: "[#0] 0x8200_4000", dr: "0.0 (zero)" }),
           nest: ["(NS スタートアップ実行中)"],
         },
         {
-          title: "NS SW: 自身で ISP_NS / INTB_NS / USP を確定し割込許可",
+          title: "NS SW: ISP_NS / INTB_NS / USP_NS を確定し SETPSW U で U=1 開始",
           actor: "NS SW", actorKind: "NS", wid: [2, 0, 0, 0],
+          ctrlExtra: "MVTC: ISP_NS=0200_5000, INTB_NS=7FF2_0000, USP=0200_7000 → ★SETPSW U(U=1) → 局所32B push(USP=0200_6FE0)",
           desc: [
-            "NS ワールド自身が MVTC で ISP_NS / INTB_NS / USP を確定し、",
-            "最後に IPL=04・PSW.I=1 で割込許可して OS が通常動作へ。",
-            "※ これで 3 ワールドすべての独立初期化が完了します。",
+            "NS が ISP_NS(割込用) と USP_NS(タスク用 0200_7000) を設定し、",
+            "SETPSW U で PSW.U=1（R0 = USP_NS）へ切替え、割込許可(I=1)で通常動作へ！",
+            "※ 局所枠 32B を積んで USP=0200_6FE0 でタスク実行中。",
           ],
           changes: [
-            ["NS", "MVTC #0x0200_5000, ISP (ISP_NS が初めて確定)"],
-            ["NS", `MVTC #0x${fmtAddr(INTB_NS_BASE)}, INTB (INTB_NS が初めて確定)`],
-            ["NS", "MVTC #0x0200_7000, USP / PSW(IPL=04, I=1)"],
+            ["NS", "MVTC #0x0200_5000, ISP / MVTC #0x7FF2_0000, INTB"],
+            ["NS", "MVTC #0x0200_7000, USP → ★ SETPSW U (PSW.U=1: R0=USP_NS!)"],
+            ["NS", "PSW(IPL=04, U=1, I=1) / タスク枠 32B push → USP=0200_6FE0"],
           ],
-          psw: "IPL=04 PM=0 U=0 I=1", pswHi: "NS", pc: "0x7FF1_0030", pcHi: "NS",
+          psw: "IPL=04 PM=0 U=1 I=1", pswHi: "NS", pc: "0x7FF1_0030", pcHi: "NS",
           cfg: "PRTZCR.PRTZC=1 / SAU.AAS.NS=1",
           sau: "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000",
           banked: makeBanked(ISP_TR_BASE),
           bankedHi: { ISP: [["NS", "NS"]], INTB: [["NS", "NS"]] },
-          ispTrPtr: ISP_TR_BASE, ispTrStack: [], usp: "0200_7000",
-          rows: makeEmptyRows("ns", "NS", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
-          nest: ["(空: 全ワールド初期化完了・通常 NS 実行)"],
+          ispTrPtr: ISP_TR_BASE, ispTrStack: [], usp: "0200_6FE0",
+          rows: makeEmptyRows("ns", "NS", { r3: "0x0000_0000", uspRow: "0x0200_6FE0 (USP_NS)", sU: "[#0] 0x8200_4000", dr: "0.0 (zero)" }),
+          nest: ["(空: 全初期化完了・NS U=1 実行 / S_CTX[#0].usp=8200_4000)"],
         },
       ],
     },
 
     // =========================================================================
-    // 2. SSC (NS -> S -> NS)
+    // 2. SSC (NS -> S -> NS) ★ Root SETPSW U & USP_S 引越を完全可視化
     // =========================================================================
     {
       id: "ssc",
       label: "2. SSC (NS→S)",
-      summary: "Non-secure が Secure のサービスを呼ぶ基本往復（SSC）です。NS は番号（#1 / id=0）だけ渡し、Root が NS 値を RAM[NS_CTX] へ退避・クリアして S へ渡し、完了後は S の秘密値を消して NS 値を復元します。",
-      shortSteps: ["NS呼出直前", "TRCALL#1→RT", "NS退避・S枠", "TRRTE→S", "S処理完了", "TRCALL#0→RT", "NS復元", "TRRTE→NS"],
+      summary: "NS(U=1, R0=USP_NS) が Secure(U=1, R0=USP_S) を呼ぶ基本往復です。Root が USP_NS を NS_CTX[#0] に退避して USP_S をロード後、Root 自身で SETPSW U を実行して戻り枠を ISP_TR → USP_S へ引越し、TRRTE(SP_TR=USP_S) で S(U=1) を起動します。",
+      shortSteps: ["NS(U=1)呼出前", "TRCALL#1→RT", "USP退避・切替", "★SETPSW U引越", "TRRTE→S(U=1)", "S(U=1)処理完了", "TRCALL#0→RT", "★USP回収・復元", "TRRTE→NS(U=1)"],
       steps: [
         {
-          title: "NS 実行中（SSC 呼び出し直前）",
+          title: "NS タスク実行中（PSW.U=1, R0=USP_NS / SSC 呼出直前）",
           actor: "NS SW", actorKind: "NS", wid: [2, 0, 0, 0],
           desc: [
-            "Non-secure がサービス番号 id=0 と引数 R1=0x1234 を用意し、",
-            "TRCALL #1 を実行する直前（S の関数番地は知らない）。",
+            "NS は PSW.U=1 のため R0 は共有 USP (USP_NS=0200_6FE0) に接続中。",
+            "引数 R1=0x1234・id=0 を用意して TRCALL #1 を実行する直前。",
           ],
           changes: [
-            ["NS", "R1=0x1234 (SSC引数), サービスID=0 (仮 / 渡し方は規約依存)"],
-            ["NS", "DR0=3.14159, DPSW=0x0000_0100"],
+            ["NS", "PSW.U=1 → R0 = USP_NS(0200_6FE0, 局所32B使用中)"],
+            ["NS", "R1=0x1234 (SSC引数), DR0=3.14159, サービスID=0"],
           ],
           lookup: { tbl: "TRCTB", key: 1, who: "NS", tok: "#1 / id=0", kind: "HW", preview: true },
-          psw: "IPL=04 PM=0 U=0 I=1", pc: "0x7FF1_0120",
+          psw: "IPL=04 PM=0 U=1 I=1", pc: "0x7FF1_0120", usp: "0200_6FE0",
           banked: makeBanked(ISP_TR_BASE), ispTrPtr: ISP_TR_BASE, ispTrStack: [],
-          rows: makeEmptyRows("ns", "NS", { r1: "0x0000_1234", r2: "0xABCD_0001", acc: "0x0000_0010", dr: "3.14159" }),
-          nest: ["(空: 通常 NS 実行)"],
+          rows: makeEmptyRows("ns", "NS", { r1: "0x0000_1234", r2: "0xABCD_0001", uspRow: "0x0200_6FE0 (USP_NS)", acc: "0x0000_0010", dr: "3.14159" }),
+          nest: ["(空: NS U=1 実行 / S_CTX[#0].usp=8200_4000)"],
         },
         {
-          title: "TRCALL #1 実行（HW 自動遷移）",
+          title: "TRCALL #1 実行（HW: U=0 強制切替 & ISP_TR へ 8B push）",
           actor: "HW 自動", actorKind: "HW", wid: [0, 2, 0, 1], widHi: "HW",
           arrow: { from: "NS", to: "RT", label: "TRCALL #1\n(SSC)" },
           desc: [
-            "HW が WID と PC/PSW のみ退避し Root へ遷移。",
-            "共有レジスタは HW ではクリアされないため DIRTY 状態。",
+            "HW が PSW_ns(U=1) と PC_ns+4 を ISP_TR へ積み、PSW.U=0 に強制切替！",
+            "現役 R0 は ISP_TR に替わるが、共有 USP には NS 値が未退避で残存。",
           ],
           changes: [
-            ["HW", "WID: BWI=1, BWID=2(NS), WID=0(Root)"],
-            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (8B push)"],
-            ["HW", "PSW.I=0, U=0, PM=0 / PC=*(TRCTB+1*4)=0xFFF0_0400"],
+            ["HW", "WID: BWI=1, BWID=2(NS), WID=0(Root) / PSW.I=0, U=0, PM=0"],
+            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (PC_ns+4, PSW_ns.U=1 を push)"],
+            ["HW", "PC = *(TRCTB+1*4) = 0xFFF0_0400"],
           ],
           lookup: { tbl: "TRCTB", key: 1, who: "NS", tok: "#1 / id=0", kind: "HW" },
-          warning: "DIRTY: 共有レジスタ LIVE に NS 値が未退避で残存！", warnKind: "danger",
-          psw: "IPL=04 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0400", pcHi: "HW",
+          warning: "DIRTY: 共有 USP(0200_6FE0) を含む全共有レジスタに NS 値が未退避で残存！", warnKind: "danger",
+          psw: "IPL=04 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0400", pcHi: "HW", usp: "0200_6FE0",
           banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "HW"]] },
           ispTrPtr: 0x82000FF8,
           ispTrStack: [
             [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("dirty", "NS", { r1: "0x0000_1234", r2: "0xABCD_0001", r3: "NS値残存!", acc: "0x0000_0010", dr: "3.14159", f: "!!" }),
+          rows: makeEmptyRows("dirty", "NS", { r1: "0x0000_1234", r2: "0xABCD_0001", r3: "NS値残存!", uspRow: "0x0200_6FE0 (未退避!)", acc: "0x0000_0010", dr: "3.14159", f: "!!" }),
           nest: ["(遷移受付中: TRCALL #1)"],
         },
         {
-          title: "Root SW: NS 退避・クリア・S 枠を ISP_TR 積載",
-          actor: "Root SW", actorKind: "SW", wid: [0, 1, 0, 1], widHi: "SW",
-          arrow: { from: "RT", to: "LOCAL", label: "SW: 退避 & 積載" },
+          title: "Root SW (前半 U=0): USP_NS を NS_CTX[#0] へ退避 & USP_S ロード",
+          actor: "Root SW", actorKind: "SW", wid: [0, 2, 0, 1],
+          arrow: { from: "RT", to: "LOCAL", label: "SW: USP退避・切替" },
           desc: [
-            "NS 値を RAM[NS_CTX] へ退避し、R1(引数) 以外を 0 クリア。",
-            "Secure 入口 PC_s / PSW_s を ISP_TR へ積み、BWID=1 に設定。",
+            "MVFC USP で USP_NS(0200_6FE0) を NS_CTX[#0] へ退避し、R2..DR15 も退避・0クリア。",
+            "さらに S_CTX[#0].usp(8200_4000) を MVTC USP でロード（まだ Root は U=0）。",
           ],
           changes: [
+            ["SW", "★ MVFC USP → NS_CTX[#0].usp = 0200_6FE0 (他共有レジスタも退避・0クリア)"],
+            ["SW", "★ S_CTX[#0].usp (8200_4000) → MVTC USP (共有USPをS用へ切替)"],
             ["SW", "BWID=2確認 → id=0範囲検査 → *(SSC_API_TBL+0*4)=0xFFF2_0200"],
-            ["SW", "LIVE -> RAM[NS_CTX] / R1以外 0クリア"],
-            ["SW", "Nest[#0] = SSC (NS->S, ret 0x7FF1_0124)"],
-            ["SW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 / BWID=1(S)"],
           ],
           lookup: { tbl: "SSC_API_TBL", key: 0, prevTbl: "TRCTB", prevKey: 1, who: "NS", tok: "#1 / id=0", kind: "SW" },
-          psw: "IPL=04 PM=0 U=0 I=0", pc: "0xFFF0_0460", pcHi: "SW",
-          banked: makeBanked(0x82000FF0), bankedHi: { ISP: [["TR", "SW"]] },
-          ispTrPtr: 0x82000FF0,
-          ispTrStack: [
-            [0x82000FF0, "PC_s    = 0xFFF2_0200", "SW"],
-            [0x82000FF4, "PSW_s   = IPL=04 I=1", "SW"],
-            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
-          ],
-          rows: [
-            r("R1 (arg)",  "0x0000_1234", "sw",    "->NS", NS_CTX_FULL.ns1, "active_save", "-", "empty"),
-            r("R2",        "0x0000_0000", "clear", "->NS", NS_CTX_FULL.ns2, "active_save", "-", "empty"),
-            r("R3..R15",   "0x0000_0000", "clear", "->NS", NS_CTX_FULL.ns3, "active_save", "-", "empty"),
-            r("ACC0 / 1",  "0x0000_0000", "clear", "->NS", NS_CTX_FULL.nsA, "active_save", "-", "empty"),
-            r("DR0..DR15", "0.0 (zero)",  "clear", "->NS", NS_CTX_FULL.nsD, "active_save", "-", "empty"),
-            r("倍精度FPU制御*",  "DPSW=0100",   "clear", "->NS", NS_CTX_FULL.nsF, "active_save", "-", "empty"),
-          ],
-          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"], nestHi: true,
-        },
-        {
-          title: "TRRTE 実行（HW: Secure へ遷移）",
-          actor: "HW 自動", actorKind: "HW", wid: [1, 0, 0, 0], widHi: "HW",
-          arrow: { from: "RT", to: "S", label: "TRRTE\n(WID→1)" },
-          desc: [
-            "ISP_TR から PC_s / PSW_s を pop して Secure へ遷移。",
-            "NS 側の元の値は RAM[NS_CTX] に安全に退避済み。",
-          ],
-          changes: [
-            ["HW", "ISP_TR pop: PC_s=0xFFF2_0200, PSW_s(I=1)"],
-            ["HW", "ISP_TR: 8200_0FF0 -> 8200_0FF8"],
-            ["HW", "WID: WID=1(S), BWID=0, BWI=0 / 内部LI=0"],
-          ],
-          psw: "IPL=04 PM=0 U=0 I=1", pswHi: "HW", pc: "0xFFF2_0200", pcHi: "HW",
-          banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "HW"]] },
+          psw: "IPL=04 PM=0 U=0 I=0", pc: "0xFFF0_0438", pcHi: "SW", usp: "8200_4000",
+          banked: makeBanked(0x82000FF8),
           ispTrPtr: 0x82000FF8,
           ispTrStack: [
             [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("clear", "", { r1: "0x0000_1234", r3: "0x0000_0000", dr: "0.0 (zero)", ...NS_CTX_FULL, nsSt: "saved" }),
-          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"],
+          rows: [
+            r("R1 (arg)",        "0x0000_1234",         "sw",    "->NS", NS_CTX_FULL.ns1, "active_save", "-",            "empty"),
+            r("R2",              "0x0000_0000",         "clear", "->NS", NS_CTX_FULL.ns2, "active_save", "-",            "empty"),
+            r("R3..R15",         "0x0000_0000",         "clear", "->NS", NS_CTX_FULL.ns3, "active_save", "-",            "empty"),
+            r("★ USP (U=1 SP)",  "0x8200_4000 (USP_S)", "sw",    "->NS", NS_CTX_FULL.nsU, "active_save", "(LIVEへロード)", "active_restore"),
+            r("ACC0 / 1",        "0x0000_0000",         "clear", "->NS", NS_CTX_FULL.nsA, "active_save", "-",            "empty"),
+            r("DR0..DR15",       "0.0 (zero)",          "clear", "->NS", NS_CTX_FULL.nsD, "active_save", "-",            "empty"),
+            r("倍精度FPU制御*",   "DPSW=0100",           "clear", "->NS", NS_CTX_FULL.nsF, "active_save", "-",            "empty"),
+          ],
+          nest: ["#0 SSC: NS->S (NS_CTX[#0].usp=0200_6FE0 退避済)"], nestHi: true,
         },
         {
-          title: "Secure 処理完了（戻り値 R1=0x0000_0000=OK）",
-          actor: "S SW", actorKind: "S", wid: [1, 0, 0, 0],
+          title: "★ Root SW (後半 SETPSW U): ISP_TR から USP_S へ引越 & S(U=1) 枠積載",
+          actor: "Root SW", actorKind: "SW", wid: [0, 1, 0, 1], widHi: "SW",
+          arrow: { from: "RT", to: "LOCAL", label: "SW: SETPSW U & 引越" },
+          migratedToUspS: true,
+          ctrlExtra: "POPM(ISP_TR空へ) → ★SETPSW U(Root U=1, R0=USP_S) → PUSHM 16B(NS戻り枠+S入口枠)",
           desc: [
-            "Secure サービスが秘密値 R2=0x5EC0_CAFE で処理を実行し、",
-            "結果 R1=0x0000_0000 を用意して TRCALL #0 (完了通知) 直前。",
+            "ISP_TR から NS 戻り枠(8B)を POPM で取り出し、Root で SETPSW U を実行！",
+            "Root の R0 が USP_S に切り替わり、NS 戻り枠(8B)と S 入口枠(PC_s, PSW_s.U=1)の",
+            "計 16B を USP_S に PUSHM して BWID=1(S) を設定（ISP_TR は空になる）。",
           ],
           changes: [
-            ["S", "R1=0x0000_0000 (戻り値OK), R2=0x5EC0_CAFE"],
-            ["S", "DR0=9.87654 (内部計算の残存値)"],
+            ["SW", "POPM: ISP_TR 8200_0FF8 -> 8200_1000 (空) で PC_ns+4/PSW_ns 回収"],
+            ["SW", "★ SETPSW U → Root PSW.U=1 (R0 が ISP_TR → USP_S=8200_4000 へ切替!)"],
+            ["SW", "PUSHM → USP_S: 8200_4000 -> 8200_3FF0 (NS戻り8B + S入口8B = 16B)"],
+            ["SW", "MVTC で WID.BWID = 1(S)（次TRRTEは SP_TR=USP_S から pop!）"],
           ],
-          psw: "IPL=04 PM=0 U=0 I=1", pc: "0xFFF2_0280", pcHi: "S",
-          banked: makeBanked(0x82000FF8), ispTrPtr: 0x82000FF8,
-          ispTrStack: [
-            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+          psw: "IPL=04 PM=0 U=1 I=0", pswHi: "SW", pc: "0xFFF0_0468", pcHi: "SW", usp: "8200_3FF0",
+          banked: makeBanked(ISP_TR_BASE), bankedHi: { ISP: [["TR", "SW"]] },
+          ispTrPtr: ISP_TR_BASE, ispTrStack: [],
+          uspSStack: [
+            [0x82003FF0, "PC_s    = 0xFFF2_0200", "SW"],
+            [0x82003FF4, "PSW_s   = IPL=04 U=1 I=1", "SW"],
+            [0x82003FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82003FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("s", "S", { r2: "0x5EC0_CAFE", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", ...NS_CTX_FULL, nsSt: "saved" }),
-          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"],
+          rows: makeEmptyRows("clear", "", { r1: "0x0000_1234", r3: "0x0000_0000", uspRow: "0x8200_3FF0 (USP_S 16B)", uspSt: "sw", dr: "0.0 (zero)", ...NS_CTX_FULL, nsSt: "saved", sU: "(LIVE USP使用中)", sUSt: "empty" }),
+          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124 → USP_S[3FF8]へ引越)"], nestHi: true,
         },
         {
-          title: "TRCALL #0 実行（HW: SSC 完了で Root 復帰）",
+          title: "TRRTE 実行（HW: Root U=1 のため SP_TR=USP_S から pop → S(U=1) 起動!）",
+          actor: "HW 自動", actorKind: "HW", wid: [1, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RT", to: "S", label: "TRRTE\n(SP_TR=USP_S)" },
+          desc: [
+            "TRRTE は Root の PSW.U==1 を見て SP_TR = USP_S から先頭 8B を pop！",
+            "Secure が WID=1・PSW.U=1（R0=USP_S=8200_3FF8）で起動し、底に NS 戻り枠(8B)を保持。",
+          ],
+          changes: [
+            ["HW", "★ SP_TR(=USP_S) pop: PC_s=0xFFF2_0200, PSW_s(IPL=04,U=1,I=1)"],
+            ["HW", "USP_S: 8200_3FF0 -> 8200_3FF8 (底 8B に NS 戻り枠を保持)"],
+            ["HW", "WID: WID=1(S), BWID=0, BWI=0 / 内部LI=0 (ISP_TR は 0B 空のまま)"],
+          ],
+          psw: "IPL=04 PM=0 U=1 I=1", pswHi: "HW", pc: "0xFFF2_0200", pcHi: "HW", usp: "8200_3FF8",
+          banked: makeBanked(ISP_TR_BASE),
+          ispTrPtr: ISP_TR_BASE, ispTrStack: [],
+          uspSStack: [
+            [0x82003FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82003FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("clear", "", { r1: "0x0000_1234", r3: "0x0000_0000", uspRow: "0x8200_3FF8 (USP_S 8B)", uspSt: "s", dr: "0.0 (zero)", ...NS_CTX_FULL, nsSt: "saved", sU: "(LIVE USP使用中)", sUSt: "empty" }),
+          nest: ["#0 SSC: NS->S (USP_S[3FF8] に NS戻り枠保持)"],
+        },
+        {
+          title: "Secure(U=1) 処理完了（USP_S 使用後、戻り値 R1=0 で TRCALL #0 直前）",
+          actor: "S SW", actorKind: "S", wid: [1, 0, 0, 0],
+          desc: [
+            "Secure サービスが PSW.U=1 (R0=USP_S) で処理を実行しスタックを戻した状態。",
+            "結果 R1=0x0000_0000 をセットして TRCALL #0 (完了通知) 直前。",
+          ],
+          changes: [
+            ["S", "R1=0x0000_0000 (戻り値OK), R2=0x5EC0_CAFE (秘密値)"],
+            ["S", "USP_S=8200_3FF8 (NS戻り枠 8B 保持中), DR0=9.87654"],
+          ],
+          psw: "IPL=04 PM=0 U=1 I=1", pc: "0xFFF2_0280", pcHi: "S", usp: "8200_3FF8",
+          banked: makeBanked(ISP_TR_BASE), ispTrPtr: ISP_TR_BASE, ispTrStack: [],
+          uspSStack: [
+            [0x82003FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82003FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("s", "S", { r2: "0x5EC0_CAFE", uspRow: "0x8200_3FF8 (USP_S 8B)", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", ...NS_CTX_FULL, nsSt: "saved", sU: "(LIVE USP使用中)", sUSt: "empty" }),
+          nest: ["#0 SSC: NS->S (USP_S[3FF8] に NS戻り枠保持)"],
+        },
+        {
+          title: "TRCALL #0 実行（HW: U=0 強制切替 & ISP_TR へ 8B push）",
           actor: "HW 自動", actorKind: "HW", wid: [0, 1, 0, 1], widHi: "HW",
           arrow: { from: "S", to: "RT", label: "TRCALL #0\n(SSC完了)" },
           desc: [
-            "HW が Root へ戻り ISP_TR へ 8B push。",
-            "※ まだ LIVE に Secure の秘密値が残存！",
+            "TRCALL 受付は常に PSW.U=0 強制のため、ISP_TR に PC_s+4/PSW_s(U=1) が push。",
+            "共有 USP には S の 8200_3FF8 が残っており、LIVE にも秘密値が残存！",
           ],
           changes: [
-            ["HW", "WID: BWI=1, BWID=1(S), WID=0(Root)"],
-            ["HW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 (8B push)"],
+            ["HW", "WID: BWI=1, BWID=1(S), WID=0(Root) / PSW.U=0, I=0 強制"],
+            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (PC_s+4, PSW_s.U=1 を push)"],
             ["HW", "PC=*(TRCTB+0*4)=0xFFF0_0680"],
           ],
           lookup: { tbl: "TRCTB", key: 0, who: "S", tok: "#0", kind: "HW" },
-          warning: "機密漏えい注意: R2/DR0 の S 値を必ずクリアしてから NS へ戻す！", warnKind: "danger",
-          psw: "IPL=04 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0680", pcHi: "HW",
-          banked: makeBanked(0x82000FF0), bankedHi: { ISP: [["TR", "HW"]] },
-          ispTrPtr: 0x82000FF0,
+          warning: "機密漏えい注意: S の秘密値と USP_S アドレスを隠蔽してから NS へ戻す！", warnKind: "danger",
+          psw: "IPL=04 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0680", pcHi: "HW", usp: "8200_3FF8",
+          banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FF8,
           ispTrStack: [
-            [0x82000FF0, "PC_s+4  = 0xFFF2_0284", "HW"],
-            [0x82000FF4, "PSW_s   = IPL=04 I=1", "HW"],
-            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FF8, "PC_s+4  = 0xFFF2_0284", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=04 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("dirty", "S", { r2: "0x5EC0_CAFE", r3: "S値残存!", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", f: "!!", ...NS_CTX_FULL, nsSt: "saved" }),
-          nest: ["#0 SSC 完了(次Stepでpop)"],
+          uspSStack: [
+            [0x82003FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82003FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("dirty", "S", { r2: "0x5EC0_CAFE", r3: "S値残存!", uspRow: "0x8200_3FF8 (S値残存!)", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", f: "!!", ...NS_CTX_FULL, nsSt: "saved", sU: "(LIVE USP残存)", sUSt: "empty" }),
+          nest: ["#0 SSC 完了(次Stepで USP_S から回収)"],
         },
         {
-          title: "Root SW: 破棄・NS_CTX 復元・BWID=2 設定",
+          title: "★ Root SW: SETPSW U で USP_S から回収 → CLRPSW U で ISP_TR 積載 & NS_CTX[#0] 復元",
           actor: "Root SW", actorKind: "SW", wid: [0, 2, 0, 1], widHi: "SW",
-          arrow: { from: "RT", to: "LOCAL", label: "SW: 復元 & BWID=2" },
+          arrow: { from: "RT", to: "LOCAL", label: "SW: USP回収&復元" },
+          migratedToIspTr: true,
+          ctrlExtra: "ADD #8,R0(破棄) → ★SETPSW U → POPM(USP_S空へ) → ★CLRPSW U → PUSHM(ISP_TRへ) / USP入替",
           desc: [
-            "TRCALL #0 が積んだ 8B を破棄し、RAM[NS_CTX] を復元。",
-            "戻り値 R1 は上書きせずパススルー、BWID=2(NS) を設定。",
+            "ISP_TR の 8B を破棄後、SETPSW U で USP_S から NS 戻り枠(8B)を POPM 回収し、",
+            "CLRPSW U で ISP_TR に PUSHM し直す！ 空になった USP_S(8200_4000) を S_CTX[#0] に保存し、",
+            "NS_CTX[#0] から USP_NS(0200_6FE0) と NS レジスタ一式を復元、BWID=2 設定。",
           ],
           changes: [
-            ["SW", "ISP_TR: 8200_0FF0 -> 8200_0FF8 (8B 破棄)"],
-            ["SW", "RAM[NS_CTX] -> LIVE 復元 (R1は戻り値維持)"],
-            ["SW", "WID.BWID = 2(NS) / Nest[#0] pop"],
+            ["SW", "ISP_TR 8B破棄 → ★ SETPSW U → USP_S から NS戻り枠8B pop → ★ CLRPSW U → ISP_TR push"],
+            ["SW", "★ MVFC USP(8200_4000) → S_CTX[#0].usp 保存 / NS_CTX[#0].usp(0200_6FE0) → MVTC USP"],
+            ["SW", "RAM[NS_CTX[#0]] -> LIVE 復元 (R1は戻り値維持) / WID.BWID=2(NS)"],
           ],
-          psw: "IPL=04 PM=0 U=0 I=0", pc: "0xFFF0_06B4", pcHi: "SW",
+          psw: "IPL=04 PM=0 U=0 I=0", pc: "0xFFF0_06B4", pcHi: "SW", usp: "0200_6FE0",
           banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "SW"]] },
           ispTrPtr: 0x82000FF8,
           ispTrStack: [
             [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
           rows: [
-            r("R1 (ret)",  "0x0000_0000", "sw",       "",     NS_CTX_REL.ns1, "active_restore", "-", "empty"),
-            r("R2",        "0xABCD_0001", "restored", "<-NS", NS_CTX_REL.ns2, "active_restore", "-", "empty"),
-            r("R3..R15",   "NS値復元済",   "restored", "<-NS", NS_CTX_REL.ns3, "active_restore", "-", "empty"),
-            r("ACC0 / 1",  "0x0000_0010", "restored", "<-NS", NS_CTX_REL.nsA, "active_restore", "-", "empty"),
-            r("DR0..DR15", "3.14159",     "restored", "<-NS", NS_CTX_REL.nsD, "active_restore", "-", "empty"),
-            r("倍精度FPU制御*",  "DPSW=0100",   "restored", "<-NS", NS_CTX_REL.nsF, "active_restore", "-", "empty"),
+            r("R1 (ret)",        "0x0000_0000",          "sw",       "",     NS_CTX_REL.ns1, "active_restore", "-",                "empty"),
+            r("R2",              "0xABCD_0001",          "restored", "<-NS", NS_CTX_REL.ns2, "active_restore", "-",                "empty"),
+            r("R3..R15",         "NS値復元済",            "restored", "<-NS", NS_CTX_REL.ns3, "active_restore", "-",                "empty"),
+            r("★ USP (U=1 SP)",  "0x0200_6FE0 (USP_NS)", "restored", "<-NS", NS_CTX_REL.nsU, "active_restore", "[#0] 0x8200_4000", "active_save"),
+            r("ACC0 / 1",        "0x0000_0010",          "restored", "<-NS", NS_CTX_REL.nsA, "active_restore", "-",                "empty"),
+            r("DR0..DR15",       "3.14159",              "restored", "<-NS", NS_CTX_REL.nsD, "active_restore", "-",                "empty"),
+            r("倍精度FPU制御*",   "DPSW=0100",            "restored", "<-NS", NS_CTX_REL.nsF, "active_restore", "-",                "empty"),
           ],
-          nest: ["(空: 次StepでNS復帰)"], nestHi: true,
+          nest: ["(空: 次StepでNS U=1復帰)"], nestHi: true,
         },
         {
-          title: "TRRTE 実行（HW: NS へ復帰・SSC 完了）",
+          title: "TRRTE 実行（HW: ISP_TR から PSW_ns(U=1) pop → NS(U=1, R0=USP_NS) 完全復帰）",
           actor: "HW 自動", actorKind: "HW", wid: [2, 0, 0, 0], widHi: "HW",
-          arrow: { from: "RT", to: "NS", label: "TRRTE\n(NS復帰)" },
+          arrow: { from: "RT", to: "NS", label: "TRRTE\n(NS U=1復帰)" },
           desc: [
-            "HW が PC_ns+4 / PSW_ns を pop し、IPL[4]=0 マスクして",
-            "NS 側へ安全に復帰。ISP_TR も空に戻ります。",
+            "Root が U=0 のため SP_TR=ISP_TR から PC_ns+4 と PSW_ns(U=1) を pop！",
+            "自動で PSW.U=1 (R0=USP_NS=0200_6FE0) に戻り、ISP_TR・USP_S とも空に戻ります。",
           ],
           changes: [
-            ["HW", "ISP_TR pop: PC_ns+4=0x7FF1_0124, PSW_ns"],
-            ["HW", "ISP_TR: 8200_0FF8 -> 8200_1000 (空)"],
+            ["HW", "ISP_TR pop: PC_ns+4=0x7FF1_0124, PSW_ns(IPL=04,U=1,I=1)"],
+            ["HW", "ISP_TR: 8200_0FF8 -> 8200_1000 (空) / R0 = USP_NS(0200_6FE0)"],
             ["HW", "PSW &= 0xEFFF_FFFF / WID=2(NS) / 内部LI=0"],
           ],
-          psw: "IPL=04 PM=0 U=0 I=1", pswHi: "HW", pc: "0x7FF1_0124", pcHi: "HW",
+          psw: "IPL=04 PM=0 U=1 I=1", pswHi: "HW", pc: "0x7FF1_0124", pcHi: "HW", usp: "0200_6FE0",
           banked: makeBanked(ISP_TR_BASE), bankedHi: { ISP: [["TR", "HW"]] },
           ispTrPtr: ISP_TR_BASE, ispTrStack: [],
-          rows: makeEmptyRows("ns", "NS", { r2: "0xABCD_0001", r3: "NS値復元済", acc: "0x0000_0010", dr: "3.14159" }),
-          nest: ["(空: 通常 NS 実行)"],
+          rows: makeEmptyRows("ns", "NS", { r2: "0xABCD_0001", r3: "NS値復元済", uspRow: "0x0200_6FE0 (USP_NS)", acc: "0x0000_0010", dr: "3.14159" }),
+          nest: ["(空: 通常 NS U=1 実行)"],
         },
       ],
     },
 
     // =========================================================================
-    // 3. NSSC (S -> NS -> S) ※ IPL[4] マスクを明示！
+    // 3. NSSC (S -> NS -> S) ※ IPL[4] マスク & S_CTX[#0].usp 退避を明示！
     // =========================================================================
     {
       id: "nssc",
       label: "3. NSSC (S→NS)",
-      summary: "Secure が NS の補助処理を呼ぶ基本往復（NSSC）です。Root が S の秘密値を RAM[S_CTX] へ退避・クリアして NS へ渡します。NS 遷移の TRRTE で IPL[4] が強制 0 マスクされ、S 復帰時に IPL=18 が復元されます。",
-      shortSteps: ["S呼出直前", "TRCALL#2→RT", "S退避・NS枠", "TRRTE→NS", "TRCALL#0→RT", "S復元", "TRRTE→S"],
+      summary: "Secure(U=1, USP_S=8200_3FE0) が NS(U=1, USP_NS=0200_6FE0) の補助処理を呼ぶ往復です。Root が S の USP_S と秘密値を S_CTX[#0] へ退避し、NS 遷移の TRRTE で IPL[4] が強制 0 マスクされ、復帰時に S_CTX[#0] と IPL=18 が復元されます。",
+      shortSteps: ["S(U=1)呼出前", "TRCALL#2→RT", "S_USP退避・NS枠", "TRRTE→NS(U=1)", "TRCALL#0→RT", "S_USP復元", "TRRTE→S(U=1)"],
       steps: [
         {
-          title: "Secure 実行中（NSSC 呼び出し直前）",
+          title: "Secure 実行中（PSW.U=1, R0=USP_S / NSSC 呼出直前）",
           actor: "S SW", actorKind: "S", wid: [1, 0, 0, 0],
           desc: [
-            "Secure が IPL=18 (0x12, bit4=1) の状態で、",
+            "Secure が PSW.U=1 (R0=USP_S=8200_3FE0)・IPL=18 の状態で、",
             "NS の補助処理を呼ぶ TRCALL #2 (NSSC) を実行する直前。",
           ],
           changes: [
-            ["S", "PSW.IPL = 18 (12h: NS上限15超え!), サービスID=0 (仮)"],
+            ["S", "PSW.IPL=18 (12h: NS上限15超え!), PSW.U=1 (USP_S 32B使用中)"],
             ["S", "R2=0x5EC0_CAFE (秘密データ), DR0=9.87654"],
           ],
           lookup: { tbl: "TRCTB", key: 2, who: "S", tok: "#2 / id=0", kind: "HW", preview: true },
-          psw: "IPL=18 PM=0 U=0 I=1", pc: "0xFFF2_0500",
+          psw: "IPL=18 PM=0 U=1 I=1", pc: "0xFFF2_0500", usp: "8200_3FE0",
           banked: makeBanked(ISP_TR_BASE), ispTrPtr: ISP_TR_BASE, ispTrStack: [],
-          rows: makeEmptyRows("s", "S", { r1: "0x0000_0010", r2: "0x5EC0_CAFE", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104" }),
-          nest: ["(空: 通常 S 実行)"],
+          rows: makeEmptyRows("s", "S", { r1: "0x0000_0010", r2: "0x5EC0_CAFE", uspRow: "0x8200_3FE0 (USP_S)", nsU: "[#0] 0x0200_6FE0", nsUSt: "saved", sU: "(LIVE USP使用中)", sUSt: "empty", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104" }),
+          nest: ["(空: S U=1 実行 / NS_CTX[#0].usp=0200_6FE0)"],
         },
         {
-          title: "TRCALL #2 実行（HW 自動遷移）",
+          title: "TRCALL #2 実行（HW: U=0 強制切替 & ISP_TR へ 8B push）",
           actor: "HW 自動", actorKind: "HW", wid: [0, 1, 0, 1], widHi: "HW",
           arrow: { from: "S", to: "RT", label: "TRCALL #2\n(NSSC)" },
           desc: [
-            "HW が WID と PC_s+4 / PSW_s(IPL=18) を ISP_TR へ退避し、",
-            "Root ワールドへ遷移。LIVE には秘密値が残存。",
+            "HW が PC_s+4 / PSW_s(IPL=18, U=1) を ISP_TR へ退避し U=0 に強制切替。",
+            "共有 USP には S の RAM アドレス (8200_3FE0) が未退避で残存！",
           ],
           changes: [
-            ["HW", "WID: BWI=1, BWID=1(S), WID=0(Root)"],
-            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (8B push)"],
-            ["HW", "PC=*(TRCTB+2*4)=0xFFF0_0500, PSW.I=0"],
+            ["HW", "WID: BWI=1, BWID=1(S), WID=0(Root) / PSW.I=0, U=0"],
+            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (PSW_s.U=1 を push)"],
+            ["HW", "PC=*(TRCTB+2*4)=0xFFF0_0500"],
           ],
           lookup: { tbl: "TRCTB", key: 2, who: "S", tok: "#2 / id=0", kind: "HW" },
-          warning: "機密漏えい注意: S の秘密値・FPU 値が LIVE に残存！", warnKind: "danger",
-          psw: "IPL=18 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0500", pcHi: "HW",
+          warning: "機密漏えい注意: LIVE に S の秘密値と USP_S(8200_3FE0) が残存！", warnKind: "danger",
+          psw: "IPL=18 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0500", pcHi: "HW", usp: "8200_3FE0",
           banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "HW"]] },
           ispTrPtr: 0x82000FF8,
           ispTrStack: [
             [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
-            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("dirty", "S", { r1: "0x0000_0010", r2: "0x5EC0_CAFE", r3: "S値残存!", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", f: "!!" }),
+          rows: makeEmptyRows("dirty", "S", { r1: "0x0000_0010", r2: "0x5EC0_CAFE", r3: "S値残存!", uspRow: "0x8200_3FE0 (S値残存!)", nsU: "[#0] 0x0200_6FE0", nsUSt: "saved", sU: "-", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", f: "!!" }),
           nest: ["(遷移受付中: TRCALL #2)"],
         },
         {
-          title: "Root SW: S 退避・0クリア・NS 枠積載",
+          title: "Root SW: USP_S を S_CTX[#0] へ退避・USP_NS 切替 & NS 枠積載",
           actor: "Root SW", actorKind: "SW", wid: [0, 2, 0, 1], widHi: "SW",
-          arrow: { from: "RT", to: "LOCAL", label: "SW: 退避 & 積載" },
+          arrow: { from: "RT", to: "LOCAL", label: "SW: S退避 & NS枠" },
           desc: [
-            "S の秘密値を RAM[S_CTX] へ退避し、LIVE を 0 クリア。",
-            "故意に IPL=18 の PSW_ns を積んで TRRTE のマスク動作も確認。",
+            "S の USP_S(8200_3FE0) と秘密値を S_CTX[#0] へ退避して 0 クリア、",
+            "NS_CTX[#0].usp(0200_6FE0) を USP にロードし PSW_ns(IPL=18,U=1) を積載。",
           ],
           changes: [
+            ["SW", "★ MVFC USP → S_CTX[#0].usp=8200_3FE0 退避 / NS_CTX[#0].usp → MVTC USP"],
             ["SW", "BWID=1確認 → id=0範囲検査 → *(NSSC_API_TBL+0*4)=0x7FF1_0800"],
-            ["SW", "LIVE -> RAM[S_CTX] / R1以外 0クリア"],
-            ["SW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 (PC_ns/PSW_ns)"],
-            ["SW", "WID.BWID=2(NS), Nest[#0] = NSSC (S->NS)"],
+            ["SW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 (PC_ns, PSW_ns.U=1) / BWID=2(NS)"],
           ],
           lookup: { tbl: "NSSC_API_TBL", key: 0, prevTbl: "TRCTB", prevKey: 2, who: "S", tok: "#2 / id=0", kind: "SW" },
-          psw: "IPL=18 PM=0 U=0 I=0", pc: "0xFFF0_0548", pcHi: "SW",
+          psw: "IPL=18 PM=0 U=0 I=0", pc: "0xFFF0_0548", pcHi: "SW", usp: "0200_6FE0",
           banked: makeBanked(0x82000FF0), bankedHi: { ISP: [["TR", "SW"]] },
           ispTrPtr: 0x82000FF0,
           ispTrStack: [
             [0x82000FF0, "PC_ns   = 0x7FF1_0800", "SW"],
-            [0x82000FF4, "PSW_ns  = IPL=18 I=1", "SW"],
+            [0x82000FF4, "PSW_ns  = IPL=18 U=1 I=1", "SW"],
             [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
-            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 U=1 I=1", "HW"],
           ],
           rows: [
-            r("R1 (arg)",  "0x0000_0010", "sw",    "->S", "-", "empty", "0x0000_0010", "active_save"),
-            r("R2",        "0x0000_0000", "clear", "->S", "-", "empty", S_CTX_FULL.s2, "active_save"),
-            r("R3..R15",   "0x0000_0000", "clear", "->S", "-", "empty", S_CTX_FULL.s3, "active_save"),
-            r("ACC0 / 1",  "0x0000_0000", "clear", "->S", "-", "empty", S_CTX_FULL.sA, "active_save"),
-            r("DR0..DR15", "0.0 (zero)",  "clear", "->S", "-", "empty", S_CTX_FULL.sD, "active_save"),
-            r("倍精度FPU制御*",  "DPSW=0100",   "clear", "->S", "-", "empty", S_CTX_FULL.sF, "active_save"),
+            r("R1 (arg)",        "0x0000_0010",          "sw",       "->S", "-",            "empty",          "0x0000_0010",   "active_save"),
+            r("R2",              "0x0000_0000",          "clear",    "->S", "-",            "empty",          S_CTX_FULL.s2,   "active_save"),
+            r("R3..R15",         "0x0000_0000",          "clear",    "->S", "-",            "empty",          S_CTX_FULL.s3,   "active_save"),
+            r("★ USP (U=1 SP)",  "0x0200_6FE0 (USP_NS)", "restored", "->S", "(LIVEへロード)", "active_restore", S_CTX_FULL.sU,   "active_save"),
+            r("ACC0 / 1",        "0x0000_0000",          "clear",    "->S", "-",            "empty",          S_CTX_FULL.sA,   "active_save"),
+            r("DR0..DR15",       "0.0 (zero)",           "clear",    "->S", "-",            "empty",          S_CTX_FULL.sD,   "active_save"),
+            r("倍精度FPU制御*",   "DPSW=0100",            "clear",    "->S", "-",            "empty",          S_CTX_FULL.sF,   "active_save"),
           ],
-          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504)"], nestHi: true,
+          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504 / S_CTX[#0].usp=8200_3FE0)"], nestHi: true,
         },
         {
-          title: "TRRTE 実行（HW: NS へ遷移 & IPL[4] マスク!）",
+          title: "TRRTE 実行（HW: NS(U=1) へ遷移 & IPL[4] 強制 0 マスク!）",
           actor: "HW 自動", actorKind: "HW", wid: [2, 0, 0, 0], widHi: "HW",
           arrow: { from: "RT", to: "NS", label: "TRRTE\n(IPL[4]=0)" },
           desc: [
-            "WID.BWID==2 のため、HW が PSW &= 0xEFFF_FFFF を実行。",
-            "スタック上の IPL=18 (12h) は IPL=02 (02h) へ強制マスク！",
+            "WID.BWID==2 のため PSW &= 0xEFFF_FFFF で IPL=18 → 02 へ強制マスク！",
+            "PSW_ns.U=1 も復元され、NS は R0=USP_NS(0200_6FE0) の続きで動作します。",
           ],
           changes: [
-            ["HW", "ISP_TR pop: PC_ns=0x7FF1_0800, PSW_ns"],
-            ["HW", "ISP_TR: 8200_0FF0 -> 8200_0FF8"],
-            ["HW", "PSW.IPL: 18(12h) -> 2(02h) ※bit4強制0!"],
+            ["HW", "ISP_TR pop: PC_ns=0x7FF1_0800, PSW_ns(U=1)"],
+            ["HW", "PSW.IPL: 18(12h) -> 2(02h) ※bit4強制0! / PSW.U=1"],
             ["HW", "WID: WID=2(NS), BWID=0 / 内部LI=0"],
           ],
           warning: "重要: NS は IPL 16..31 を持てないため HW が自動マスク！", warnKind: "warn",
-          psw: "IPL=02 PM=0 U=0 I=1", pswHi: "HW", pc: "0x7FF1_0800", pcHi: "HW",
+          psw: "IPL=02 PM=0 U=1 I=1", pswHi: "HW", pc: "0x7FF1_0800", pcHi: "HW", usp: "0200_6FE0",
           banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "HW"]] },
           ispTrPtr: 0x82000FF8,
           ispTrStack: [
             [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
-            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("clear", "", { r1: "0x0000_0010", r3: "0x0000_0000", dr: "0.0 (zero)", ...S_CTX_FULL, s1: "0x0000_0010", sSt: "saved" }),
-          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504)"],
+          rows: makeEmptyRows("clear", "", { r1: "0x0000_0010", r3: "0x0000_0000", uspRow: "0x0200_6FE0 (USP_NS)", uspSt: "ns", dr: "0.0 (zero)", ...S_CTX_FULL, s1: "0x0000_0010", sSt: "saved" }),
+          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504 / S_CTX[#0].usp=8200_3FE0)"],
         },
         {
-          title: "NS 補助処理完了 → TRCALL #0 で Root 復帰",
+          title: "NS 補助処理完了 → TRCALL #0 で Root 復帰（HW: U=0 強制）",
           actor: "HW 自動", actorKind: "HW", wid: [0, 2, 0, 1], widHi: "HW",
           arrow: { from: "NS", to: "RT", label: "TRCALL #0\n(NSSC完了)" },
           desc: [
-            "NS 側のコールバック完了後、TRCALL #0 で Root へ戻る。",
-            "※ まだ WID.BWID=2(NS) なので次Stepで 1(S) に戻す。",
+            "NS コールバック完了後、TRCALL #0 で Root(U=0) へ戻る。",
+            "※ まだ WID.BWID=2(NS)・USP=0200_6FE0 のため次Stepで S_CTX[#0] を復元。",
           ],
           changes: [
-            ["HW", "WID: BWI=1, BWID=2(NS), WID=0(Root)"],
+            ["HW", "WID: BWI=1, BWID=2(NS), WID=0(Root) / PSW.I=0, U=0"],
             ["HW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 (8B push)"],
-            ["HW", "PC=*(TRCTB+0*4)=0xFFF0_0680, PSW.I=0"],
+            ["HW", "PC=*(TRCTB+0*4)=0xFFF0_0680"],
           ],
           lookup: { tbl: "TRCTB", key: 0, who: "NS", tok: "#0", kind: "HW" },
-          psw: "IPL=02 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0680", pcHi: "HW",
+          psw: "IPL=02 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0680", pcHi: "HW", usp: "0200_6FE0",
           banked: makeBanked(0x82000FF0), bankedHi: { ISP: [["TR", "HW"]] },
           ispTrPtr: 0x82000FF0,
           ispTrStack: [
             [0x82000FF0, "PC_ns+4 = 0x7FF1_0844", "HW"],
-            [0x82000FF4, "PSW_ns  = IPL=02 I=1", "HW"],
+            [0x82000FF4, "PSW_ns  = IPL=02 U=1 I=1", "HW"],
             [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
-            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("dirty", "NS", { r1: "0x0000_0001", r2: "0x0000_7777", r3: "NS値残存!", f: "!!", ...S_CTX_FULL, s1: "0x0000_0010", sSt: "saved" }),
-          nest: ["#0 NSSC 完了(次Stepでpop)"],
+          rows: makeEmptyRows("dirty", "NS", { r1: "0x0000_0001", r2: "0x0000_7777", r3: "NS値残存!", uspRow: "0x0200_6FE0 (NS値残存)", f: "!!", ...S_CTX_FULL, s1: "0x0000_0010", sSt: "saved" }),
+          nest: ["#0 NSSC 完了(次Stepで S_CTX[#0] pop)"],
         },
         {
-          title: "Root SW: 破棄・S_CTX 復元・BWID=1 設定",
+          title: "Root SW: 8B 破棄・S_CTX[#0] (USP_S 含む) 復元・BWID=1 設定",
           actor: "Root SW", actorKind: "SW", wid: [0, 1, 0, 1], widHi: "SW",
-          arrow: { from: "RT", to: "LOCAL", label: "SW: 復元 & BWID=1" },
+          arrow: { from: "RT", to: "LOCAL", label: "SW: S_CTX復元" },
           desc: [
-            "TRCALL #0 の 8B を破棄し、RAM[S_CTX] から全復元。",
-            "WID.BWID=1(S) に設定して TRRTE に備えます。",
+            "TRCALL #0 の 8B を破棄し、USP_NS を NS_CTX[#0] へ保存したうえで",
+            "RAM[S_CTX[#0]] から USP_S(8200_3FE0) と秘密データを全復元します。",
           ],
           changes: [
             ["SW", "ISP_TR: 8200_0FF0 -> 8200_0FF8 (8B 破棄)"],
-            ["SW", "RAM[S_CTX] -> LIVE 復元 (DEPCはRO除外) & 解放"],
-            ["SW", "WID.BWID = 1(S) / Nest[#0] pop"],
+            ["SW", "★ NS_CTX[#0].usp 保存 / S_CTX[#0].usp(8200_3FE0) → MVTC USP"],
+            ["SW", "RAM[S_CTX[#0]] -> LIVE 復元 (DEPCはRO除外) / WID.BWID=1(S)"],
           ],
-          psw: "IPL=02 PM=0 U=0 I=0", pc: "0xFFF0_06B4", pcHi: "SW",
+          psw: "IPL=02 PM=0 U=0 I=0", pc: "0xFFF0_06B4", pcHi: "SW", usp: "8200_3FE0",
           banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "SW"]] },
           ispTrPtr: 0x82000FF8,
           ispTrStack: [
             [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
-            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 U=1 I=1", "HW"],
           ],
           rows: [
-            r("R1 (arg)",  "0x0000_0010", "restored", "<-S", "-", "empty", S_CTX_REL.s1, "active_restore"),
-            r("R2",        "0x5EC0_CAFE", "restored", "<-S", "-", "empty", S_CTX_REL.s2, "active_restore"),
-            r("R3..R15",   "S値復元済",    "restored", "<-S", "-", "empty", S_CTX_REL.s3, "active_restore"),
-            r("ACC0 / 1",  "0x00AA_5500", "restored", "<-S", "-", "empty", S_CTX_REL.sA, "active_restore"),
-            r("DR0..DR15", "9.87654",     "restored", "<-S", "-", "empty", S_CTX_REL.sD, "active_restore"),
-            r("倍精度FPU制御*",  "DPSW=0104",   "restored", "<-S", "-", "empty", S_CTX_REL.sF, "active_restore"),
+            r("R1 (arg)",        "0x0000_0010",         "restored", "<-S", "-",            "empty",       S_CTX_REL.s1, "active_restore"),
+            r("R2",              "0x5EC0_CAFE",         "restored", "<-S", "-",            "empty",       S_CTX_REL.s2, "active_restore"),
+            r("R3..R15",         "S値復元済",            "restored", "<-S", "-",            "empty",       S_CTX_REL.s3, "active_restore"),
+            r("★ USP (U=1 SP)",  "0x8200_3FE0 (USP_S)", "restored", "<-S", NS_CTX_FULL.nsU,"active_save", S_CTX_REL.sU, "active_restore"),
+            r("ACC0 / 1",        "0x00AA_5500",         "restored", "<-S", "-",            "empty",       S_CTX_REL.sA, "active_restore"),
+            r("DR0..DR15",       "9.87654",             "restored", "<-S", "-",            "empty",       S_CTX_REL.sD, "active_restore"),
+            r("倍精度FPU制御*",   "DPSW=0104",           "restored", "<-S", "-",            "empty",       S_CTX_REL.sF, "active_restore"),
           ],
-          nest: ["(空: 次StepでS復帰)"], nestHi: true,
+          nest: ["(空: 次StepでS U=1復帰)"], nestHi: true,
         },
         {
-          title: "TRRTE 実行（HW: Secure へ復帰・IPL=18 も復元）",
+          title: "TRRTE 実行（HW: Secure(U=1, IPL=18, R0=USP_S) へ完全復帰）",
           actor: "HW 自動", actorKind: "HW", wid: [1, 0, 0, 0], widHi: "HW",
-          arrow: { from: "RT", to: "S", label: "TRRTE\n(S復帰)" },
+          arrow: { from: "RT", to: "S", label: "TRRTE\n(S U=1復帰)" },
           desc: [
-            "Secure 復帰のため IPL[4] はマスクされず、",
-            "元の PSW.IPL=18・秘密データ・FPU 値が完全復帰！",
+            "ISP_TR から PSW_s(IPL=18, U=1) を pop し、IPL[4] マスクなしで",
+            "元の PSW.IPL=18・PSW.U=1 (R0=USP_S=8200_3FE0) へ完全復帰！",
           ],
           changes: [
-            ["HW", "ISP_TR pop: PC_s+4=0xFFF2_0504, PSW_s(IPL=18)"],
-            ["HW", "ISP_TR: 8200_0FF8 -> 8200_1000 (空)"],
+            ["HW", "ISP_TR pop: PC_s+4=0xFFF2_0504, PSW_s(IPL=18,U=1,I=1)"],
+            ["HW", "ISP_TR: 8200_0FF8 -> 8200_1000 (空) / R0 = USP_S(8200_3FE0)"],
             ["HW", "WID: WID=1(S), BWID=0 / 内部LI=0"],
           ],
-          psw: "IPL=18 PM=0 U=0 I=1", pswHi: "HW", pc: "0xFFF2_0504", pcHi: "HW",
+          psw: "IPL=18 PM=0 U=1 I=1", pswHi: "HW", pc: "0xFFF2_0504", pcHi: "HW", usp: "8200_3FE0",
           banked: makeBanked(ISP_TR_BASE), bankedHi: { ISP: [["TR", "HW"]] },
           ispTrPtr: ISP_TR_BASE, ispTrStack: [],
-          rows: makeEmptyRows("s", "S", { r1: "0x0000_0010", r2: "0x5EC0_CAFE", r3: "S値復元済", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104" }),
-          nest: ["(空: 通常 S 実行)"],
+          rows: makeEmptyRows("s", "S", { r1: "0x0000_0010", r2: "0x5EC0_CAFE", r3: "S値復元済", uspRow: "0x8200_3FE0 (USP_S)", nsU: NS_CTX_FULL.nsU, nsUSt: "saved", sU: "(LIVE USP使用中)", sUSt: "empty", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104" }),
+          nest: ["(空: 通常 S U=1 実行)"],
         },
       ],
     },
@@ -1383,120 +1427,119 @@
             ["NS", "DR0=3.14159, DPSW=0x0000_0100 (DDN=1)"],
           ],
           lookup: { tbl: "TRCTB", key: 1, who: "NS", tok: "#1 / id=0", kind: "HW", preview: true },
-          psw: "IPL=04 PM=0 U=0 I=1", pc: "0x7FF1_0120",
+          psw: "IPL=04 PM=0 U=1 I=1", pc: "0x7FF1_0120", usp: "0200_6FE0",
           banked: makeBanked(ISP_TR_BASE), ispTrPtr: ISP_TR_BASE, ispTrStack: [],
-          rows: makeEmptyRows("ns", "NS", { r1: "0x0000_1234", r2: "0xABCD_0001", acc: "0x0000_0010", dr: "3.14159" }),
-          nest: ["(空: 通常 NS 実行)"],
+          rows: makeEmptyRows("ns", "NS", { r1: "0x0000_1234", r2: "0xABCD_0001", uspRow: "0x0200_6FE0 (USP_NS)", acc: "0x0000_0010", dr: "3.14159" }),
+          nest: ["(空: 通常 NS U=1 実行)"],
         },
         {
-          title: "TRCALL #1 実行（HW 自動遷移）",
+          title: "TRCALL #1 実行（HW: U=0 強制 & ISP_TR push）",
           actor: "HW 自動", actorKind: "HW", wid: [0, 2, 0, 1], widHi: "HW",
           arrow: { from: "NS", to: "RT", label: "TRCALL #1\n(SSC)" },
           desc: [
-            "HW が WID と PC/PSW のみ退避して Root へ遷移。",
-            "共有レジスタの LIVE 値は自動で消えないため未退避。",
+            "HW が WID と PC_ns+4/PSW_ns(U=1) を ISP_TR に退避し U=0 へ遷移。",
+            "共有 USP(0200_6FE0) を含む LIVE 値は自動で消えないため未退避。",
           ],
           changes: [
             ["HW", "WID: BWI=1, BWID=2(NS), WID=0(Root)"],
-            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (8B push)"],
+            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (PSW_ns.U=1 を push)"],
             ["HW", "PSW.I=0, U=0, PM=0"],
             ["HW", "PC = *(TRCTB+1*4) = 0xFFF0_0400"],
           ],
           lookup: { tbl: "TRCTB", key: 1, who: "NS", tok: "#1 / id=0", kind: "HW" },
-          warning: "DIRTY: 共有レジスタ LIVE に NS 値が未退避で残存！", warnKind: "danger",
-          psw: "IPL=04 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0400", pcHi: "HW",
+          warning: "DIRTY: 共有 USP(0200_6FE0) を含む LIVE に NS 値が未退避で残存！", warnKind: "danger",
+          psw: "IPL=04 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0400", pcHi: "HW", usp: "0200_6FE0",
           banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "HW"]] },
           ispTrPtr: 0x82000FF8,
           ispTrStack: [
             [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("dirty", "NS", { r1: "0x0000_1234", r2: "0xABCD_0001", r3: "NS値残存!", acc: "0x0000_0010", dr: "3.14159", f: "!!" }),
+          rows: makeEmptyRows("dirty", "NS", { r1: "0x0000_1234", r2: "0xABCD_0001", r3: "NS値残存!", uspRow: "0x0200_6FE0 (未退避!)", acc: "0x0000_0010", dr: "3.14159", f: "!!" }),
           nest: ["(遷移受付中: TRCALL #1)"],
         },
         {
-          title: "Root SW: NS 退避・0クリア・S 遷移枠を準備",
+          title: "Root SW: NS_CTX[#0] (USP_NS 含む) 退避・S(U=0) 遷移枠準備",
           actor: "Root SW", actorKind: "SW", wid: [0, 1, 0, 1], widHi: "SW",
           arrow: { from: "RT", to: "LOCAL", label: "SW: 退避 & 枠準備" },
           desc: [
-            "Root Monitor が NS 値を RAM[NS_CTX] へ退避しクリア。",
-            "さらに Secure へ TRRTE するための PC_s / PSW_s を",
-            "ISP_TR に push し、WID.BWID を 1(S) に設定する。",
+            "NS の USP_NS(0200_6FE0) と汎用レジスタを RAM[NS_CTX[#0]] へ退避・0クリア。",
+            "※ 本パターンは S カーネルを U=0 (ISP_S 使用) で動かし割込と対比します。",
           ],
           changes: [
             ["SW", "BWID=2確認 → id=0範囲検査 → *(SSC_API_TBL+0*4)=0xFFF2_0200"],
-            ["SW", "LIVE -> RAM[NS_CTX] / 不要レジスタ 0 クリア"],
+            ["SW", "★ MVFC USP → NS_CTX[#0].usp=0200_6FE0 退避 / USP=0クリア"],
             ["SW", "Nest[#0] = SSC (NS -> S) を記録"],
             ["SW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 / BWID=1(S)"],
           ],
           lookup: { tbl: "SSC_API_TBL", key: 0, prevTbl: "TRCTB", prevKey: 1, who: "NS", tok: "#1 / id=0", kind: "SW" },
-          psw: "IPL=04 PM=0 U=0 I=0", pc: "0xFFF0_0460", pcHi: "SW",
+          psw: "IPL=04 PM=0 U=0 I=0", pc: "0xFFF0_0460", pcHi: "SW", usp: "0000_0000",
           banked: makeBanked(0x82000FF0), bankedHi: { ISP: [["TR", "SW"]] },
           ispTrPtr: 0x82000FF0,
           ispTrStack: [
             [0x82000FF0, "PC_s    = 0xFFF2_0200", "SW"],
-            [0x82000FF4, "PSW_s   = IPL=04 I=1", "SW"],
+            [0x82000FF4, "PSW_s   = IPL=04 U=0 I=1", "SW"],
             [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
           rows: [
-            r("R1 (arg)",  "0x0000_1234", "sw",    "->NS", NS_CTX_FULL.ns1, "active_save", "-", "empty"),
-            r("R2",        "0x0000_0000", "clear", "->NS", NS_CTX_FULL.ns2, "active_save", "-", "empty"),
-            r("R3..R15",   "0x0000_0000", "clear", "->NS", NS_CTX_FULL.ns3, "active_save", "-", "empty"),
-            r("ACC0 / 1",  "0x0000_0000", "clear", "->NS", NS_CTX_FULL.nsA, "active_save", "-", "empty"),
-            r("DR0..DR15", "0.0 (zero)",  "clear", "->NS", NS_CTX_FULL.nsD, "active_save", "-", "empty"),
-            r("倍精度FPU制御*",  "DPSW=0100",   "clear", "->NS", NS_CTX_FULL.nsF, "active_save", "-", "empty"),
+            r("R1 (arg)",        "0x0000_1234", "sw",    "->NS", NS_CTX_FULL.ns1, "active_save", "-",                "empty"),
+            r("R2",              "0x0000_0000", "clear", "->NS", NS_CTX_FULL.ns2, "active_save", "-",                "empty"),
+            r("R3..R15",         "0x0000_0000", "clear", "->NS", NS_CTX_FULL.ns3, "active_save", "-",                "empty"),
+            r("★ USP (U=1 SP)",  "0x0000_0000", "clear", "->NS", NS_CTX_FULL.nsU, "active_save", "[#0] 0x8200_4000", "saved"),
+            r("ACC0 / 1",        "0x0000_0000", "clear", "->NS", NS_CTX_FULL.nsA, "active_save", "-",                "empty"),
+            r("DR0..DR15",       "0.0 (zero)",  "clear", "->NS", NS_CTX_FULL.nsD, "active_save", "-",                "empty"),
+            r("倍精度FPU制御*",   "DPSW=0100",   "clear", "->NS", NS_CTX_FULL.nsF, "active_save", "-",                "empty"),
           ],
-          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"], nestHi: true,
+          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124 / NS_CTX[#0])"], nestHi: true,
         },
         {
-          title: "TRRTE 実行（HW: Secure へ遷移）",
+          title: "TRRTE 実行（HW: Secure へ遷移・U=0 で R0=ISP_S）",
           actor: "HW 自動", actorKind: "HW", wid: [1, 0, 0, 0], widHi: "HW",
           arrow: { from: "RT", to: "S", label: "TRRTE\n(WID→1)" },
           desc: [
-            "HW が ISP_TR 先頭の PC_s / PSW_s を pop して遷移。",
-            "NS の退避値は RAM[NS_CTX] に隔離されたまま。",
+            "HW が ISP_TR 先頭の PC_s / PSW_s(U=0) を pop して遷移。",
+            "NS の USP_NS(0200_6FE0) は RAM[NS_CTX[#0]] に隔離されたまま。",
           ],
           changes: [
-            ["HW", "ISP_TR pop: PC_s=0xFFF2_0200, PSW_s(I=1)"],
+            ["HW", "ISP_TR pop: PC_s=0xFFF2_0200, PSW_s(U=0,I=1)"],
             ["HW", "ISP_TR: 8200_0FF0 -> 8200_0FF8"],
             ["HW", "WID: WID=1(S), BWID=0, BITW=0, BWI=0 / 内部LI=0"],
           ],
-          psw: "IPL=04 PM=0 U=0 I=1", pswHi: "HW", pc: "0xFFF2_0200", pcHi: "HW",
+          psw: "IPL=04 PM=0 U=0 I=1", pswHi: "HW", pc: "0xFFF2_0200", pcHi: "HW", usp: "0000_0000",
           banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "HW"]] },
           ispTrPtr: 0x82000FF8,
           ispTrStack: [
             [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("clear", "", { r1: "0x0000_1234", r3: "0x0000_0000", dr: "0.0 (zero)", ...NS_CTX_FULL, nsSt: "saved" }),
-          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"],
+          rows: makeEmptyRows("clear", "", { r1: "0x0000_1234", r3: "0x0000_0000", uspRow: "0x0000_0000", dr: "0.0 (zero)", ...NS_CTX_FULL, nsSt: "saved" }),
+          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124 / NS_CTX[#0])"],
         },
         {
-          title: "Secure で SSC 機密処理を実行中",
+          title: "Secure で SSC 機密処理を実行中（ISP_S 32B 使用）",
           actor: "S SW", actorKind: "S", wid: [1, 0, 0, 0],
           desc: [
-            "Secure カーネルが秘密値 0x5EC0_CAFE を R2 に読込。",
-            "SAVE #0 で退避バンク S[0] を使用（分離済）。",
-            "ここで NS 宛割込 (vec=28, IPL=8) が到来！",
+            "Secure カーネルが ISP_S (8200_3000→2FE0: 32B) と退避バンク S[0] を使用中。",
+            "ISP_S は HW 3実体分離のため、NS 割込が来ても RAM 退避不要で保持されます！",
           ],
           changes: [
-            ["S", "R2 = 0x5EC0_CAFE (秘密データ)"],
-            ["S", "DR0 = 9.87654, DPSW=0x0000_0104 (DCV=1)"],
+            ["S", "ISP_S: 8200_3000 -> 8200_2FE0 (32B 積載・HW分離で退避不要!)"],
+            ["S", "R2 = 0x5EC0_CAFE (秘密データ), DR0 = 9.87654"],
             ["S", "SAVE #0 -> 退避バンク S[0] (S割込内スタック退避不要)"],
           ],
           warning: "次Step: 現ワールド(S) ≠ 割込宛先(NS) → 遷移割込！", warnKind: "warn",
-          psw: "IPL=04 PM=0 U=0 I=1", pc: "0xFFF2_0268", pcHi: "S",
+          psw: "IPL=04 PM=0 U=0 I=1", pc: "0xFFF2_0268", pcHi: "S", usp: "0000_0000",
           banked: makeBanked(0x82000FF8, { ispS: "8200_2FE0" }),
           bankedHi: { ISP: [["S", "S"]] },
           banks: ["0/16", "1/16", "0/16"], banksHi: "S",
           ispTrPtr: 0x82000FF8,
           ispTrStack: [
             [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("s", "S", { r1: "0x0000_1234", r2: "0x5EC0_CAFE", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", ...NS_CTX_FULL, nsSt: "saved" }),
-          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"],
+          rows: makeEmptyRows("s", "S", { r1: "0x0000_1234", r2: "0x5EC0_CAFE", uspRow: "0x0000_0000", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", ...NS_CTX_FULL, nsSt: "saved" }),
+          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124 / NS_CTX[#0])"],
         },
         {
           title: "NS 宛割り込み発生（HW ワールド遷移受付）",
@@ -1504,153 +1547,150 @@
           arrow: { from: "S", to: "RT", label: "NS割込\nvec=28" },
           desc: [
             "HW が Root の WINTB[2] へ強制遷移する。",
-            "IVC_TR と IVC_NS の両方へベクタ 28 (1Ch) を記録。",
+            "ISP_S=8200_2FE0 は CPU 内の ISP_S レジスタに自動保持されたまま！",
           ],
           changes: [
             ["HW", "WID: BWID=1(S), BITW=2(NS), WID=0(Root)"],
             ["HW", "IVC_TR.BWINM = IVC_NS.BWINM = 1Ch"],
-            ["HW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 (PC_s/PSW_s)"],
+            ["HW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 (PC_s/PSW_s push)"],
             ["HW", "PC = *(WINTB+2*4) = 0xFFF0_0600, IPL=8"],
           ],
           lookup: { tbl: "WINTB", key: 2, who: "S (割込宛先NS)", tok: "BITW=2 / vec=28", kind: "HW" },
-          warning: "機密漏えい注意: S_CTX 未退避 & LIVE に秘密値残存！", warnKind: "danger",
-          psw: "IPL=08 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0600", pcHi: "HW",
+          warning: "機密漏えい注意: S_CTX[#0] 未退避 & LIVE に秘密値残存！", warnKind: "danger",
+          psw: "IPL=08 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0600", pcHi: "HW", usp: "0000_0000",
           banked: makeBanked(0x82000FF0, { ispS: "8200_2FE0", bwTR: "1Ch", bwNS: "1Ch" }),
           bankedHi: { ISP: [["TR", "HW"]], IVC: [["TR", "HW"], ["NS", "HW"]] },
           banks: ["0/16", "1/16", "0/16"],
           ispTrPtr: 0x82000FF0,
           ispTrStack: [
             [0x82000FF0, "PC_s    = 0xFFF2_0268", "HW"],
-            [0x82000FF4, "PSW_s   = IPL=04 I=1", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=04 U=0 I=1", "HW"],
             [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("dirty", "S", { r1: "0x0000_1234", r2: "0x5EC0_CAFE", r3: "S値残存!", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", f: "!!", ...NS_CTX_FULL, nsSt: "saved" }),
-          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"],
+          rows: makeEmptyRows("dirty", "S", { r1: "0x0000_1234", r2: "0x5EC0_CAFE", r3: "S値残存!", uspRow: "0x0000_0000", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", f: "!!", ...NS_CTX_FULL, nsSt: "saved" }),
+          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124 / NS_CTX[#0])"],
         },
         {
-          title: "Root SW: LIVE → RAM(S_CTX) 退避 & 0 クリア",
+          title: "Root SW: LIVE → RAM(S_CTX[#0]) 退避 & 0 クリア",
           actor: "Root SW", actorKind: "SW", wid: [0, 1, 2, 0],
           arrow: { from: "RT", to: "LOCAL", label: "SW: 退避 & クリア" },
           desc: [
-            "Root (WID=0) のまま Secure の秘密値をすべて",
-            "RAM[S_CTX] へ退避し、LIVE 側を 0 クリアして隠蔽。",
+            "Secure の秘密値を RAM[S_CTX[#0]] へ退避し、LIVE を 0 クリア。",
+            "これで NS_CTX[#0] と S_CTX[#0] の両方が同時に RAM で隔離保持されます！",
           ],
           changes: [
-            ["SW", "LIVE -> RAM[S_CTX] (R1-15, ACC, DR, 倍精度FPU制御)"],
+            ["SW", "LIVE -> RAM[S_CTX[#0]] (R1-15, ACC, DR, 倍精度FPU制御)"],
             ["SW", "全共有レジスタの LIVE を 初期値/0 クリア (DEPC除く)"],
             ["SW", "Nest[#1] = NS_IRQ(28, ret:S) を積む"],
           ],
-          psw: "IPL=08 PM=0 U=0 I=0", pc: "0xFFF0_0640", pcHi: "SW",
+          psw: "IPL=08 PM=0 U=0 I=0", pc: "0xFFF0_0640", pcHi: "SW", usp: "0000_0000",
           banked: makeBanked(0x82000FF0, { ispS: "8200_2FE0", bwTR: "1Ch", bwNS: "1Ch" }),
           banks: ["0/16", "1/16", "0/16"], ispTrPtr: 0x82000FF0,
           ispTrStack: [
             [0x82000FF0, "PC_s    = 0xFFF2_0268", "HW"],
-            [0x82000FF4, "PSW_s   = IPL=04 I=1", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=04 U=0 I=1", "HW"],
             [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
           rows: [
-            r("R1 (arg)",  "0x0000_0000", "clear", "->S", NS_CTX_FULL.ns1, "saved", S_CTX_FULL.s1, "active_save"),
-            r("R2",        "0x0000_0000", "clear", "->S", NS_CTX_FULL.ns2, "saved", S_CTX_FULL.s2, "active_save"),
-            r("R3..R15",   "0x0000_0000", "clear", "->S", NS_CTX_FULL.ns3, "saved", S_CTX_FULL.s3, "active_save"),
-            r("ACC0 / 1",  "0x0000_0000", "clear", "->S", NS_CTX_FULL.nsA, "saved", S_CTX_FULL.sA, "active_save"),
-            r("DR0..DR15", "0.0 (zero)",  "clear", "->S", NS_CTX_FULL.nsD, "saved", S_CTX_FULL.sD, "active_save"),
-            r("倍精度FPU制御*",  "DPSW=0100",   "clear", "->S", NS_CTX_FULL.nsF, "saved", S_CTX_FULL.sF, "active_save"),
+            r("R1",              "0x0000_0000", "clear", "->S", NS_CTX_FULL.ns1, "saved", S_CTX_FULL.s1,      "active_save"),
+            r("R2",              "0x0000_0000", "clear", "->S", NS_CTX_FULL.ns2, "saved", S_CTX_FULL.s2,      "active_save"),
+            r("R3..R15",         "0x0000_0000", "clear", "->S", NS_CTX_FULL.ns3, "saved", S_CTX_FULL.s3,      "active_save"),
+            r("★ USP (U=1 SP)",  "0x0000_0000", "clear", "",    NS_CTX_FULL.nsU, "saved", "[#0] 0x8200_4000", "saved"),
+            r("ACC0 / 1",        "0x0000_0000", "clear", "->S", NS_CTX_FULL.nsA, "saved", S_CTX_FULL.sA,      "active_save"),
+            r("DR0..DR15",       "0.0 (zero)",  "clear", "->S", NS_CTX_FULL.nsD, "saved", S_CTX_FULL.sD,      "active_save"),
+            r("倍精度FPU制御*",   "DPSW=0100",   "clear", "->S", NS_CTX_FULL.nsF, "saved", S_CTX_FULL.sF,      "active_save"),
           ],
-          nest: ["#1 NS_IRQ(28): S->NS (ret:S)", "#0 SSC: NS->S (ret 0x7FF1_0124)"], nestHi: true,
+          nest: ["#1 NS_IRQ(28): S->NS (ret:S / S_CTX[#0])", "#0 SSC: NS->S (ret 0x7FF1_0124 / NS_CTX[#0])"], nestHi: true,
         },
         {
-          title: "Root SW: NS 割込ディスパッチ枠を ISP_TR へ積む",
+          title: "Root SW: NS 割込ディスパッチ枠(U=0) を ISP_TR へ積む",
           actor: "Root SW", actorKind: "SW", wid: [0, 2, 2, 0], widHi: "SW",
           arrow: { from: "RT", to: "LOCAL", label: "SW: ISP_TR 積載" },
           desc: [
-            "TRRTE は必ず ISP_TR 先頭を pop するため、ここで",
-            "NS 割込入口 (0x7FF0_0300) の PC/PSW を push し、",
-            "WID.BWID=2(NS) をセットしておく（S 枠は下で保持）。",
+            "割込ハンドラは U=0 (ISP_NS) で動かすため PSW_irq(U=0,I=0) を push！",
+            "ISP_TR には 3 フレーム (24B) が積まれます。",
           ],
           changes: [
-            ["SW", "ISP_TR: 8200_0FF0 -> 8200_0FE8 (8B push)"],
-            ["SW", "push PSW_irq(IPL=08,I=0), PC_irq=0x7FF0_0300"],
+            ["SW", "ISP_TR: 8200_0FF0 -> 8200_0FE8 (計 24B / 3枠積載!)"],
+            ["SW", "push PSW_irq(IPL=08,U=0,I=0), PC_irq=0x7FF0_0300"],
             ["SW", "WID.BWID = 2(NS) ※TRRTEでIPL[4]=0マスク"],
           ],
-          psw: "IPL=08 PM=0 U=0 I=0", pc: "0xFFF0_0664", pcHi: "SW",
+          psw: "IPL=08 PM=0 U=0 I=0", pc: "0xFFF0_0664", pcHi: "SW", usp: "0000_0000",
           banked: makeBanked(0x82000FE8, { ispS: "8200_2FE0", bwTR: "1Ch", bwNS: "1Ch" }),
           bankedHi: { ISP: [["TR", "SW"]] },
           banks: ["0/16", "1/16", "0/16"], ispTrPtr: 0x82000FE8,
           ispTrStack: [
             [0x82000FE8, "PC_irq  = 0x7FF0_0300", "SW"],
-            [0x82000FEC, "PSW_irq = IPL=08 I=0", "SW"],
+            [0x82000FEC, "PSW_irq = IPL=08 U=0 I=0", "SW"],
             [0x82000FF0, "PC_s    = 0xFFF2_0268", "HW"],
-            [0x82000FF4, "PSW_s   = IPL=04 I=1", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=04 U=0 I=1", "HW"],
             [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)", ...NS_CTX_FULL, nsSt: "saved", ...S_CTX_FULL, sSt: "saved" }),
-          nest: ["#1 NS_IRQ(28): S->NS (ret:S)", "#0 SSC: NS->S (ret 0x7FF1_0124)"],
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", uspRow: "0x0000_0000", dr: "0.0 (zero)", ...NS_CTX_FULL, nsSt: "saved", ...S_CTX_FULL, sU: "[#0] 0x8200_4000", sSt: "saved" }),
+          nest: ["#1 NS_IRQ(28): S->NS (ret:S / S_CTX[#0])", "#0 SSC: NS->S (ret 0x7FF1_0124 / NS_CTX[#0])"],
         },
         {
-          title: "TRRTE 実行（HW: NS 割込ディスパッチャへ遷移）",
+          title: "TRRTE 実行（HW: NS 割込ディスパッチャへ U=0 で遷移）",
           actor: "HW 自動", actorKind: "HW", wid: [2, 0, 0, 0], widHi: "HW",
           arrow: { from: "RT", to: "NS", label: "TRRTE\n(WID→2)" },
           desc: [
-            "HW が ISP_TR から PC_irq / PSW_irq を pop し NS へ。",
-            "BWID==2 のため PSW.IPL[4] を強制 0 マスクする。",
-            "IVC.BWINM は TRRTE で消えず 1Ch を保持！",
+            "PSW_irq.U=0 で遷移するため、NS 側の現役 R0 は ISP_NS(0200_5000)！",
+            "退避中の USP_NS(0200_6FE0) は一切汚さず割込を処理できます。",
           ],
           changes: [
-            ["HW", "ISP_TR pop: PC_irq=0x7FF0_0300, PSW_irq"],
+            ["HW", "ISP_TR pop: PC_irq=0x7FF0_0300, PSW_irq(U=0) → R0=ISP_NS"],
             ["HW", "ISP_TR: 8200_0FE8 -> 8200_0FF0"],
-            ["HW", "PSW &= 0xEFFF_FFFF (IPL[4]強制クリア)"],
-            ["HW", "WID: WID=2(NS), BWID=0, BITW=0 / 内部LI=0"],
+            ["HW", "PSW &= 0xEFFF_FFFF / WID=2(NS), BWID=0, BITW=0 / 内部LI=0"],
           ],
-          psw: "IPL=08 PM=0 U=0 I=0", pswHi: "HW", pc: "0x7FF0_0300", pcHi: "HW",
+          psw: "IPL=08 PM=0 U=0 I=0", pswHi: "HW", pc: "0x7FF0_0300", pcHi: "HW", usp: "0000_0000",
           banked: makeBanked(0x82000FF0, { ispS: "8200_2FE0", bwTR: "1Ch", bwNS: "1Ch" }),
           bankedHi: { ISP: [["TR", "HW"]] },
           banks: ["0/16", "1/16", "0/16"], ispTrPtr: 0x82000FF0,
           ispTrStack: [
             [0x82000FF0, "PC_s    = 0xFFF2_0268", "HW"],
-            [0x82000FF4, "PSW_s   = IPL=04 I=1", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=04 U=0 I=1", "HW"],
             [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)", ...NS_CTX_FULL, nsSt: "saved", ...S_CTX_FULL, sSt: "saved" }),
-          nest: ["#1 NS_IRQ(28): S->NS (ret:S)", "#0 SSC: NS->S (ret 0x7FF1_0124)"],
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", uspRow: "0x0000_0000", dr: "0.0 (zero)", ...NS_CTX_FULL, nsSt: "saved", ...S_CTX_FULL, sU: "[#0] 0x8200_4000", sSt: "saved" }),
+          nest: ["#1 NS_IRQ(28): S->NS (ret:S / S_CTX[#0])", "#0 SSC: NS->S (ret 0x7FF1_0124 / NS_CTX[#0])"],
         },
         {
-          title: "NS 割込処理実行（INT Rs=28 → RTE）",
+          title: "NS 割込処理実行（INT Rs=28 で ISP_NS 8B 使用 → RTE）",
           actor: "NS SW", actorKind: "NS", wid: [2, 0, 0, 0],
+          ispNsNote: "INT Rs=28 で 8B push→RTE pop済",
           desc: [
-            "NS ディスパッチャが IVC_NS.BWINM(=1Ch) を使い、",
-            "INT Rs (Rs=IVC_NS.BWINM=28) → 既存 NS ISR → RTE を実行（ISP_NS 使用）。",
-            "R2 は上書きされるが S の秘密値は RAM[S_CTX] で安全。",
+            "NS が IVC_NS.BWINM(=1Ch) で INT Rs=28 → NS ISR → RTE を ISP_NS 上で実行！",
+            "ISP_S(32B)・USP_NS(NS_CTX[#0])・USP_S(S_CTX[#0]) はすべて独立に保護中。",
           ],
           changes: [
-            ["NS", "INT Rs (Rs=IVC_NS.BWINM=28) → *(INTB_NS+28*4)=0x7FF0_0380 (ISP_NS使用)"],
+            ["NS", "INT Rs (Rs=IVC_NS.BWINM=28) → ISP_NS へ 8B push → NS ISR → RTE pop"],
             ["NS", "R2 = 0x0000_9999 (NS 割込が書換)"],
-            ["NS", "RTE (pop→0200_5000) で TRCALL #0 直前"],
+            ["NS", "RTE 完了 (ISP_NS=0200_5000) で TRCALL #0 直前"],
           ],
           lookup: { tbl: "INTB_NS", key: 28, prevTbl: "WINTB", prevKey: 2, who: "NS", tok: "BWINM=1Ch (#28)", kind: "NS" },
-          psw: "IPL=08 PM=0 U=0 I=0", pc: "0x7FF0_0324",
+          psw: "IPL=08 PM=0 U=0 I=0", pc: "0x7FF0_0324", usp: "0000_0000",
           banked: makeBanked(0x82000FF0, { ispS: "8200_2FE0", ispNS: "0200_5000", bwTR: "1Ch", bwNS: "1Ch" }),
           bankedHi: { ISP: [["NS", "NS"]] },
           banks: ["0/16", "1/16", "0/16"], ispTrPtr: 0x82000FF0,
           ispTrStack: [
             [0x82000FF0, "PC_s    = 0xFFF2_0268", "HW"],
-            [0x82000FF4, "PSW_s   = IPL=04 I=1", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=04 U=0 I=1", "HW"],
             [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("ns", "NS", { r2: "0x0000_9999", r3: "NS割込値", ...NS_CTX_FULL, nsSt: "saved", ...S_CTX_FULL, sSt: "saved" }),
-          nest: ["#1 NS_IRQ(28): S->NS (ret:S)", "#0 SSC: NS->S (ret 0x7FF1_0124)"],
+          rows: makeEmptyRows("ns", "NS", { r2: "0x0000_9999", r3: "NS割込値", uspRow: "0x0000_0000", ...NS_CTX_FULL, nsSt: "saved", ...S_CTX_FULL, sU: "[#0] 0x8200_4000", sSt: "saved" }),
+          nest: ["#1 NS_IRQ(28): S->NS (ret:S / S_CTX[#0])", "#0 SSC: NS->S (ret 0x7FF1_0124 / NS_CTX[#0])"],
         },
         {
           title: "TRCALL #0 実行（HW: 割込完了で Root へ）",
           actor: "HW 自動", actorKind: "HW", wid: [0, 2, 0, 0], widHi: "HW",
           arrow: { from: "NS", to: "RT", label: "TRCALL #0\n(割込完了)" },
           desc: [
-            "NS 割込完了通知として TRCALL #0 が実行され、",
-            "HW が Root へ遷移し ISP_TR に 8B push する。",
+            "NS 割込完了通知として TRCALL #0 が実行され ISP_TR に 8B push。",
             "※ まだ WID.BWID は 2(NS) のまま！",
           ],
           changes: [
@@ -1660,81 +1700,78 @@
           ],
           lookup: { tbl: "TRCTB", key: 0, who: "NS", tok: "#0", kind: "HW" },
           warning: "ここで BWID=2 のまま TRRTE すると NS に誤復帰！", warnKind: "danger",
-          psw: "IPL=08 PM=0 U=0 I=0", pc: "0xFFF0_0680", pcHi: "HW",
+          psw: "IPL=08 PM=0 U=0 I=0", pc: "0xFFF0_0680", pcHi: "HW", usp: "0000_0000",
           banked: makeBanked(0x82000FE8, { ispS: "8200_2FE0", ispNS: "0200_5000", bwTR: "1Ch", bwNS: "1Ch" }),
           bankedHi: { ISP: [["TR", "HW"]] },
           banks: ["0/16", "1/16", "0/16"], ispTrPtr: 0x82000FE8,
           ispTrStack: [
             [0x82000FE8, "PC_ret  = 0x7FF0_0328", "HW"],
-            [0x82000FEC, "PSW_ret = IPL=08 I=0", "HW"],
+            [0x82000FEC, "PSW_ret = IPL=08 U=0 I=0", "HW"],
             [0x82000FF0, "PC_s    = 0xFFF2_0268", "HW"],
-            [0x82000FF4, "PSW_s   = IPL=04 I=1", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=04 U=0 I=1", "HW"],
             [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("dirty", "NS", { r2: "0x0000_9999", r3: "NS割込値", f: "!!", ...NS_CTX_FULL, nsSt: "saved", ...S_CTX_FULL, sSt: "saved" }),
-          nest: ["#1 NS_IRQ(28) 完了(次Stepでpop)", "#0 SSC: NS->S (ret 0x7FF1_0124)"],
+          rows: makeEmptyRows("dirty", "NS", { r2: "0x0000_9999", r3: "NS割込値", uspRow: "0x0000_0000", f: "!!", ...NS_CTX_FULL, nsSt: "saved", ...S_CTX_FULL, sU: "[#0] 0x8200_4000", sSt: "saved" }),
+          nest: ["#1 NS_IRQ(28) 完了(次Stepでpop)", "#0 SSC: NS->S (ret 0x7FF1_0124 / NS_CTX[#0])"],
         },
         {
-          title: "Root SW: 破棄・S_CTX 復元・BWID=1 設定",
+          title: "Root SW: 8B 破棄・S_CTX[#0] 復元・BWID=1 設定",
           actor: "Root SW", actorKind: "SW", wid: [0, 1, 0, 0], widHi: "SW",
           arrow: { from: "RT", to: "LOCAL", label: "SW: 復元 & BWID=1" },
           desc: [
-            "Root SW が Nest[#1] の正当性を確認して pop。",
-            "TRCALL #0 が積んだ 8B を破棄し、RAM[S_CTX] を復元、",
-            "さらに WID.BWID=1(S) に戻して TRRTE に備える。",
+            "Nest[#1] を検証して pop し、TRCALL #0 の 8B を破棄。",
+            "RAM[S_CTX[#0]] を復元し WID.BWID=1(S) に戻します（NS_CTX[#0] は保持）。",
           ],
           changes: [
             ["SW", "ISP_TR: 8200_0FE8 -> 8200_0FF0 (8B 破棄)"],
-            ["SW", "RAM[S_CTX] -> LIVE 復元 (DEPCはRO除外) & 解放"],
-            ["SW", "WID.BWID = 1(S) に復元 (重要!)"],
-            ["SW", "Nest[#1] pop (残るは #0 SSC のみ)"],
+            ["SW", "RAM[S_CTX[#0]] -> LIVE 復元 (DEPCはRO除外) & 解放"],
+            ["SW", "WID.BWID = 1(S) に復元 / Nest[#1] pop"],
           ],
-          psw: "IPL=08 PM=0 U=0 I=0", pc: "0xFFF0_06B4", pcHi: "SW",
+          psw: "IPL=08 PM=0 U=0 I=0", pc: "0xFFF0_06B4", pcHi: "SW", usp: "0000_0000",
           banked: makeBanked(0x82000FF0, { ispS: "8200_2FE0", ispNS: "0200_5000", bwTR: "1Ch", bwNS: "1Ch" }),
           bankedHi: { ISP: [["TR", "SW"]] },
           banks: ["0/16", "1/16", "0/16"], ispTrPtr: 0x82000FF0,
           ispTrStack: [
             [0x82000FF0, "PC_s    = 0xFFF2_0268", "HW"],
-            [0x82000FF4, "PSW_s   = IPL=04 I=1", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=04 U=0 I=1", "HW"],
             [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
           rows: [
-            r("R1 (arg)",  "0x0000_1234", "restored", "<-S", NS_CTX_FULL.ns1, "saved", S_CTX_REL.s1, "active_restore"),
-            r("R2",        "0x5EC0_CAFE", "restored", "<-S", NS_CTX_FULL.ns2, "saved", S_CTX_REL.s2, "active_restore"),
-            r("R3..R15",   "S値復元済",    "restored", "<-S", NS_CTX_FULL.ns3, "saved", S_CTX_REL.s3, "active_restore"),
-            r("ACC0 / 1",  "0x00AA_5500", "restored", "<-S", NS_CTX_FULL.nsA, "saved", S_CTX_REL.sA, "active_restore"),
-            r("DR0..DR15", "9.87654",     "restored", "<-S", NS_CTX_FULL.nsD, "saved", S_CTX_REL.sD, "active_restore"),
-            r("倍精度FPU制御*",  "DPSW=0104",   "restored", "<-S", NS_CTX_FULL.nsF, "saved", S_CTX_REL.sF, "active_restore"),
+            r("R1 (arg)",        "0x0000_1234", "restored", "<-S", NS_CTX_FULL.ns1, "saved", S_CTX_REL.s1,      "active_restore"),
+            r("R2",              "0x5EC0_CAFE", "restored", "<-S", NS_CTX_FULL.ns2, "saved", S_CTX_REL.s2,      "active_restore"),
+            r("R3..R15",         "S値復元済",    "restored", "<-S", NS_CTX_FULL.ns3, "saved", S_CTX_REL.s3,      "active_restore"),
+            r("★ USP (U=1 SP)",  "0x0000_0000", "clear",    "",    NS_CTX_FULL.nsU, "saved", "[#0] 0x8200_4000", "saved"),
+            r("ACC0 / 1",        "0x00AA_5500", "restored", "<-S", NS_CTX_FULL.nsA, "saved", S_CTX_REL.sA,      "active_restore"),
+            r("DR0..DR15",       "9.87654",     "restored", "<-S", NS_CTX_FULL.nsD, "saved", S_CTX_REL.sD,      "active_restore"),
+            r("倍精度FPU制御*",   "DPSW=0104",   "restored", "<-S", NS_CTX_FULL.nsF, "saved", S_CTX_REL.sF,      "active_restore"),
           ],
-          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"], nestHi: true,
+          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124 / NS_CTX[#0])"], nestHi: true,
         },
         {
-          title: "TRRTE 実行（HW: SSC 処理を再開！）",
+          title: "TRRTE 実行（HW: SSC 処理を ISP_S=8200_2FE0 のまま再開！）",
           actor: "HW 自動", actorKind: "HW", wid: [1, 0, 0, 0], widHi: "HW",
           arrow: { from: "RT", to: "S", label: "TRRTE\n(S再開)" },
           desc: [
-            "HW が ISP_TR 先頭から PC_s / PSW_s を pop し、",
-            "Secure の中断地点 (0xFFF2_0268) から再開する。",
-            "※ IVC.BWINM は SW で消さない限り 1Ch を保持。",
+            "ISP_TR 先頭から PC_s / PSW_s(U=0) を pop し中断地点 (0xFFF2_0268) を再開。",
+            "HW 分離の ISP_S(8200_2FE0) は退避なしでも無傷のまま再開します！",
           ],
           changes: [
-            ["HW", "ISP_TR pop: PC_s=0xFFF2_0268, PSW_s(IPL=4)"],
+            ["HW", "ISP_TR pop: PC_s=0xFFF2_0268, PSW_s(IPL=4,U=0) → R0=ISP_S(2FE0)"],
             ["HW", "ISP_TR: 8200_0FF0 -> 8200_0FF8"],
-            ["HW", "WID: WID=1(S), BWID=0 / 内部LI=0"],
-            ["HW", "IVC.BWINM は不変 (1Ch 保持)"],
+            ["HW", "WID: WID=1(S), BWID=0 / 内部LI=0 (IVC.BWINM=1Ch 保持)"],
           ],
-          psw: "IPL=04 PM=0 U=0 I=1", pswHi: "HW", pc: "0xFFF2_0268", pcHi: "HW",
+          psw: "IPL=04 PM=0 U=0 I=1", pswHi: "HW", pc: "0xFFF2_0268", pcHi: "HW", usp: "0000_0000",
           banked: makeBanked(0x82000FF8, { ispS: "8200_2FE0", ispNS: "0200_5000", bwTR: "1Ch", bwNS: "1Ch" }),
           bankedHi: { ISP: [["TR", "HW"]] },
           banks: ["0/16", "1/16", "0/16"], ispTrPtr: 0x82000FF8,
           ispTrStack: [
             [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("s", "S", { r1: "0x0000_1234", r2: "0x5EC0_CAFE", r3: "S値復元済", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", ...NS_CTX_FULL, nsSt: "saved" }),
-          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124)"],
+          rows: makeEmptyRows("s", "S", { r1: "0x0000_1234", r2: "0x5EC0_CAFE", r3: "S値復元済", uspRow: "0x0000_0000", acc: "0x00AA_5500", dr: "9.87654", fpu: "DPSW=0104", ...NS_CTX_FULL, nsSt: "saved" }),
+          nest: ["#0 SSC: NS->S (ret 0x7FF1_0124 / NS_CTX[#0])"],
         },
       ],
     },
@@ -1745,322 +1782,405 @@
     {
       id: "nssc_s_irq",
       label: "5. NSSC中 S割込",
-      summary: "S→NSSC で NS が動作中（PSW.I=0 で割込禁止中）に、高優先度の S 宛割込 (vec=30, IPR=20) が IVC_TR.NSIC=1 で突き抜けるパターンです。S_CTX を保持したまま S 割込を処理し、NSSC へ戻ります。",
-      shortSteps: ["NSSC実行中", "S割込→RT", "NS退避・S枠", "TRRTE→S割込", "TRCALL#0→RT", "NS値復元", "TRRTE→NS再開"],
+      summary: "S(U=1)→NSSC で NS(U=1, USP_NS=0200_6FC0) が動作中（PSW.I=0 禁止中）に S 宛割込 (vec=30, IPR=20) が NSIC=1 で突き抜けます。S_CTX[#0].usp と NS_CTX[#0].usp を両方退避し、S 割込は U=0 (ISP_S) で処理して NSSC へ戻ります。",
+      shortSteps: ["NSSC(U=1)中", "S割込→RT", "NS_USP退避・S枠", "TRRTE→S割込", "TRCALL#0→RT", "NS_USP復元", "TRRTE→NS再開"],
       steps: [
         {
-          title: "NSSC 実行中（NS 側で動作・PSW.I=0 だが NSIC=1）",
+          title: "NSSC 実行中（NS U=1・USP_NS=0200_6FC0・PSW.I=0 だが NSIC=1）",
           actor: "NS SW", actorKind: "NS", wid: [2, 0, 0, 0],
           desc: [
-            "S→NSSC で NS 補助処理を実行中（S_CTX は退避済み）。",
-            "NS が PSW.I=0 で割込禁止しているが、IVC_TR.NSIC=1。",
-            "ここで高優先度 S 宛割込 (vec=30, IPR=20 > 15) が到来！",
+            "S→NSSC で NS コールバックが U=1 (USP_NS=0200_6FC0, 64B使用) で動作中。",
+            "S の USP_S(8200_3FE0) は S_CTX[#0] に退避済み。ここで S 割込 (vec=30) 到来！",
           ],
           changes: [
-            ["NS", "R2=0xABCD_0001, DR0=3.14159 (NS作業値)"],
+            ["NS", "R0=USP_NS(0200_6FC0), R2=0xABCD_0001, DR0=3.14159"],
             ["NS", "PSW.I=0 だが IVC_TR.NSIC=1 (WPRI.WIPL=0)"],
           ],
           warning: "次Step: IPR=20 > 15 & NSIC=1 → PSW.I=0 でも割込受付！", warnKind: "warn",
-          psw: "IPL=04 PM=0 U=0 I=0", pc: "0x7FF1_0820",
+          psw: "IPL=04 PM=0 U=1 I=0", pc: "0x7FF1_0820", usp: "0200_6FC0",
           banked: makeBanked(0x82000FF8, { nsic: 1 }), ispTrPtr: 0x82000FF8,
           ispTrStack: [
             [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
-            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("ns", "NS", { r1: "0x0000_0010", r2: "0xABCD_0001", acc: "0x0000_0010", dr: "3.14159", ...S_NSSC_CTX, sSt: "saved" }),
-          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504)"],
+          rows: makeEmptyRows("ns", "NS", { r1: "0x0000_0010", r2: "0xABCD_0001", uspRow: "0x0200_6FC0 (USP_NS)", acc: "0x0000_0010", dr: "3.14159", ...S_NSSC_CTX, sSt: "saved" }),
+          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504 / S_CTX[#0].usp=8200_3FE0)"],
         },
         {
-          title: "S 宛割込発生（HW ワールド遷移受付）",
+          title: "S 宛割込発生（HW: U=0 強制切替 & WINTB[1] へ遷移）",
           actor: "HW 自動", actorKind: "HW", wid: [0, 2, 1, 0], widHi: "HW",
           arrow: { from: "NS", to: "RT", label: "S割込\nvec=30" },
           desc: [
-            "IPR=20 > 15 かつ WPRI.WIPL(0) < 20 を満たし受付！",
-            "IVC_TR と IVC_S の両方に 1Eh (30) が書かれ、WINTB[1] へ。",
+            "IPR=20 > 15 かつ WIPL(0) < 20 を満たし受付！ HW が U=0 に強制切替。",
+            "ISP_TR へ PC_ns/PSW_ns(U=1) を push。共有 USP はまだ NS 値のまま。",
           ],
           changes: [
-            ["HW", "WID: BWID=2(NS), BITW=1(S), WID=0(Root)"],
+            ["HW", "WID: BWID=2(NS), BITW=1(S), WID=0(Root) / PSW.U=0, I=0"],
             ["HW", "IVC_TR.BWINM = IVC_S.BWINM = 1Eh"],
-            ["HW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 (PC_ns/PSW_ns)"],
+            ["HW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 (PC_ns, PSW_ns.U=1)"],
             ["HW", "PC=*(WINTB+1*4)=0xFFF0_0580, IPL=20"],
           ],
           lookup: { tbl: "WINTB", key: 1, who: "NS (割込宛先S)", tok: "BITW=1 / vec=30", kind: "HW" },
-          warning: "DIRTY: NS の値が未退避で LIVE に残存！", warnKind: "danger",
-          psw: "IPL=20 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0580", pcHi: "HW",
+          warning: "DIRTY: USP_NS(0200_6FC0) を含む NS の値が未退避で LIVE に残存！", warnKind: "danger",
+          psw: "IPL=20 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0580", pcHi: "HW", usp: "0200_6FC0",
           banked: makeBanked(0x82000FF0, { bwTR: "1Eh", bwS: "1Eh" }),
           bankedHi: { ISP: [["TR", "HW"]], IVC: [["TR", "HW"], ["S", "HW"]] },
           ispTrPtr: 0x82000FF0,
           ispTrStack: [
             [0x82000FF0, "PC_ns   = 0x7FF1_0820", "HW"],
-            [0x82000FF4, "PSW_ns  = IPL=04 I=0", "HW"],
+            [0x82000FF4, "PSW_ns  = IPL=04 U=1 I=0", "HW"],
             [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
-            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("dirty", "NS", { r1: "0x0000_0010", r2: "0xABCD_0001", r3: "NS値残存!", acc: "0x0000_0010", dr: "3.14159", f: "!!", ...S_NSSC_CTX, sSt: "saved" }),
-          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504)"],
+          rows: makeEmptyRows("dirty", "NS", { r1: "0x0000_0010", r2: "0xABCD_0001", r3: "NS値残存!", uspRow: "0x0200_6FC0 (未退避!)", acc: "0x0000_0010", dr: "3.14159", f: "!!", ...S_NSSC_CTX, sSt: "saved" }),
+          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504 / S_CTX[#0].usp=8200_3FE0)"],
         },
         {
-          title: "Root SW: NS 退避 & S 割込枠を ISP_TR 積載",
+          title: "Root SW: NS_CTX[#0] (USP_NS 含む) 退避 & S 割込枠(U=0) 積載",
           actor: "Root SW", actorKind: "SW", wid: [0, 1, 1, 0], widHi: "SW",
           arrow: { from: "RT", to: "LOCAL", label: "SW: 退避 & 積載" },
           desc: [
-            "NS 値を RAM[NS_CTX] へ退避しクリア。",
-            "S 割込入口 (0xFFF2_0900) を ISP_TR へ積み、BWID=1(S) 設定。",
+            "USP_NS(0200_6FC0) を NS_CTX[#0] に退避し USP=0 クリア（S_CTX[#0].usp も保持）。",
+            "S 割込は U=0 (ISP_S 使用) で動かすため PSW_sirq(U=0,I=0) を ISP_TR へ積載！",
           ],
           changes: [
-            ["SW", "LIVE -> RAM[NS_CTX] / LIVE 0クリア"],
+            ["SW", "★ MVFC USP → NS_CTX[#0].usp=0200_6FC0 退避 / LIVE 全 0クリア"],
             ["SW", "Nest[#1] = S_IRQ(30, ret:NS) を積む"],
-            ["SW", "ISP_TR: 8200_0FF0 -> 8200_0FE8 / BWID=1(S)"],
+            ["SW", "ISP_TR: 8200_0FF0 -> 8200_0FE8 (PSW_sirq.U=0) / BWID=1(S)"],
           ],
-          psw: "IPL=20 PM=0 U=0 I=0", pc: "0xFFF0_05C0", pcHi: "SW",
+          psw: "IPL=20 PM=0 U=0 I=0", pc: "0xFFF0_05C0", pcHi: "SW", usp: "0000_0000",
           banked: makeBanked(0x82000FE8, { bwTR: "1Eh", bwS: "1Eh" }),
           bankedHi: { ISP: [["TR", "SW"]] },
           ispTrPtr: 0x82000FE8,
           ispTrStack: [
             [0x82000FE8, "PC_sirq = 0xFFF2_0900", "SW"],
-            [0x82000FEC, "PSW_sirq= IPL=20 I=0", "SW"],
+            [0x82000FEC, "PSW_sirq= IPL=20 U=0 I=0", "SW"],
             [0x82000FF0, "PC_ns   = 0x7FF1_0820", "HW"],
-            [0x82000FF4, "PSW_ns  = IPL=04 I=0", "HW"],
+            [0x82000FF4, "PSW_ns  = IPL=04 U=1 I=0", "HW"],
             [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
-            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 U=1 I=1", "HW"],
           ],
           rows: [
-            r("R1 (arg)",  "0x0000_0000", "clear", "->NS", "0x0000_0010", "active_save", S_NSSC_CTX.s1, "saved"),
-            r("R2",        "0x0000_0000", "clear", "->NS", NS_CTX_FULL.ns2, "active_save", S_NSSC_CTX.s2, "saved"),
-            r("R3..R15",   "0x0000_0000", "clear", "->NS", NS_CTX_FULL.ns3, "active_save", S_NSSC_CTX.s3, "saved"),
-            r("ACC0 / 1",  "0x0000_0000", "clear", "->NS", NS_CTX_FULL.nsA, "active_save", S_NSSC_CTX.sA, "saved"),
-            r("DR0..DR15", "0.0 (zero)",  "clear", "->NS", NS_CTX_FULL.nsD, "active_save", S_NSSC_CTX.sD, "saved"),
-            r("倍精度FPU制御*",  "DPSW=0100",   "clear", "->NS", NS_CTX_FULL.nsF, "active_save", S_NSSC_CTX.sF, "saved"),
+            r("R1",              "0x0000_0000", "clear", "->NS", "0x0000_0010",      "active_save", S_NSSC_CTX.s1, "saved"),
+            r("R2",              "0x0000_0000", "clear", "->NS", NS_CTX_FULL.ns2,    "active_save", S_NSSC_CTX.s2, "saved"),
+            r("R3..R15",         "0x0000_0000", "clear", "->NS", NS_CTX_FULL.ns3,    "active_save", S_NSSC_CTX.s3, "saved"),
+            r("★ USP (U=1 SP)",  "0x0000_0000", "clear", "->NS", "[#0] 0x0200_6FC0", "active_save", S_NSSC_CTX.sU, "saved"),
+            r("ACC0 / 1",        "0x0000_0000", "clear", "->NS", NS_CTX_FULL.nsA,    "active_save", S_NSSC_CTX.sA, "saved"),
+            r("DR0..DR15",       "0.0 (zero)",  "clear", "->NS", NS_CTX_FULL.nsD,    "active_save", S_NSSC_CTX.sD, "saved"),
+            r("倍精度FPU制御*",   "DPSW=0100",   "clear", "->NS", NS_CTX_FULL.nsF,    "active_save", S_NSSC_CTX.sF, "saved"),
           ],
-          nest: ["#1 S_IRQ(30): NS->S (ret:NS)", "#0 NSSC: S->NS (ret 0xFFF2_0504)"], nestHi: true,
+          nest: ["#1 S_IRQ(30): NS->S (ret:NS / NS_CTX[#0])", "#0 NSSC: S->NS (ret 0xFFF2_0504 / S_CTX[#0])"], nestHi: true,
         },
         {
-          title: "TRRTE 実行（HW: Secure 割込ディスパッチャへ）",
+          title: "TRRTE 実行（HW: Secure 割込ディスパッチャへ U=0 で遷移）",
           actor: "HW 自動", actorKind: "HW", wid: [1, 0, 0, 0], widHi: "HW",
           arrow: { from: "RT", to: "S", label: "TRRTE\n(WID→1)" },
           desc: [
-            "ISP_TR 先頭の PC_sirq / PSW_sirq(IPL=20) を pop。",
-            "Secure 側で IVC_S.BWINM(=1Eh) を使い ISR を実行。",
+            "PSW_sirq.U=0 で遷移するため R0=ISP_S(8200_3000) を使用！",
+            "NSSC 呼出元の USP_S(8200_3FE0) を壊さずに S 割込を実行できます。",
           ],
           changes: [
-            ["HW", "ISP_TR pop: PC_sirq=0xFFF2_0900, IPL=20"],
+            ["HW", "ISP_TR pop: PC_sirq=0xFFF2_0900, PSW_sirq(IPL=20,U=0) → R0=ISP_S"],
             ["HW", "ISP_TR: 8200_0FE8 -> 8200_0FF0"],
             ["HW", "WID=1(S), BWID=0 / 内部LI=0 (BWINM=1Eh 保持)"],
           ],
-          psw: "IPL=20 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF2_0900", pcHi: "HW",
+          psw: "IPL=20 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF2_0900", pcHi: "HW", usp: "0000_0000",
           banked: makeBanked(0x82000FF0, { bwTR: "1Eh", bwS: "1Eh" }),
           bankedHi: { ISP: [["TR", "HW"]] },
           ispTrPtr: 0x82000FF0,
           ispTrStack: [
             [0x82000FF0, "PC_ns   = 0x7FF1_0820", "HW"],
-            [0x82000FF4, "PSW_ns  = IPL=04 I=0", "HW"],
+            [0x82000FF4, "PSW_ns  = IPL=04 U=1 I=0", "HW"],
             [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
-            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)", ...NS_CTX_FULL, ns1: "0x0000_0010", nsSt: "saved", ...S_NSSC_CTX, sSt: "saved" }),
-          nest: ["#1 S_IRQ(30): NS->S (ret:NS)", "#0 NSSC: S->NS (ret 0xFFF2_0504)"],
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", uspRow: "0x0000_0000", dr: "0.0 (zero)", ...NS_CTX_FULL, ns1: "0x0000_0010", nsU: "[#0] 0x0200_6FC0", nsSt: "saved", ...S_NSSC_CTX, sSt: "saved" }),
+          nest: ["#1 S_IRQ(30): NS->S (ret:NS / NS_CTX[#0])", "#0 NSSC: S->NS (ret 0xFFF2_0504 / S_CTX[#0])"],
         },
         {
-          title: "S 割込処理完了 → TRCALL #0 で Root 復帰",
+          title: "S 割込処理完了（ISP_S 使用）→ TRCALL #0 で Root 復帰",
           actor: "HW 自動", actorKind: "HW", wid: [0, 1, 0, 0], widHi: "HW",
           arrow: { from: "S", to: "RT", label: "TRCALL #0\n(割込完了)" },
+          ispSNote: "INT Rs=30 で ISP_S 8B push→RTE pop済",
           desc: [
-            "INT Rs (Rs=IVC_S.BWINM=30) → S ISR → RTE 完了後に TRCALL #0。",
+            "ISP_S 上で INT Rs (Rs=IVC_S.BWINM=30) → S ISR → RTE 完了後に TRCALL #0。",
             "※ 秘密データ R2=0xDEAD_BEEF が LIVE に残存！",
           ],
           changes: [
-            ["S", "INT Rs (Rs=IVC_S.BWINM=30) → *(INTB_S+30*4)=0xFFF2_0980 → RTE"],
+            ["S", "INT Rs (Rs=IVC_S.BWINM=30) → ISP_S で S ISR 実行 → RTE"],
             ["HW", "WID: BWI=0, BWID=1(S), WID=0(Root)"],
             ["HW", "ISP_TR: 8200_0FF0 -> 8200_0FE8 (8B push)"],
             ["HW", "PC=*(TRCTB+0*4)=0xFFF0_0680"],
           ],
           lookup: { tbl: "TRCTB", key: 0, who: "S", tok: "#0 (直前: INT Rs=30)", kind: "HW" },
           warning: "機密漏えい注意: NS 復帰前に S 割込の秘密値を必ずクリア！", warnKind: "danger",
-          psw: "IPL=20 PM=0 U=0 I=0", pc: "0xFFF0_0680", pcHi: "HW",
+          psw: "IPL=20 PM=0 U=0 I=0", pc: "0xFFF0_0680", pcHi: "HW", usp: "0000_0000",
           banked: makeBanked(0x82000FE8, { bwTR: "1Eh", bwS: "1Eh" }),
           bankedHi: { ISP: [["TR", "HW"]] },
           ispTrPtr: 0x82000FE8,
           ispTrStack: [
             [0x82000FE8, "PC_ret  = 0xFFF2_0928", "HW"],
-            [0x82000FEC, "PSW_ret = IPL=20 I=0", "HW"],
+            [0x82000FEC, "PSW_ret = IPL=20 U=0 I=0", "HW"],
             [0x82000FF0, "PC_ns   = 0x7FF1_0820", "HW"],
-            [0x82000FF4, "PSW_ns  = IPL=04 I=0", "HW"],
+            [0x82000FF4, "PSW_ns  = IPL=04 U=1 I=0", "HW"],
             [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
-            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("dirty", "S", { r2: "0xDEAD_BEEF", r3: "S割込値!", f: "!!", ...NS_CTX_FULL, ns1: "0x0000_0010", nsSt: "saved", ...S_NSSC_CTX, sSt: "saved" }),
-          nest: ["#1 S_IRQ(30) 完了(次Stepでpop)", "#0 NSSC: S->NS (ret 0xFFF2_0504)"],
+          rows: makeEmptyRows("dirty", "S", { r2: "0xDEAD_BEEF", r3: "S割込値!", uspRow: "0x0000_0000", f: "!!", ...NS_CTX_FULL, ns1: "0x0000_0010", nsU: "[#0] 0x0200_6FC0", nsSt: "saved", ...S_NSSC_CTX, sSt: "saved" }),
+          nest: ["#1 S_IRQ(30) 完了(次Stepでpop)", "#0 NSSC: S->NS (ret 0xFFF2_0504 / S_CTX[#0])"],
         },
         {
-          title: "Root SW: 破棄・NS_CTX 復元・BWID=2 設定",
+          title: "Root SW: 8B 破棄・NS_CTX[#0] (USP_NS 含む) 復元・BWID=2 設定",
           actor: "Root SW", actorKind: "SW", wid: [0, 2, 0, 0], widHi: "SW",
           arrow: { from: "RT", to: "LOCAL", label: "SW: 復元 & BWID=2" },
           desc: [
-            "TRCALL #0 の 8B を破棄し、RAM[NS_CTX] で上書き復元。",
-            "S 割込の秘密値は完全に隠蔽され、BWID=2(NS) を設定。",
+            "TRCALL #0 の 8B を破棄し、NS_CTX[#0] から USP_NS(0200_6FC0) と",
+            "NS レジスタを上書き復元（S 割込値は隠蔽、S_CTX[#0] は保持）。",
           ],
           changes: [
             ["SW", "ISP_TR: 8200_0FE8 -> 8200_0FF0 (8B 破棄)"],
-            ["SW", "RAM[NS_CTX] -> LIVE 復元 (DEPCはRO除外) & 解放"],
+            ["SW", "★ NS_CTX[#0].usp(0200_6FC0) → MVTC USP & LIVE 復元"],
             ["SW", "WID.BWID=2(NS) / Nest[#1] pop"],
           ],
-          psw: "IPL=20 PM=0 U=0 I=0", pc: "0xFFF0_06B4", pcHi: "SW",
+          psw: "IPL=20 PM=0 U=0 I=0", pc: "0xFFF0_06B4", pcHi: "SW", usp: "0200_6FC0",
           banked: makeBanked(0x82000FF0, { bwTR: "1Eh", bwS: "1Eh" }),
           bankedHi: { ISP: [["TR", "SW"]] },
           ispTrPtr: 0x82000FF0,
           ispTrStack: [
             [0x82000FF0, "PC_ns   = 0x7FF1_0820", "HW"],
-            [0x82000FF4, "PSW_ns  = IPL=04 I=0", "HW"],
+            [0x82000FF4, "PSW_ns  = IPL=04 U=1 I=0", "HW"],
             [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
-            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 U=1 I=1", "HW"],
           ],
           rows: [
-            r("R1 (arg)",  "0x0000_0010", "restored", "<-NS", NS_CTX_REL.ns1, "active_restore", S_NSSC_CTX.s1, "saved"),
-            r("R2",        "0xABCD_0001", "restored", "<-NS", NS_CTX_REL.ns2, "active_restore", S_NSSC_CTX.s2, "saved"),
-            r("R3..R15",   "NS値復元済",   "restored", "<-NS", NS_CTX_REL.ns3, "active_restore", S_NSSC_CTX.s3, "saved"),
-            r("ACC0 / 1",  "0x0000_0010", "restored", "<-NS", NS_CTX_REL.nsA, "active_restore", S_NSSC_CTX.sA, "saved"),
-            r("DR0..DR15", "3.14159",     "restored", "<-NS", NS_CTX_REL.nsD, "active_restore", S_NSSC_CTX.sD, "saved"),
-            r("倍精度FPU制御*",  "DPSW=0100",   "restored", "<-NS", NS_CTX_REL.nsF, "active_restore", S_NSSC_CTX.sF, "saved"),
+            r("R1 (arg)",        "0x0000_0010",          "restored", "<-NS", NS_CTX_REL.ns1, "active_restore", S_NSSC_CTX.s1, "saved"),
+            r("R2",              "0xABCD_0001",          "restored", "<-NS", NS_CTX_REL.ns2, "active_restore", S_NSSC_CTX.s2, "saved"),
+            r("R3..R15",         "NS値復元済",            "restored", "<-NS", NS_CTX_REL.ns3, "active_restore", S_NSSC_CTX.s3, "saved"),
+            r("★ USP (U=1 SP)",  "0x0200_6FC0 (USP_NS)", "restored", "<-NS", NS_CTX_REL.nsU, "active_restore", S_NSSC_CTX.sU, "saved"),
+            r("ACC0 / 1",        "0x0000_0010",          "restored", "<-NS", NS_CTX_REL.nsA, "active_restore", S_NSSC_CTX.sA, "saved"),
+            r("DR0..DR15",       "3.14159",              "restored", "<-NS", NS_CTX_REL.nsD, "active_restore", S_NSSC_CTX.sD, "saved"),
+            r("倍精度FPU制御*",   "DPSW=0100",            "restored", "<-NS", NS_CTX_REL.nsF, "active_restore", S_NSSC_CTX.sF, "saved"),
           ],
-          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504)"], nestHi: true,
+          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504 / S_CTX[#0])"], nestHi: true,
         },
         {
-          title: "TRRTE 実行（HW: NSSC 処理を再開！）",
+          title: "TRRTE 実行（HW: NSSC 処理を U=1・USP_NS=0200_6FC0 で再開！）",
           actor: "HW 自動", actorKind: "HW", wid: [2, 0, 0, 0], widHi: "HW",
           arrow: { from: "RT", to: "NS", label: "TRRTE\n(NS再開)" },
           desc: [
-            "ISP_TR から PC_ns / PSW_ns(IPL=04, I=0) を pop。",
-            "S_CTX はそのまま保持され、NSSC が中断地点から再開。",
+            "ISP_TR から PC_ns / PSW_ns(IPL=04, U=1, I=0) を pop。",
+            "S_CTX[#0] は保持したまま、NSSC が R0=USP_NS で中断地点から再開！",
           ],
           changes: [
-            ["HW", "ISP_TR pop: PC_ns=0x7FF1_0820, PSW_ns"],
+            ["HW", "ISP_TR pop: PC_ns=0x7FF1_0820, PSW_ns(U=1,I=0) → R0=USP_NS"],
             ["HW", "ISP_TR: 8200_0FF0 -> 8200_0FF8"],
             ["HW", "WID=2(NS), BWID=0 / 内部LI=0 (BWINM=1Eh 保持)"],
           ],
-          psw: "IPL=04 PM=0 U=0 I=0", pswHi: "HW", pc: "0x7FF1_0820", pcHi: "HW",
+          psw: "IPL=04 PM=0 U=1 I=0", pswHi: "HW", pc: "0x7FF1_0820", pcHi: "HW", usp: "0200_6FC0",
           banked: makeBanked(0x82000FF8, { bwTR: "1Eh", bwS: "1Eh" }),
           bankedHi: { ISP: [["TR", "HW"]] },
           ispTrPtr: 0x82000FF8,
           ispTrStack: [
             [0x82000FF8, "PC_s+4  = 0xFFF2_0504", "HW"],
-            [0x82000FFC, "PSW_s   = IPL=18 I=1", "HW"],
+            [0x82000FFC, "PSW_s   = IPL=18 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("ns", "NS", { r1: "0x0000_0010", r2: "0xABCD_0001", r3: "NS値復元済", acc: "0x0000_0010", dr: "3.14159", ...S_NSSC_CTX, sSt: "saved" }),
-          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504)"],
+          rows: makeEmptyRows("ns", "NS", { r1: "0x0000_0010", r2: "0xABCD_0001", r3: "NS値復元済", uspRow: "0x0200_6FC0 (USP_NS)", acc: "0x0000_0010", dr: "3.14159", ...S_NSSC_CTX, sSt: "saved" }),
+          nest: ["#0 NSSC: S->NS (ret 0xFFF2_0504 / S_CTX[#0])"],
         },
       ],
     },
 
     // =========================================================================
-    // 6. S割込 (NS中・PSW.I=0 突き抜け)
+    // 6. S割込 (NS中・PSW.I=0 突き抜け → NS 復帰まで 7 ステップ完結!)
     // =========================================================================
     {
       id: "s_irq_in_ns",
       label: "6. S割込 (NS中)",
-      summary: "通常の NS 実行中（PSW.I=0 で割込禁止中）に、緊急の S 宛割込 (vec=30, IPR=20) が IVC_TR.NSIC=1 によって突き抜け、Root 経由で Secure 割込ハンドラへ遷移する流れです。",
-      shortSteps: ["NS禁止中", "S割込→RT", "NS退避・S枠", "TRRTE→S割込"],
+      summary: "通常の NS(U=1) 実行中（PSW.I=0 で割込禁止中）に、緊急の S 宛割込 (vec=30, IPR=20) が IVC_TR.NSIC=1 で突き抜け、Root が USP_NS を NS_CTX[#0] に退避して S 割込(U=0, ISP_S) を実行し、完了後に NS(U=1) へ復帰する一連の往復です。",
+      shortSteps: ["NS(U=1)禁止中", "S割込→RT", "NS_USP退避・S枠", "TRRTE→S割込", "S割込完了→RT", "NS_USP復元", "TRRTE→NS再開"],
       steps: [
         {
-          title: "NS 実行中（PSW.I=0 で割込禁止中だが NSIC=1）",
+          title: "NS 実行中（PSW.U=1・PSW.I=0 で割込禁止中だが NSIC=1）",
           actor: "NS SW", actorKind: "NS", wid: [2, 0, 0, 0],
           desc: [
-            "NS のクリティカルセクションで PSW.I=0 に設定中。",
-            "しかし Root が IVC_TR.NSIC=1 を設定しているため、",
-            "IPR >= 16 (> WPRI.WIPL=0) の S 割込は防げません。",
+            "NS タスク (U=1, R0=USP_NS=0200_6FE0) が PSW.I=0 でクリティカルセクション実行中。",
+            "しかし Root が IVC_TR.NSIC=1 を設定済のため IPR>=16 の S 割込は防げません。",
           ],
           changes: [
-            ["NS", "PSW.I = 0 (NS側の割込禁止)"],
+            ["NS", "PSW.U=1 (R0=USP_NS=0200_6FE0), PSW.I=0 (NS割込禁止)"],
             ["NS", "IVC_TR.NSIC = 1, WPRI.WIPL = 0"],
           ],
-          psw: "IPL=00 PM=0 U=0 I=0", pc: "0x7FF1_0400",
+          psw: "IPL=00 PM=0 U=1 I=0", pc: "0x7FF1_0400", usp: "0200_6FE0",
           banked: makeBanked(ISP_TR_BASE, { nsic: 1 }), ispTrPtr: ISP_TR_BASE, ispTrStack: [],
-          rows: makeEmptyRows("ns", "NS", { r2: "0xABCD_0001", dr: "3.14159" }),
-          nest: ["(空: 通常 NS 実行)"],
+          rows: makeEmptyRows("ns", "NS", { r2: "0xABCD_0001", uspRow: "0x0200_6FE0 (USP_NS)", dr: "3.14159" }),
+          nest: ["(空: 通常 NS U=1 実行)"],
         },
         {
-          title: "S 宛割込 (vec=30, IPR=20) が突き抜けて受付！",
+          title: "S 宛割込 (vec=30, IPR=20) が突き抜けて受付！（HW: U=0 強制）",
           actor: "HW 自動", actorKind: "HW", wid: [0, 2, 1, 0], widHi: "HW",
           arrow: { from: "NS", to: "RT", label: "S割込\nvec=30" },
           desc: [
-            "表5.1 条件: IVC_TR.NSIC=1 && 15 < IPR(20) && WIPL(0) < 20。",
-            "PSW.I=0 でも強制的に Root (WINTB[1]) へ遷移します。",
+            "IVC_TR.NSIC=1 && 15 < IPR(20) && WIPL(0) < 20 を満たし強制受付！",
+            "HW が PSW.U=0 に切り替え、ISP_TR に PC_ns/PSW_ns(U=1,I=0) を push。",
           ],
           changes: [
-            ["HW", "WID: BWID=2(NS), BITW=1(S), WID=0(Root)"],
+            ["HW", "WID: BWID=2(NS), BITW=1(S), WID=0(Root) / PSW.U=0, I=0"],
             ["HW", "IVC_TR.BWINM = IVC_S.BWINM = 1Eh"],
-            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (8B push)"],
+            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (PSW_ns.U=1 を push)"],
             ["HW", "PC=*(WINTB+1*4)=0xFFF0_0580, IPL=20"],
           ],
           lookup: { tbl: "WINTB", key: 1, who: "NS (割込宛先S)", tok: "BITW=1 / vec=30", kind: "HW" },
-          warning: "DIRTY: NS 値が未退避で LIVE に残存！", warnKind: "danger",
-          psw: "IPL=20 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0580", pcHi: "HW",
+          warning: "DIRTY: USP_NS(0200_6FE0) を含む NS 値が未退避で LIVE に残存！", warnKind: "danger",
+          psw: "IPL=20 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0580", pcHi: "HW", usp: "0200_6FE0",
           banked: makeBanked(0x82000FF8, { bwTR: "1Eh", bwS: "1Eh" }),
           bankedHi: { ISP: [["TR", "HW"]], IVC: [["TR", "HW"], ["S", "HW"]] },
           ispTrPtr: 0x82000FF8,
           ispTrStack: [
             [0x82000FF8, "PC_ns   = 0x7FF1_0400", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=00 I=0", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=00 U=1 I=0", "HW"],
           ],
-          rows: makeEmptyRows("dirty", "NS", { r2: "0xABCD_0001", r3: "NS値残存!", dr: "3.14159", f: "!!" }),
+          rows: makeEmptyRows("dirty", "NS", { r2: "0xABCD_0001", r3: "NS値残存!", uspRow: "0x0200_6FE0 (未退避!)", dr: "3.14159", f: "!!" }),
           nest: ["(遷移受付中: S割込 vec=30)"],
         },
         {
-          title: "Root SW: NS 退避 & S 割込枠積載",
+          title: "Root SW: NS_CTX[#0] (USP_NS 含む) 退避 & S 割込枠(U=0) 積載",
           actor: "Root SW", actorKind: "SW", wid: [0, 1, 1, 0], widHi: "SW",
           arrow: { from: "RT", to: "LOCAL", label: "SW: 退避 & 積載" },
           desc: [
-            "NS の共有レジスタを RAM[NS_CTX] へ退避・クリアし、",
-            "S 割込入口 (0xFFF2_0900) を ISP_TR へ push。",
+            "NS の USP_NS(0200_6FE0) と汎用レジスタを NS_CTX[#0] に退避・0クリアし、",
+            "S 割込入口 (0xFFF2_0900, U=0, I=0) を ISP_TR へ push。",
           ],
           changes: [
-            ["SW", "LIVE -> RAM[NS_CTX] / LIVE 0クリア"],
-            ["SW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 / BWID=1(S)"],
+            ["SW", "★ MVFC USP → NS_CTX[#0].usp=0200_6FE0 退避 / LIVE 0クリア"],
+            ["SW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 (PSW_sirq.U=0) / BWID=1(S)"],
             ["SW", "Nest[#0] = S_IRQ(30, ret:NS)"],
           ],
-          psw: "IPL=20 PM=0 U=0 I=0", pc: "0xFFF0_05C0", pcHi: "SW",
+          psw: "IPL=20 PM=0 U=0 I=0", pc: "0xFFF0_05C0", pcHi: "SW", usp: "0000_0000",
           banked: makeBanked(0x82000FF0, { bwTR: "1Eh", bwS: "1Eh" }),
           bankedHi: { ISP: [["TR", "SW"]] },
           ispTrPtr: 0x82000FF0,
           ispTrStack: [
             [0x82000FF0, "PC_sirq = 0xFFF2_0900", "SW"],
-            [0x82000FF4, "PSW_sirq= IPL=20 I=0", "SW"],
+            [0x82000FF4, "PSW_sirq= IPL=20 U=0 I=0", "SW"],
             [0x82000FF8, "PC_ns   = 0x7FF1_0400", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=00 I=0", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=00 U=1 I=0", "HW"],
           ],
           rows: [
-            r("R1 (arg)",  "0x0000_0000", "clear", "->NS", "0x0000_0000", "active_save", "-", "empty"),
-            r("R2",        "0x0000_0000", "clear", "->NS", "0xABCD_0001", "active_save", "-", "empty"),
-            r("R3..R15",   "0x0000_0000", "clear", "->NS", "NS値退避済",   "active_save", "-", "empty"),
-            r("ACC0 / 1",  "0x0000_0000", "clear", "->NS", "0x0000_0000", "active_save", "-", "empty"),
-            r("DR0..DR15", "0.0 (zero)",  "clear", "->NS", "3.14159",     "active_save", "-", "empty"),
-            r("倍精度FPU制御*",  "DPSW=0100",   "clear", "->NS", "DPSW=0100",   "active_save", "-", "empty"),
+            r("R1",              "0x0000_0000", "clear", "->NS", "0x0000_0000",      "active_save", "-",                "empty"),
+            r("R2",              "0x0000_0000", "clear", "->NS", "0xABCD_0001",      "active_save", "-",                "empty"),
+            r("R3..R15",         "0x0000_0000", "clear", "->NS", "NS値退避済",        "active_save", "-",                "empty"),
+            r("★ USP (U=1 SP)",  "0x0000_0000", "clear", "->NS", NS_CTX_FULL.nsU,    "active_save", "[#0] 0x8200_4000", "saved"),
+            r("ACC0 / 1",        "0x0000_0000", "clear", "->NS", "0x0000_0000",      "active_save", "-",                "empty"),
+            r("DR0..DR15",       "0.0 (zero)",  "clear", "->NS", "3.14159",          "active_save", "-",                "empty"),
+            r("倍精度FPU制御*",   "DPSW=0100",   "clear", "->NS", "DPSW=0100",        "active_save", "-",                "empty"),
           ],
-          nest: ["#0 S_IRQ(30): NS->S (ret:NS)"], nestHi: true,
+          nest: ["#0 S_IRQ(30): NS->S (ret:0x7FF1_0400 / NS_CTX[#0])"], nestHi: true,
         },
         {
-          title: "TRRTE 実行（HW: Secure 割込へ）",
+          title: "TRRTE 実行（HW: Secure 割込ディスパッチャへ U=0 で遷移）",
           actor: "HW 自動", actorKind: "HW", wid: [1, 0, 0, 0], widHi: "HW",
           arrow: { from: "RT", to: "S", label: "TRRTE\n(WID→1)" },
           desc: [
-            "NS 側の PSW.I=0 に関わらず、緊急の Secure 割込処理",
-            "（例: タンパ・安全監視タイマ）が即座に実行されます。",
+            "NS 側の PSW.I=0 に関わらず、緊急の Secure 割込ディスパッチャへ到達！",
+            "PSW.U=0 のため R0=ISP_S(8200_3000) で S 割込を実行します。",
           ],
           changes: [
-            ["HW", "ISP_TR pop: PC_sirq=0xFFF2_0900, IPL=20"],
+            ["HW", "ISP_TR pop: PC_sirq=0xFFF2_0900, IPL=20, U=0 → R0=ISP_S"],
             ["HW", "ISP_TR: 8200_0FF0 -> 8200_0FF8"],
             ["HW", "WID=1(S), BWID=0 / 内部LI=0"],
           ],
           lookup: { tbl: "INTB_S", key: 30, prevTbl: "WINTB", prevKey: 1, who: "S (次でINT Rs=30)", tok: "BWINM=1Eh (#30)", kind: "S", preview: true },
-          psw: "IPL=20 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF2_0900", pcHi: "HW",
+          psw: "IPL=20 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF2_0900", pcHi: "HW", usp: "0000_0000",
           banked: makeBanked(0x82000FF8, { bwTR: "1Eh", bwS: "1Eh" }),
           bankedHi: { ISP: [["TR", "HW"]] },
           ispTrPtr: 0x82000FF8,
           ispTrStack: [
             [0x82000FF8, "PC_ns   = 0x7FF1_0400", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=00 I=0", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=00 U=1 I=0", "HW"],
           ],
-          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)", ns1: "0x0000_0000", ns2: "0xABCD_0001", ns3: "NS値退避済", nsA: "0x0000_0000", nsD: "3.14159", nsF: "DPSW=0100", nsSt: "saved" }),
-          nest: ["#0 S_IRQ(30): NS->S (ret:NS)"],
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", uspRow: "0x0000_0000", dr: "0.0 (zero)", ns1: "0x0000_0000", ns2: "0xABCD_0001", ns3: "NS値退避済", nsU: NS_CTX_FULL.nsU, nsA: "0x0000_0000", nsD: "3.14159", nsF: "DPSW=0100", nsSt: "saved" }),
+          nest: ["#0 S_IRQ(30): NS->S (ret:0x7FF1_0400 / NS_CTX[#0])"],
+        },
+        {
+          title: "S 割込処理完了（INT Rs=30 → RTE）→ TRCALL #0 で Root 復帰",
+          actor: "HW 自動", actorKind: "HW", wid: [0, 1, 0, 0], widHi: "HW",
+          arrow: { from: "S", to: "RT", label: "TRCALL #0\n(割込完了)" },
+          ispSNote: "INT Rs=30 で ISP_S 8B push→RTE pop済",
+          desc: [
+            "ISP_S 上で INT Rs (Rs=IVC_S.BWINM=30) → S ISR → RTE を完了し、",
+            "TRCALL #0 で Root へ復帰（LIVE には S 割込の秘密値が残存！）。",
+          ],
+          changes: [
+            ["S", "INT Rs (Rs=IVC_S.BWINM=30) → *(INTB_S+30*4)=0xFFF2_0980 → RTE"],
+            ["HW", "WID: BWI=0, BWID=1(S), WID=0(Root)"],
+            ["HW", "ISP_TR: 8200_0FF8 -> 8200_0FF0 (8B push) / PC=0xFFF0_0680"],
+          ],
+          lookup: { tbl: "TRCTB", key: 0, who: "S", tok: "#0 (直前: INT Rs=30)", kind: "HW" },
+          warning: "機密漏えい注意: NS へ戻る前に S 割込の秘密値 (R2=0xDEAD_BEEF) を必ず消去！", warnKind: "danger",
+          psw: "IPL=20 PM=0 U=0 I=0", pc: "0xFFF0_0680", pcHi: "HW", usp: "0000_0000",
+          banked: makeBanked(0x82000FF0, { bwTR: "1Eh", bwS: "1Eh" }),
+          bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_ret  = 0xFFF2_0928", "HW"],
+            [0x82000FF4, "PSW_ret = IPL=20 U=0 I=0", "HW"],
+            [0x82000FF8, "PC_ns   = 0x7FF1_0400", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=00 U=1 I=0", "HW"],
+          ],
+          rows: makeEmptyRows("dirty", "S", { r2: "0xDEAD_BEEF", r3: "S割込値!", uspRow: "0x0000_0000", f: "!!", ns1: "0x0000_0000", ns2: "0xABCD_0001", ns3: "NS値退避済", nsU: NS_CTX_FULL.nsU, nsA: "0x0000_0000", nsD: "3.14159", nsF: "DPSW=0100", nsSt: "saved" }),
+          nest: ["#0 S_IRQ(30) 完了(次Stepでpop)"],
+        },
+        {
+          title: "Root SW: 8B 破棄・NS_CTX[#0] (USP_NS 含む) 復元・BWID=2 設定",
+          actor: "Root SW", actorKind: "SW", wid: [0, 2, 0, 0], widHi: "SW",
+          arrow: { from: "RT", to: "LOCAL", label: "SW: NS復元&BWID=2" },
+          desc: [
+            "TRCALL #0 の 8B を破棄し、RAM[NS_CTX[#0]] から USP_NS(0200_6FE0) と",
+            "NS レジスタ一式を復元して S 割込値を隠蔽、WID.BWID=2(NS) を設定。",
+          ],
+          changes: [
+            ["SW", "ISP_TR: 8200_0FF0 -> 8200_0FF8 (8B 破棄)"],
+            ["SW", "★ NS_CTX[#0].usp(0200_6FE0) → MVTC USP & LIVE 復元"],
+            ["SW", "WID.BWID=2(NS) / Nest[#0] pop"],
+          ],
+          psw: "IPL=20 PM=0 U=0 I=0", pc: "0xFFF0_06B4", pcHi: "SW", usp: "0200_6FE0",
+          banked: makeBanked(0x82000FF8, { bwTR: "1Eh", bwS: "1Eh" }),
+          bankedHi: { ISP: [["TR", "SW"]] },
+          ispTrPtr: 0x82000FF8,
+          ispTrStack: [
+            [0x82000FF8, "PC_ns   = 0x7FF1_0400", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=00 U=1 I=0", "HW"],
+          ],
+          rows: [
+            r("R1",              "0x0000_0000",          "restored", "<-NS", NS_CTX_REL.ns1, "active_restore", "-",                "empty"),
+            r("R2",              "0xABCD_0001",          "restored", "<-NS", NS_CTX_REL.ns2, "active_restore", "-",                "empty"),
+            r("R3..R15",         "NS値復元済",            "restored", "<-NS", NS_CTX_REL.ns3, "active_restore", "-",                "empty"),
+            r("★ USP (U=1 SP)",  "0x0200_6FE0 (USP_NS)", "restored", "<-NS", NS_CTX_REL.nsU, "active_restore", "[#0] 0x8200_4000", "saved"),
+            r("ACC0 / 1",        "0x0000_0000",          "restored", "<-NS", NS_CTX_REL.nsA, "active_restore", "-",                "empty"),
+            r("DR0..DR15",       "3.14159",              "restored", "<-NS", NS_CTX_REL.nsD, "active_restore", "-",                "empty"),
+            r("倍精度FPU制御*",   "DPSW=0100",            "restored", "<-NS", NS_CTX_REL.nsF, "active_restore", "-",                "empty"),
+          ],
+          nest: ["(空: 次StepでNS再開)"], nestHi: true,
+        },
+        {
+          title: "TRRTE 実行（HW: NS 中断地点 0x7FF1_0400 へ U=1・I=0 で復帰！）",
+          actor: "HW 自動", actorKind: "HW", wid: [2, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RT", to: "NS", label: "TRRTE\n(NS再開)" },
+          desc: [
+            "ISP_TR から PC_ns=0x7FF1_0400 / PSW_ns(IPL=00, U=1, I=0) を pop！",
+            "元のクリティカルセクション (I=0, U=1, R0=USP_NS=0200_6FE0) へ安全に復帰します。",
+          ],
+          changes: [
+            ["HW", "ISP_TR pop: PC_ns=0x7FF1_0400, PSW_ns(IPL=00,U=1,I=0)"],
+            ["HW", "ISP_TR: 8200_0FF8 -> 8200_1000 (空) / R0 = USP_NS(0200_6FE0)"],
+            ["HW", "WID=2(NS), BWID=0 / 内部LI=0 (BWINM=1Eh 保持)"],
+          ],
+          psw: "IPL=00 PM=0 U=1 I=0", pswHi: "HW", pc: "0x7FF1_0400", pcHi: "HW", usp: "0200_6FE0",
+          banked: makeBanked(ISP_TR_BASE, { bwTR: "1Eh", bwS: "1Eh" }),
+          bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: ISP_TR_BASE, ispTrStack: [],
+          rows: makeEmptyRows("ns", "NS", { r2: "0xABCD_0001", r3: "NS値復元済", uspRow: "0x0200_6FE0 (USP_NS)", dr: "3.14159" }),
+          nest: ["(空: NS U=1 クリティカルセクション再開)"],
         },
       ],
     },
@@ -2071,14 +2191,14 @@
     {
       id: "sec_exc",
       label: "7. セキュア例外",
-      summary: "NS が Secure 専用空間（bit31=1）へ不正アクセスし、HW がセキュア例外として EXTB_TR+08h へ強制遷移する流れです。復帰不可のため Root が SESTS/SEA を記録して隔離・停止（リセット）します。",
+      summary: "NS(U=1) が Secure 専用空間（bit31=1）へ不正アクセスし、HW が U=0 強制で EXTB_TR+08h へ遷移する流れです。復帰不可のため Root が SESTS/SEA を記録し USP 含む LIVE を消去して停止（リセット）します。",
       shortSteps: ["不正アクセス前", "例外→RT", "記録・隔離停止"],
       steps: [
         {
-          title: "NS が Secure 空間へ不正アクセス直前",
+          title: "NS(U=1) が Secure 空間へ不正アクセス直前",
           actor: "NS SW", actorKind: "NS", wid: [2, 0, 0, 0],
           desc: [
-            "Non-secure プログラムが bit31=1 の Secure 空間",
+            "Non-secure タスク (U=1, R0=USP_NS=0200_6FE0) が bit31=1 の Secure 空間",
             "(例: 0x8200_0000 = SRAM0 Secure) へリードを試行。",
           ],
           changes: [
@@ -2086,38 +2206,36 @@
             ["NS", "SAU 判定: NS アクセス → S 空間 = 違反!"],
           ],
           warning: "次Step: 命令取消型セキュア例外（元プログラム復帰不可）！", warnKind: "warn",
-          psw: "IPL=04 PM=0 U=0 I=1", pc: "0x7FF1_0900",
+          psw: "IPL=04 PM=0 U=1 I=1", pc: "0x7FF1_0900", usp: "0200_6FE0",
           sau: "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000",
           banked: makeBanked(ISP_TR_BASE), ispTrPtr: ISP_TR_BASE, ispTrStack: [],
-          rows: makeEmptyRows("ns", "NS", { r1: "0x0000_0000", r2: "0xBAD0_0001" }),
-          nest: ["(空: 通常 NS 実行)"],
+          rows: makeEmptyRows("ns", "NS", { r1: "0x0000_0000", r2: "0xBAD0_0001", uspRow: "0x0200_6FE0 (USP_NS)" }),
+          nest: ["(空: 通常 NS U=1 実行)"],
         },
         {
-          title: "セキュア例外発生（HW: EXTB_TR + 08h へ強制遷移）",
+          title: "セキュア例外発生（HW: U=0 強制 & EXTB_TR + 08h へ強制遷移）",
           actor: "HW 自動", actorKind: "HW", wid: [0, 2, 0, 0], widHi: "HW",
           arrow: { from: "NS", to: "RT", label: "セキュア例外\n(EXTB+08h)" },
           desc: [
-            "トランザクションは発行されず、SAU が SESTS.DSER=1 と",
-            "SEA=0x8200_0000 を記録し、Root 例外ベクタへ強制遷移。",
-            "※ 矢印は RXv3e SM 図1.10の下端表記に注意（実体は EXTB_TR+08h）。",
+            "トランザクションは発行されず、SAU が SESTS.DSER=1 と SEA=0x8200_0000 を記録。",
+            "HW が U=0 に強制切替し Root 例外ベクタ (EXTB_TR+08h) へ遷移（RXv3e SM 図1.10注意）。",
           ],
           changes: [
-            ["HW", "WID: BWID=2(NS), WID=0(Root)"],
-            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (PC=0x7FF1_0900)"],
-            ["HW", "SESTS.DSER=1, SEA=0x8200_0000"],
-            ["HW", "PC=*(EXTB_TR+08h)=0xFFF0_0700"],
+            ["HW", "WID: BWID=2(NS), WID=0(Root) / PSW.U=0, I=0"],
+            ["HW", "ISP_TR: 8200_1000 -> 8200_0FF8 (PC=0x7FF1_0900, PSW_ns.U=1)"],
+            ["HW", "SESTS.DSER=1, SEA=0x8200_0000 / PC=*(EXTB_TR+08h)=0xFFF0_0700"],
           ],
           lookup: { tbl: "EXTB_TR", key: 2, who: "NS (SAU違反)", tok: "オフセット+08h", kind: "HW" },
           warning: "復帰不可: TRRTE で元の NS 命令へ戻してはいけません！", warnKind: "danger",
-          psw: "IPL=04 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0700", pcHi: "HW",
+          psw: "IPL=04 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0700", pcHi: "HW", usp: "0200_6FE0",
           sau: "SESTS: ISER=0 DSER=1 | SEA=0x8200_0000", sauDirty: true,
           banked: makeBanked(0x82000FF8), bankedHi: { ISP: [["TR", "HW"]] },
           ispTrPtr: 0x82000FF8,
           ispTrStack: [
             [0x82000FF8, "PC_ns   = 0x7FF1_0900", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("dirty", "NS", { r2: "0xBAD0_0001", r3: "NS値残存!", f: "!!" }),
+          rows: makeEmptyRows("dirty", "NS", { r2: "0xBAD0_0001", r3: "NS値残存!", uspRow: "0x0200_6FE0 (NS値残存!)", f: "!!" }),
           nest: ["(異常: セキュア例外・復帰不可)"],
         },
         {
@@ -2126,25 +2244,284 @@
           arrow: { from: "RT", to: "LOCAL", label: "SW: 隔離 & 停止" },
           desc: [
             "Root が SESTS/SEA で違反内容をログ記録し SECLR.CLR=1。",
-            "※ もし HW 前処理中に発生したら IVC_TR.EXCSE=1 となり、",
-            "その場合も復帰不可のため、システムリセット等で隔離します。",
+            "※ HW 前処理中に発生した場合は IVC_TR.EXCSE=1 となり、いずれにせよ非復帰で停止します。",
           ],
           changes: [
             ["SW", "SESTS=02h(DSER), SEA=0x8200_0000 をログ保存"],
             ["SW", "SAU.SECLR.CLR = 1 -> SESTS.DSER=0"],
-            ["SW", "共有レジスタの LIVE を 0 クリアして隔離"],
+            ["SW", "USP を含む全共有レジスタの LIVE を 0 クリアして隔離"],
             ["SW", "NS を再開せず安全停止 or システムリセット"],
           ],
-          psw: "IPL=04 PM=0 U=0 I=0", pc: "0xFFF0_0740", pcHi: "SW",
+          psw: "IPL=04 PM=0 U=0 I=0", pc: "0xFFF0_0740", pcHi: "SW", usp: "0000_0000",
           sau: "SESTS: ISER=0 DSER=0 (SECLR済) | SEA=0x8200_0000",
           banked: makeBanked(0x82000FF8),
           ispTrPtr: 0x82000FF8,
           ispTrStack: [
             [0x82000FF8, "PC_ns   = 0x7FF1_0900", "HW"],
-            [0x82000FFC, "PSW_ns  = IPL=04 I=1", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
           ],
-          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", dr: "0.0 (zero)" }),
+          rows: makeEmptyRows("clear", "", { r3: "0x0000_0000", uspRow: "0x0000_0000", dr: "0.0 (zero)" }),
           nest: ["(終了: 停止 / リセット待機)"], nestHi: true,
+        },
+      ],
+    },
+
+    // =========================================================================
+    // 8. 多重ネスト (NS → S(SSC1) → NS(CB) → S(SSC2)) ★ 深さ別 USP 退避の証明
+    // =========================================================================
+    {
+      id: "nested_cb_ssc",
+      label: "8. 多重ネスト (CB→再SSC)",
+      summary: "外側NS → S(SSC1) → NS(コールバック) と入った先で、さらに NS(CB) が S(SSC2) を呼ぶ多重ネストです。1スロット固定退避だと外側 NS の USP(6FE0) が上書き消滅するため、深さ別スタック NS_CTX[#0, #1] と USP_S の続き割当 (8200_3FD8→3FB8) が必須になります。",
+      shortSteps: ["NS(CB)実行中", "再SSC2→RT", "★2段目退避", "TRRTE→S(SSC2)", "S(SSC2)積増", "SSC2完了→RT", "★#1のみ復元", "TRRTE→CB再開"],
+      steps: [
+        {
+          title: "NS コールバック実行中（既に NS→S(SSC1)→NS(CB) の2段ネスト中）",
+          actor: "NS SW", actorKind: "NS", wid: [2, 0, 0, 0],
+          uspNsFrames: ["[6FA0..6FDF] NS CB枠 (64B)", "[6FE0..6FFF] 外側NS枠 (32B)"],
+          uspSFrames:  ["[3FD8..3FFF] S(SSC1) 待機枠 (40B)"],
+          desc: [
+            "外側 NS(USP=0200_6FE0) は NS_CTX[#0]、S(SSC1, USP=8200_3FD8) は S_CTX[#0] に退避済。",
+            "NS(CB) は USP_NS の続き (6FE0→6FA0: 計96B) で動作し、さらに SSC2(id=1) を呼ぶ直前！",
+          ],
+          changes: [
+            ["NS", "USP_NS=0200_6FA0 (外側32B + CB 64B = 計96B 積載中)"],
+            ["NS", "R1=0x0000_0077 (SSC2引数), id=1 で TRCALL #1 直前"],
+          ],
+          lookup: { tbl: "TRCTB", key: 1, who: "NS(CB)", tok: "#1 / id=1", kind: "HW", preview: true },
+          psw: "IPL=02 PM=0 U=1 I=1", pc: "0x7FF1_0810", usp: "0200_6FA0",
+          banked: makeBanked(0x82000FF0), ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=18 U=1 I=1", "HW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("ns", "NS", { r1: "0x0000_0077", r2: "0xCB00_1111", uspRow: "0x0200_6FA0 (CB USP_NS)", ns1: "0x0000_1234", ns2: "0xABCD_0001", ns3: "[#0] 外側NS値", nsU: "[#0] 0x0200_6FE0", nsSt: "saved", ...S_NSSC_CTX, sU: "[#0] 0x8200_3FD8", sSt: "saved" }),
+          nest: ["#1 NSSC: S->NS(CB) (S_CTX[#0].usp=8200_3FD8)", "#0 SSC1: NS->S (NS_CTX[#0].usp=0200_6FE0)"],
+        },
+        {
+          title: "TRCALL #1 実行（HW: NS(CB) から再入 SSC2 受付・ISP_TR 24B!）",
+          actor: "HW 自動", actorKind: "HW", wid: [0, 2, 0, 1], widHi: "HW",
+          arrow: { from: "NS", to: "RT", label: "TRCALL #1\n(再SSC2)" },
+          uspNsFrames: ["[6FA0..6FDF] NS CB枠 (64B)", "[6FE0..6FFF] 外側NS枠 (32B)"],
+          uspSFrames:  ["[3FD8..3FFF] S(SSC1) 待機枠 (40B)"],
+          desc: [
+            "HW が U=0 に切り替え、ISP_TR へ3段目の戻り枠 PC_ns+4=0x7FF1_0814 を push (24B)。",
+            "★ もし NS_CTX が1スロット固定だと、次の退避で外側 NS の USP=0200_6FE0 が消滅します！",
+          ],
+          changes: [
+            ["HW", "WID: BWI=1, BWID=2(NS), WID=0(Root) / PSW.U=0, I=0"],
+            ["HW", "ISP_TR: 8200_0FF0 -> 8200_0FE8 (3枠 24B 積載!)"],
+            ["HW", "PC = *(TRCTB+1*4) = 0xFFF0_0400"],
+          ],
+          lookup: { tbl: "TRCTB", key: 1, who: "NS(CB)", tok: "#1 / id=1", kind: "HW" },
+          warning: "要注意: 1スロット固定変数だと NS_CTX[#0](USP=6FE0) が上書き破壊される場面！", warnKind: "danger",
+          psw: "IPL=02 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0400", pcHi: "HW", usp: "0200_6FA0",
+          banked: makeBanked(0x82000FE8), bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FE8,
+          ispTrStack: [
+            [0x82000FE8, "PC_ns+4 = 0x7FF1_0814", "HW"],
+            [0x82000FEC, "PSW_ns  = IPL=02 U=1 I=1", "HW"],
+            [0x82000FF0, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=18 U=1 I=1", "HW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("dirty", "NS", { r1: "0x0000_0077", r2: "0xCB00_1111", r3: "CB値未退避!", uspRow: "0x0200_6FA0 (未退避!)", f: "!!", ns1: "0x0000_1234", ns2: "0xABCD_0001", ns3: "[#0] 外側NS値", nsU: "[#0] 0x0200_6FE0", nsSt: "saved", ...S_NSSC_CTX, sU: "[#0] 0x8200_3FD8", sSt: "saved" }),
+          nest: ["#1 NSSC: S->NS(CB) (S_CTX[#0].usp=8200_3FD8)", "#0 SSC1: NS->S (NS_CTX[#0].usp=0200_6FE0)"],
+        },
+        {
+          title: "★ Root SW: NS_CTX[#1] に2段目退避 & S_CTX[#0].usp(3FD8) の続きを割当",
+          actor: "Root SW", actorKind: "SW", wid: [0, 1, 0, 1], widHi: "SW",
+          arrow: { from: "RT", to: "LOCAL", label: "SW: #1退避&続きSP" },
+          uspNsFrames: ["[6FA0..6FDF] NS CB枠 (64B)", "[6FE0..6FFF] 外側NS枠 (32B)"],
+          uspSFrames:  ["[3FD8..3FFF] S(SSC1) 待機枠 (40B)"],
+          desc: [
+            "NS_CTX[#0](6FE0) を残したまま NS_CTX[#1] に CB の USP=0200_6FA0 を2段目退避！",
+            "さらに USP_S は初期値(4000)ではなく S_CTX[#0]=8200_3FD8 の続きをロードし踏み潰しを防止！",
+          ],
+          changes: [
+            ["SW", "★ NS_CTX[#1].usp = 0200_6FA0 を積増（[#0]=0200_6FE0 も同時保持!）"],
+            ["SW", "★ S_CTX[#0].usp(8200_3FD8) を MVTC USP（SSC1 待機40Bの下から継続使用!）"],
+            ["SW", "*(SSC_API_TBL+1*4)=0xFFF2_0220 を ISP_TR へ push (32B / 4枠!) / BWID=1"],
+          ],
+          lookup: { tbl: "SSC_API_TBL", key: 1, prevTbl: "TRCTB", prevKey: 1, who: "NS(CB)", tok: "#1 / id=1", kind: "SW" },
+          psw: "IPL=02 PM=0 U=0 I=0", pc: "0xFFF0_0460", pcHi: "SW", usp: "8200_3FD8",
+          banked: makeBanked(0x82000FE0), bankedHi: { ISP: [["TR", "SW"]] },
+          ispTrPtr: 0x82000FE0,
+          ispTrStack: [
+            [0x82000FE0, "PC_s    = 0xFFF2_0220", "SW"],
+            [0x82000FE4, "PSW_s   = IPL=04 U=1 I=1", "SW"],
+            [0x82000FE8, "PC_ns+4 = 0x7FF1_0814", "HW"],
+            [0x82000FEC, "PSW_ns  = IPL=02 U=1 I=1", "HW"],
+            [0x82000FF0, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=18 U=1 I=1", "HW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
+          ],
+          rows: [
+            r("R1 (arg)",        "0x0000_0077",               "sw",    "->NS", "[#1] 0077 / [#0] 1234",         "active_save", S_NSSC_CTX.s1,      "saved"),
+            r("R2",              "0x0000_0000",               "clear", "->NS", "[#1] CB00_1111 / [#0] ABCD_0001","active_save", S_NSSC_CTX.s2,      "saved"),
+            r("R3..R15",         "0x0000_0000",               "clear", "->NS", "[#1] CB値 / [#0] 外側NS値",      "active_save", S_NSSC_CTX.s3,      "saved"),
+            r("★ USP (U=1 SP)",  "0x8200_3FD8 (USP_S続き!)",  "sw",    "->NS", "[#1] 0x0200_6FA0 / [#0] 0x0200_6FE0", "active_save", "[#0] 0x8200_3FD8 (基準)", "saved"),
+            r("ACC0 / 1",        "0x0000_0000",               "clear", "->NS", "[#1,#0] 2段退避済",              "active_save", S_NSSC_CTX.sA,      "saved"),
+            r("DR0..DR15",       "0.0 (zero)",                "clear", "->NS", "[#1,#0] 2段退避済",              "active_save", S_NSSC_CTX.sD,      "saved"),
+            r("倍精度FPU制御*",   "DPSW=0100",                 "clear", "->NS", "[#1,#0] 2段退避済",              "active_save", S_NSSC_CTX.sF,      "saved"),
+          ],
+          nest: ["#2 SSC2: NS(CB)->S (NS_CTX[#1].usp=0200_6FA0)", "#1 NSSC: S->NS(CB) (S_CTX[#0].usp=8200_3FD8)", "#0 SSC1: NS->S (NS_CTX[#0].usp=0200_6FE0)"], nestHi: true,
+        },
+        {
+          title: "TRRTE 実行（HW: Secure SSC2 を USP_S=8200_3FD8 の続きから起動）",
+          actor: "HW 自動", actorKind: "HW", wid: [1, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RT", to: "S", label: "TRRTE\n(SSC2起動)" },
+          uspNsFrames: ["[6FA0..6FDF] NS CB枠 (64B)", "[6FE0..6FFF] 外側NS枠 (32B)"],
+          uspSFrames:  ["[3FD8..3FFF] S(SSC1) 待機枠 (40B)"],
+          desc: [
+            "ISP_TR から PC_s=0xFFF2_0220 / PSW_s(U=1) を pop (ISP_TR は 24B 保持)。",
+            "S(SSC2) は S(SSC1) のスタック下端 8200_3FD8 から安全に実行開始します。",
+          ],
+          changes: [
+            ["HW", "ISP_TR pop: PC_s=0xFFF2_0220, PSW_s(U=1) → R0=USP_S(8200_3FD8)"],
+            ["HW", "ISP_TR: 8200_0FE0 -> 8200_0FE8 (戻り枠 3段 24B 保持)"],
+            ["HW", "WID=1(S), BWID=0 / 内部LI=0"],
+          ],
+          psw: "IPL=04 PM=0 U=1 I=1", pswHi: "HW", pc: "0xFFF2_0220", pcHi: "HW", usp: "8200_3FD8",
+          banked: makeBanked(0x82000FE8), bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FE8,
+          ispTrStack: [
+            [0x82000FE8, "PC_ns+4 = 0x7FF1_0814", "HW"],
+            [0x82000FEC, "PSW_ns  = IPL=02 U=1 I=1", "HW"],
+            [0x82000FF0, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=18 U=1 I=1", "HW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("clear", "", { r1: "0x0000_0077", r3: "0x0000_0000", uspRow: "0x8200_3FD8 (USP_S)", uspSt: "s", dr: "0.0 (zero)", ns1: "[#1] 0077 / [#0] 1234", ns2: "[#1] CB00 / [#0] ABCD", ns3: "2段退避中", nsU: "[#1] 0x0200_6FA0 / [#0] 0x0200_6FE0", nsA: "2段退避中", nsD: "2段退避中", nsF: "2段退避中", nsSt: "saved", ...S_NSSC_CTX, sU: "[#0] 0x8200_3FD8", sSt: "saved" }),
+          nest: ["#2 SSC2: NS(CB)->S (NS_CTX[#1].usp=0200_6FA0)", "#1 NSSC: S->NS(CB) (S_CTX[#0].usp=8200_3FD8)", "#0 SSC1: NS->S (NS_CTX[#0].usp=0200_6FE0)"],
+        },
+        {
+          title: "Secure(SSC2) 実行中（USP_S を 8200_3FB8 まで積増: 計72B 共存!）",
+          actor: "S SW", actorKind: "S", wid: [1, 0, 0, 0],
+          uspNsFrames: ["[6FA0..6FDF] NS CB枠 (64B)", "[6FE0..6FFF] 外側NS枠 (32B)"],
+          uspSFrames:  ["[3FB8..3FD7] S(SSC2) 枠 (32B)", "[3FD8..3FFF] S(SSC1) 待機枠 (40B)"],
+          desc: [
+            "USP_S 上に SSC1 枠(40B) と SSC2 枠(32B) の計 72B が衝突せず共存！",
+            "同時に USP_NS(96B)・ISP_TR(24B)・NS_CTX(2段)・S_CTX(1段) もすべて保持中。",
+          ],
+          changes: [
+            ["S", "USP_S: 8200_3FD8 -> 8200_3FB8 (SSC2 が 32B 使用 → 完了時 3FD8 へ戻す)"],
+            ["S", "R1=0x0000_0000 (SSC2戻り値OK), R2=0x5EC2_9999"],
+          ],
+          psw: "IPL=04 PM=0 U=1 I=1", pc: "0xFFF2_0240", pcHi: "S", usp: "8200_3FB8",
+          banked: makeBanked(0x82000FE8), ispTrPtr: 0x82000FE8,
+          ispTrStack: [
+            [0x82000FE8, "PC_ns+4 = 0x7FF1_0814", "HW"],
+            [0x82000FEC, "PSW_ns  = IPL=02 U=1 I=1", "HW"],
+            [0x82000FF0, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=18 U=1 I=1", "HW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("s", "S", { r2: "0x5EC2_9999", uspRow: "0x8200_3FB8 (USP_S 72B!)", ns1: "[#1] 0077 / [#0] 1234", ns2: "[#1] CB00 / [#0] ABCD", ns3: "2段退避中", nsU: "[#1] 0x0200_6FA0 / [#0] 0x0200_6FE0", nsA: "2段退避中", nsD: "2段退避中", nsF: "2段退避中", nsSt: "saved", ...S_NSSC_CTX, sU: "[#0] 0x8200_3FD8", sSt: "saved" }),
+          nest: ["#2 SSC2: NS(CB)->S (NS_CTX[#1].usp=0200_6FA0)", "#1 NSSC: S->NS(CB) (S_CTX[#0].usp=8200_3FD8)", "#0 SSC1: NS->S (NS_CTX[#0].usp=0200_6FE0)"],
+        },
+        {
+          title: "SSC2 関数エピローグ(USP=3FD8) → TRCALL #0 で Root 復帰",
+          actor: "HW 自動", actorKind: "HW", wid: [0, 1, 0, 1], widHi: "HW",
+          arrow: { from: "S", to: "RT", label: "TRCALL #0\n(SSC2完了)" },
+          uspNsFrames: ["[6FA0..6FDF] NS CB枠 (64B)", "[6FE0..6FFF] 外側NS枠 (32B)"],
+          uspSFrames:  ["[3FD8..3FFF] S(SSC1) 待機枠 (40B)"],
+          desc: [
+            "SSC2 が自身の 32B を解放して USP=8200_3FD8 に戻し TRCALL #0。",
+            "HW が U=0 強制で ISP_TR へ 8B push (32B)。",
+          ],
+          changes: [
+            ["S", "SSC2 エピローグで USP_S: 8200_3FB8 -> 8200_3FD8"],
+            ["HW", "WID: BWI=1, BWID=1(S), WID=0(Root) / PSW.U=0, I=0"],
+            ["HW", "ISP_TR: 8200_0FE8 -> 8200_0FE0 (PC_s+4=0xFFF2_0244 push)"],
+          ],
+          lookup: { tbl: "TRCTB", key: 0, who: "S(SSC2)", tok: "#0", kind: "HW" },
+          warning: "機密漏えい注意: SSC2 の残存値を消去し NS_CTX[#1] のみ復元する！", warnKind: "danger",
+          psw: "IPL=04 PM=0 U=0 I=0", pswHi: "HW", pc: "0xFFF0_0680", pcHi: "HW", usp: "8200_3FD8",
+          banked: makeBanked(0x82000FE0), bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FE0,
+          ispTrStack: [
+            [0x82000FE0, "PC_s+4  = 0xFFF2_0244", "HW"],
+            [0x82000FE4, "PSW_s   = IPL=04 U=1 I=1", "HW"],
+            [0x82000FE8, "PC_ns+4 = 0x7FF1_0814", "HW"],
+            [0x82000FEC, "PSW_ns  = IPL=02 U=1 I=1", "HW"],
+            [0x82000FF0, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=18 U=1 I=1", "HW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("dirty", "S", { r2: "0x5EC2_9999", r3: "SSC2値残存!", uspRow: "0x8200_3FD8 (S値残存!)", f: "!!", ns1: "[#1] 0077 / [#0] 1234", ns2: "[#1] CB00 / [#0] ABCD", ns3: "2段退避中", nsU: "[#1] 0x0200_6FA0 / [#0] 0x0200_6FE0", nsA: "2段退避中", nsD: "2段退避中", nsF: "2段退避中", nsSt: "saved", ...S_NSSC_CTX, sU: "[#0] 0x8200_3FD8", sSt: "saved" }),
+          nest: ["#2 SSC2 完了(次Stepで #1 のみpop)", "#1 NSSC: S->NS(CB) (S_CTX[#0].usp=8200_3FD8)", "#0 SSC1: NS->S (NS_CTX[#0].usp=0200_6FE0)"],
+        },
+        {
+          title: "★ Root SW: 8B破棄・NS_CTX[#1](6FA0) のみ pop 復元（#0 は無傷で保持!）",
+          actor: "Root SW", actorKind: "SW", wid: [0, 2, 0, 1], widHi: "SW",
+          arrow: { from: "RT", to: "LOCAL", label: "SW: #1のみpop復元" },
+          uspNsFrames: ["[6FA0..6FDF] NS CB枠 (64B)", "[6FE0..6FFF] 外側NS枠 (32B)"],
+          uspSFrames:  ["[3FD8..3FFF] S(SSC1) 待機枠 (40B)"],
+          desc: [
+            "NS_CTX[#1] だけを pop して CB の USP=0200_6FA0 とレジスタを復元！",
+            "外側の NS_CTX[#0](0200_6FE0) と S_CTX[#0](8200_3FD8) は無傷のまま残ります。",
+          ],
+          changes: [
+            ["SW", "ISP_TR: 8200_0FE0 -> 8200_0FE8 (8B 破棄)"],
+            ["SW", "★ NS_CTX[#1].usp(0200_6FA0) → MVTC USP（NS_CTX[#0]=6FE0 は保持!）"],
+            ["SW", "WID.BWID=2(NS) / Nest[#2] pop"],
+          ],
+          psw: "IPL=04 PM=0 U=0 I=0", pc: "0xFFF0_06B4", pcHi: "SW", usp: "0200_6FA0",
+          banked: makeBanked(0x82000FE8), bankedHi: { ISP: [["TR", "SW"]] },
+          ispTrPtr: 0x82000FE8,
+          ispTrStack: [
+            [0x82000FE8, "PC_ns+4 = 0x7FF1_0814", "HW"],
+            [0x82000FEC, "PSW_ns  = IPL=02 U=1 I=1", "HW"],
+            [0x82000FF0, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=18 U=1 I=1", "HW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
+          ],
+          rows: [
+            r("R1 (ret)",        "0x0000_0000",           "sw",       "",     "[#0] 0x0000_1234 (#1解放)", "active_restore", S_NSSC_CTX.s1,      "saved"),
+            r("R2",              "0xCB00_1111",           "restored", "<-NS", "[#0] 0xABCD_0001 (#1解放)", "active_restore", S_NSSC_CTX.s2,      "saved"),
+            r("R3..R15",         "CB値復元済",             "restored", "<-NS", "[#0] 外側NS値 (#1解放)",     "active_restore", S_NSSC_CTX.s3,      "saved"),
+            r("★ USP (U=1 SP)",  "0x0200_6FA0 (CB USP)",  "restored", "<-NS", "[#0] 0x0200_6FE0 (#1解放)", "active_restore", "[#0] 0x8200_3FD8", "saved"),
+            r("ACC0 / 1",        "CB値復元済",             "restored", "<-NS", "[#0] 0x0000_0010",          "saved",          S_NSSC_CTX.sA,      "saved"),
+            r("DR0..DR15",       "CB値復元済",             "restored", "<-NS", "[#0] 3.14159",              "saved",          S_NSSC_CTX.sD,      "saved"),
+            r("倍精度FPU制御*",   "DPSW=0100",             "restored", "<-NS", "[#0] DPSW=0100",            "saved",          S_NSSC_CTX.sF,      "saved"),
+          ],
+          nest: ["#1 NSSC: S->NS(CB) (S_CTX[#0].usp=8200_3FD8)", "#0 SSC1: NS->S (NS_CTX[#0].usp=0200_6FE0)"], nestHi: true,
+        },
+        {
+          title: "TRRTE 実行（HW: NS コールバックへ U=1・USP=6FA0 で復帰！以降も順次復帰可）",
+          actor: "HW 自動", actorKind: "HW", wid: [2, 0, 0, 0], widHi: "HW",
+          arrow: { from: "RT", to: "NS", label: "TRRTE\n(CB再開)" },
+          uspNsFrames: ["[6FA0..6FDF] NS CB枠 (64B)", "[6FE0..6FFF] 外側NS枠 (32B)"],
+          uspSFrames:  ["[3FD8..3FFF] S(SSC1) 待機枠 (40B)"],
+          desc: [
+            "NS(CB) が PC=0x7FF1_0814・USP=0200_6FA0 で再開！",
+            "このあと CB 完了 → S(SSC1, USP=3FD8) 再開 → 外側 NS(USP=6FE0) へ無傷で戻れます。",
+          ],
+          changes: [
+            ["HW", "ISP_TR pop: PC_ns+4=0x7FF1_0814, PSW_ns(IPL=02,U=1,I=1)"],
+            ["HW", "ISP_TR: 8200_0FE8 -> 8200_0FF0 (残り2段 16B 保持)"],
+            ["HW", "WID=2(NS), BWID=0 / R0=USP_NS(0200_6FA0)"],
+          ],
+          psw: "IPL=02 PM=0 U=1 I=1", pswHi: "HW", pc: "0x7FF1_0814", pcHi: "HW", usp: "0200_6FA0",
+          banked: makeBanked(0x82000FF0), bankedHi: { ISP: [["TR", "HW"]] },
+          ispTrPtr: 0x82000FF0,
+          ispTrStack: [
+            [0x82000FF0, "PC_s+4  = 0xFFF2_0504", "HW"],
+            [0x82000FF4, "PSW_s   = IPL=18 U=1 I=1", "HW"],
+            [0x82000FF8, "PC_ns+4 = 0x7FF1_0124", "HW"],
+            [0x82000FFC, "PSW_ns  = IPL=04 U=1 I=1", "HW"],
+          ],
+          rows: makeEmptyRows("ns", "NS", { r2: "0xCB00_1111", r3: "CB継続実行", uspRow: "0x0200_6FA0 (CB USP_NS)", ns1: "0x0000_1234", ns2: "0xABCD_0001", ns3: "[#0] 外側NS値", nsU: "[#0] 0x0200_6FE0", nsSt: "saved", ...S_NSSC_CTX, sU: "[#0] 0x8200_3FD8", sSt: "saved" }),
+          nest: ["#1 NSSC: S->NS(CB) (S_CTX[#0].usp=8200_3FD8)", "#0 SSC1: NS->S (NS_CTX[#0].usp=0200_6FE0)"],
         },
       ],
     },
@@ -2187,53 +2564,67 @@
 
   function describeRegCtrl(prev, s) {
     if (s.isReset) {
-      return { cls: "hi-hw", badge: "HW 自動", text: "リセット解除: WID=0(TR)・BWID=0・BITW=0・BWI=0、ISP_*=0、TRCTB/WINTB=8000_0000、PRTZCR.PRTZC=0・SAU.AAS.NS=0（Flat起動）" };
+      return { cls: "hi-hw", badge: "HW 自動", text: "リセット解除: WID=0(TR)・BWID=0・BITW=0・BWI=0、PSW.U=0、ISP_*=0、USP=0、TRCTB/WINTB=8000_0000、PRTZCR.PRTZC=0・SAU.AAS.NS=0（Flat起動）" };
     }
     if (!prev) return { cls: "", badge: "参照", text: "WID.BWID は Root SV のみ R/W（S/NS では常時 0 読出し・書込無視）" };
     const lbl = (s.arrow && s.arrow.label) || "";
+    const prevPsw = parsePsw(prev.psw);
+    const curPsw = parsePsw(s.psw);
     if (s.actorKind === "HW" && lbl.startsWith("TRRTE")) {
+      const spSrc = prevPsw && prevPsw.u === 1 ? "★SP_TR=USP(Root U=1!)" : "SP_TR=ISP_TR(Root U=0)";
       const mask = prev.wid[1] === 2 ? " / PSW.IPL[4]を0マスク" : "";
-      return { cls: "hi-hw", badge: "TRRTE (HW)", text: `ISP_TR から PC・PSW を pop → WID.WID ← BWID(${wFmt(prev.wid[1])})、BWID/BITW/BWI/内部LI ← 0${mask}` };
+      const uInfo = curPsw ? ` / PSW.U=${curPsw.u}復元` : "";
+      return { cls: "hi-hw", badge: "TRRTE (HW)", text: `${spSrc} から PC・PSW を pop → WID.WID ← BWID(${wFmt(prev.wid[1])})、BWID/BITW/BWI/内部LI ← 0${mask}${uInfo}` };
     }
     if (s.actorKind === "HW" && lbl.startsWith("TRCALL")) {
-      const prevI = (parsePsw(prev.psw) || {}).i ?? 0;
+      const prevI = (prevPsw || {}).i ?? 0;
       const num = (/#(\d+)/.exec(lbl) || [])[1] ?? "idx";
-      return { cls: "hi-hw", badge: "TRCALL (HW)", text: `WID.BWI ← PSW.I(${prevI})、BWID ← WID(${prev.wid[0]}=${WNAME[prev.wid[0]]})、WID ← 0(TR) / PSW.I=U=PM=0 / ISP_TR へ PC+4・PSW を push / PC ← *(TRCTB+${num}*4)` };
+      return { cls: "hi-hw", badge: "TRCALL (HW)", text: `WID.BWI ← PSW.I(${prevI})、BWID ← WID(${prev.wid[0]}=${WNAME[prev.wid[0]]})、WID ← 0(TR) / ★PSW.U=0強制・I=PM=0 / ISP_TR へ PC+4・PSW を push / PC ← *(TRCTB+${num}*4)` };
     }
     if (s.lookup && s.lookup.tbl === "WINTB") {
       const tw = s.wid[2];
-      return { cls: "hi-hw", badge: "遷移割込 (HW)", text: `WID.BWID ← WID(${prev.wid[0]}=${WNAME[prev.wid[0]]})、BITW ← ${wFmt(tw)}、WID ← 0(TR) / PSW.I=U=PM=0・IPL←IPR / IVC_TR・IVC_${WNAME[tw]}.BWINM ← ベクタ / ISP_TR へ push / PC ← *(WINTB+${tw}*4)` };
+      return { cls: "hi-hw", badge: "遷移割込 (HW)", text: `WID.BWID ← WID(${prev.wid[0]}=${WNAME[prev.wid[0]]})、BITW ← ${wFmt(tw)}、WID ← 0(TR) / ★PSW.U=0強制・I=PM=0・IPL←IPR / IVC_TR・IVC_${WNAME[tw]}.BWINM ← ベクタ / ISP_TR へ push / PC ← *(WINTB+${tw}*4)` };
     }
     if (s.lookup && s.lookup.tbl === "EXTB_TR") {
-      return { cls: "hi-hw", badge: "例外 (HW)", text: `WID.BWID ← WID(${prev.wid[0]}=${WNAME[prev.wid[0]]})、WID ← 0(TR) / PSW.I=U=PM=0 / ISP_TR へ push / PC ← *(EXTB_TR+08h)（復帰不可）` };
+      return { cls: "hi-hw", badge: "例外 (HW)", text: `WID.BWID ← WID(${prev.wid[0]}=${WNAME[prev.wid[0]]})、WID ← 0(TR) / ★PSW.U=0強制・I=PM=0 / ISP_TR へ push / PC ← *(EXTB_TR+08h)（復帰不可）` };
     }
     const notes = [];
+    if (s.ctrlExtra) notes.push(s.ctrlExtra);
+    else if (prevPsw && curPsw && prevPsw.u !== curPsw.u) {
+      notes.push(curPsw.u === 1
+        ? `★SETPSW U: PSW.U 0→1（現役 R0 が ISP_${WNAME[s.wid[0]]} → LIVE USP へ切替!）`
+        : `★CLRPSW U: PSW.U 1→0（現役 R0 が LIVE USP → ISP_${WNAME[s.wid[0]]} へ切替!）`);
+    }
     if (prev.wid[1] !== s.wid[1]) {
-      notes.push(`MVTC(Root SV): WID.BWID ${wFmt(prev.wid[1])} → ${wFmt(s.wid[1])}（次TRRTEの遷移先。ISP_TR は PC/PSW のみ）`);
+      notes.push(`MVTC(Root SV): WID.BWID ${wFmt(prev.wid[1])} → ${wFmt(s.wid[1])}`);
     }
     if (prev.isReset && !s.isReset) {
       notes.push(`TRMVTC(Root SV): TRCTB=${fmtAddr(TRCTB_BASE)} / WINTB=${fmtAddr(WINTB_BASE)} ｜ MMIO書込: CPSCU.PRTZCR.PRTZC=1 / SAU.AAS.NS=1`);
     }
-    const bankDiffs = [];
+    const mvtcDiffs = [];
+    const trmvtcDiffs = [];
     const spOps = [];
     ["ISP", "INTB", "EXTB", "IVC"].forEach((rn) => {
       ["TR", "S", "NS"].forEach((cn, ci) => {
         if (prev.banked[rn][ci] !== s.banked[rn][ci]) {
           const item = `${rn}_${cn}: ${prev.banked[rn][ci]} → ${s.banked[rn][ci]}`;
           if (rn === "ISP" && prev.banked[rn][ci] !== "0000_0000") spOps.push(item);
-          else bankDiffs.push(item);
+          else if (rn === "IVC" || ci !== s.wid[0]) trmvtcDiffs.push(item);
+          else mvtcDiffs.push(item);
         }
       });
     });
-    if (prev.usp !== s.usp && s.usp) {
-      bankDiffs.push(`USP: ${prev.usp} → ${s.usp}`);
+    if (prev.usp && s.usp && prev.usp !== s.usp && !s.ctrlExtra) {
+      if (s.actorKind === "SW" || prev.usp === "0000_0000") mvtcDiffs.push(`USP: ${prev.usp} → ${s.usp}`);
+      else spOps.push(`USP: ${prev.usp} → ${s.usp}`);
     }
-    if (bankDiffs.length) {
-      const nonTr = bankDiffs.some((d) => !d.includes("_TR:"));
-      const op = s.actorKind === "SW" ? "MVTC/TRMVTC" : "MVTC";
-      notes.push(`${op}: ${bankDiffs.join(" / ")}${nonTr ? "（通常スタック・ベクタ用、ISP_TR とは別）" : ""}`);
+    if (mvtcDiffs.length && !s.ctrlExtra) {
+      notes.push(`MVTC: ${mvtcDiffs.join(" / ")}`);
     }
-    if (spOps.length) {
+    if (trmvtcDiffs.length && !s.ctrlExtra) {
+      notes.push(`TRMVTC: ${trmvtcDiffs.join(" / ")}`);
+    }
+    if (spOps.length && !s.ctrlExtra) {
       notes.push(`SP操作: ${spOps.join(" / ")}`);
     }
     if (prev.sau && s.sau && prev.sau !== s.sau) {
@@ -2312,12 +2703,33 @@
         if (!psw) errs.push(`${tag} invalid PSW format: ${s.psw}`);
         if (![0, 1, 2].includes(s.wid[0])) errs.push(`${tag} invalid WID: ${s.wid[0]}`);
         if (s.banked.ISP[0] !== fmtAddr(s.ispTrPtr)) errs.push(`${tag} ISP_TR text mismatch`);
-        if (s.rows.length !== 6) errs.push(`${tag} rows.length ${s.rows.length} != 6`);
+        if (s.rows.length !== 7 || s.rows[3].name !== "★ USP (U=1 SP)") errs.push(`${tag} rows must have 7 entries with USP at [3]`);
         s.rows.forEach((row) => {
           if (!VALID_LIVE_ST.has(row.liveSt)) errs.push(`${tag} invalid liveSt: ${row.liveSt}`);
           if (!VALID_CTX_ST.has(row.nsSt)) errs.push(`${tag} invalid nsSt: ${row.nsSt}`);
           if (!VALID_CTX_ST.has(row.sSt)) errs.push(`${tag} invalid sSt: ${row.sSt}`);
         });
+        const uspHex = s.usp || "0000_0000";
+        if (s.usp && !s.rows[3].live.replace(/_/g, "").toUpperCase().includes(uspHex.replace(/_/g, "").toUpperCase())) {
+          errs.push(`${tag} USP row ${s.rows[3].live} != s.usp ${s.usp}`);
+        }
+        if (psw && psw.u === 1) {
+          if (uspHex === "0000_0000") errs.push(`${tag} PSW.U=1 with USP=0`);
+          else if (s.wid[0] === 2 && parseHex(uspHex) >= 0x80000000) errs.push(`${tag} NS PSW.U=1 pointing to Secure USP ${uspHex}`);
+          else if (s.wid[0] === 1 && parseHex(uspHex) < 0x80000000) errs.push(`${tag} S PSW.U=1 pointing to NS USP ${uspHex}`);
+        }
+        if (s.uspSStack && s.uspSStack.length) {
+          const uTop = parseHex(uspHex);
+          if (s.uspSStack.length % 2 !== 0) errs.push(`${tag} uspSStack length ${s.uspSStack.length} not even`);
+          if (uTop > USP_S_BASE || uTop + s.uspSStack.length * 4 > USP_S_BASE) {
+            errs.push(`${tag} uspSStack exceeds USP_S_BASE (${uspHex})`);
+          }
+          s.uspSStack.forEach(([addr, lbl], k) => {
+            if (addr !== uTop + k * 4) errs.push(`${tag} uspSStack addr gap at ${k}`);
+            const pm = /0x[0-9A-Fa-f_]+/.exec(lbl);
+            if (pm && !PC_NOTE[pm[0]]) errs.push(`${tag} missing PC_NOTE for ${pm[0]}`);
+          });
+        }
         if (s.banked.ISP[s.wid[0]] === "0000_0000" && psw && psw.i === 1) {
           errs.push(`${tag} ISP_${WNAME[s.wid[0]]}=0 with PSW.I=1 (crash risk)`);
         }
@@ -2364,17 +2776,31 @@
           });
           if (s.actorKind === "HW" && s.arrow && s.arrow.label.startsWith("TRRTE")) {
             if (prev.wid[1] !== s.wid[0]) errs.push(`${tag} TRRTE target ${s.wid[0]} != prev BWID ${prev.wid[1]}`);
-            if (s.ispTrPtr !== prev.ispTrPtr + 8) errs.push(`${tag} TRRTE must pop 8B`);
-            if (prev.ispTrStack.length < 2) {
-              errs.push(`${tag} TRRTE on empty ISP_TR stack`);
+            const fromUsp = !!(prevPsw && prevPsw.u === 1);
+            const srcStk = fromUsp ? (prev.uspSStack || []) : prev.ispTrStack;
+            if (fromUsp) {
+              if (s.ispTrPtr !== prev.ispTrPtr) errs.push(`${tag} TRRTE(U=1) must not change ISP_TR`);
+              if ((s.uspSStack || []).length !== srcStk.length - 2) errs.push(`${tag} TRRTE(U=1) must pop 8B from uspSStack`);
+              if (parseHex(uspHex) !== parseHex(prev.usp || "0000_0000") + 8) {
+                errs.push(`${tag} TRRTE(U=1) must advance USP by +8 (${prev.usp} -> ${uspHex})`);
+              }
+            } else if (s.ispTrPtr !== prev.ispTrPtr + 8) {
+              errs.push(`${tag} TRRTE must pop 8B from ISP_TR`);
+            }
+            if (srcStk.length < 2) {
+              errs.push(`${tag} TRRTE on empty ${fromUsp ? "USP_S" : "ISP_TR"} stack`);
             } else {
-              const pcM = /0x[0-9A-Fa-f_]+/.exec(prev.ispTrStack[0][1]);
+              const pcM = /0x[0-9A-Fa-f_]+/.exec(srcStk[0][1]);
               if (!pcM || s.pc !== pcM[0]) errs.push(`${tag} TRRTE PC ${s.pc} != popped ${pcM ? pcM[0] : "?"}`);
-              const pswM = /IPL=(\d+)\s+I=(\d+)/.exec(prev.ispTrStack[1][1]);
-              if (psw && pswM) {
-                const expIpl = s.wid[0] === 2 ? Number(pswM[1]) & 0x0f : Number(pswM[1]);
+              const pStr = srcStk[1][1];
+              const iplM = /IPL=(\d+)/.exec(pStr);
+              const iM = /I=(\d+)/.exec(pStr);
+              const uM = /U=(\d+)/.exec(pStr);
+              if (psw && iplM && iM) {
+                const expIpl = s.wid[0] === 2 ? Number(iplM[1]) & 0x0f : Number(iplM[1]);
                 if (psw.ipl !== expIpl) errs.push(`${tag} TRRTE IPL ${psw.ipl} != popped ${expIpl}`);
-                if (psw.i !== Number(pswM[2])) errs.push(`${tag} TRRTE I ${psw.i} != popped ${pswM[2]}`);
+                if (psw.i !== Number(iM[1])) errs.push(`${tag} TRRTE I ${psw.i} != popped ${iM[1]}`);
+                if (uM && psw.u !== Number(uM[1])) errs.push(`${tag} TRRTE U ${psw.u} != popped ${uM[1]}`);
               }
             }
             if (s.wid[1] !== 0 || s.wid[2] !== 0 || s.wid[3] !== 0) errs.push(`${tag} TRRTE must clear BWID/BITW/BWI`);
@@ -2389,6 +2815,7 @@
               if (s.wid[1] !== prev.wid[0]) errs.push(`${tag} BWID must save prev WID`);
               if (s.ispTrPtr !== prev.ispTrPtr - 8) errs.push(`${tag} trap/IRQ/exc must push 8B`);
               if (psw && psw.i !== 0) errs.push(`${tag} trap/IRQ/exc must clear PSW.I`);
+              if (psw && psw.u !== 0) errs.push(`${tag} trap/IRQ/exc must clear PSW.U`);
             }
             if (isTrCall && prevPsw && s.wid[3] !== prevPsw.i) errs.push(`${tag} TRCALL BWI != prev PSW.I`);
           }
@@ -2731,11 +3158,14 @@
 
     // Per-world PC indicator & banked registers inside each lane
     const frames = parseStackFrames(s.ispTrStack);
+    const uspFrames = parseStackFrames(s.uspSStack || []).map((f) => ({ ...f, onUspS: true }));
+    const allFrames = [...frames, ...uspFrames];
     const fmtWorldPc = (world) => {
       if (w === world) return `PC: ${s.pc}`;
-      const hit = frames.find((f) => f.world === world);
-      if (!hit) return "退避PC(ISP_TR): なし";
-      return `${hit.kind === "SW" ? "遷移先PC(SW)" : "退避PC(HW)"}: ${hit.pc}`;
+      const hit = allFrames.find((f) => f.world === world);
+      if (!hit) return "退避PC: なし";
+      const src = hit.onUspS ? "USP_S" : hit.kind;
+      return `${hit.kind === "SW" ? "遷移先PC" : "退避PC"}(${src}): ${hit.pc}`;
     };
     $("pcNS").textContent = fmtWorldPc(2);
     $("pcRT").textContent = w === 0 ? `PC: ${s.pc}` : "(非実行中)";
@@ -2774,13 +3204,44 @@
     rc.className = "reg-box" + (s.pcHi === "HW" ? " hi-hw" : s.pcHi === "SW" ? " hi-sw" : s.pcHi === "S" ? " hi-s" : s.pcHi === "NS" ? " hi-ns" : "");
     rc.textContent = `PC=${s.pc}`;
 
-    const usp = s.usp ?? (s.isReset ? "0000_0000" : "0200_7000");
+    const usp = s.usp ?? (s.isReset ? "0000_0000" : "0200_6FE0");
+    const curPsw = parsePsw(s.psw) || { u: 0, i: 0, ipl: 0 };
+    const parseHex32 = (str) => parseInt(String(str).replace(/^0x/i, "").replace(/_/g, ""), 16) >>> 0;
+    const uspNum = parseHex32(usp);
     $("singleRegs").innerHTML =
-      `<b>Root専用:</b> <span class="mono">FINTV=不定(Flat専用)</span> &nbsp;|&nbsp; <b>Root/S(SV書込):</b> <span class="mono">WPRI=0000_0000</span> &nbsp;|&nbsp; <b>全ワールド:</b> <span class="mono">USP=${usp}  FPSW=0000_0100</span>(DN=1)`;
+      `<b>Root専用:</b> <span class="mono">FINTV=不定(Flat専用)</span> &nbsp;|&nbsp; <b>Root/S(SV書込):</b> <span class="mono">WPRI=0000_0000</span> &nbsp;|&nbsp; <b>全ワールド共有:</b> <span class="mono">USP=${usp}  FPSW=0000_0100</span>(DN=1)`;
 
     const sau = $("sauBar");
     sau.className = "sau-bar" + (s.sauDirty ? " hi-dirty" : "");
     sau.textContent = `SAU: ${s.sau || "SESTS: ISER=0 DSER=0 | SEA=0x0000_0000"}`;
+
+    // Active R0 selector & stack-backup depth counter
+    const uspRow = s.rows[3];
+    const extractSlots = (bkStr) => {
+      const out = [];
+      const re = /\[#(\d+)\]\s*(0x)?([0-9A-Fa-f]{4}_[0-9A-Fa-f]{4})/g;
+      let m2;
+      while ((m2 = re.exec(bkStr || ""))) out.push({ d: Number(m2[1]), addr: m2[3].toUpperCase() });
+      return out;
+    };
+    const nsSlots = extractSlots(uspRow.nsBk);
+    const sSlots = extractSlots(uspRow.sBk);
+    const nsTopIdx = nsSlots[0] ? nsSlots[0].d : 0;
+    const sTopIdx = sSlots[0] ? sSlots[0].d : 0;
+    let r0Key = w === 0 ? "ISP_TR" : w === 1 ? "ISP_S" : "ISP_NS";
+    let r0Addr = s.banked.ISP[w];
+    let r0Desc = `ISP_${WNAME[w]} (${r0Addr})`;
+    if (curPsw.u === 1) {
+      r0Key = uspNum >= 0x80000000 ? "USP_S" : "USP_NS";
+      r0Addr = usp;
+      r0Desc = `LIVE USP → ${r0Key} (${usp})`;
+    }
+    const trrteHint = w === 0
+      ? ` ※次 TRRTE の pop 元: <code>SP_TR = ${curPsw.u === 1 ? "USP_S (Root U=1!)" : "ISP_TR (Root U=0)"}</code>`
+      : "";
+    $("r0MuxBar").innerHTML =
+      `<span><b>★現役 R0 (SP) セレクタ:</b> <code>WID=${w}(${WNAME[w]})</code> × <code>PSW.U=${curPsw.u}</code> ──▶ <span class="badge b-r0">R0 = ${esc(r0Desc)}</span>${trrteHint}</span>` +
+      `<span><b>USP退避スタック深さ:</b> <code>NS_CTX: ${nsSlots.length}段</code> ／ <code>S_CTX: ${sSlots.length}段</code></span>`;
 
     const ctrl = describeRegCtrl(prev, s);
     const rcb = $("regCtrlBar");
@@ -2802,8 +3263,8 @@
       if (f === "!!") return `<span class="badge b-dirty">未退避!</span>`;
       return "";
     };
-    $("cmpBody").innerHTML = s.rows.map((row) => `
-      <tr>
+    $("cmpBody").innerHTML = s.rows.map((row, rIdx) => `
+      <tr class="${rIdx === 3 ? "usp-row" : ""}">
         <td class="reg-name">${esc(row.name)}</td>
         <td class="mono ${liveCls[row.liveSt] || ""}">${esc(row.live)}</td>
         <td class="flow-cell">${flowBadge(row.flow)}</td>
@@ -2812,94 +3273,166 @@
       </tr>
     `).join("");
 
-    // RAM boxes: keep ISP_TR header strictly about ISP_TR (never hijack with ISP_S/ISP_NS diffs)
-    const ispDelta = $("ispDelta");
-    const ispBox = $("ispTrBox");
+    // 5-stack & USP/ISP backup overview renderer
     const idf = classifyIspDelta(prev, s);
-    const { kind, isNonRet, isPop, isPush, isSwDiscard, isReplace } = idf;
+    const { isNonRet, isPop, isPush, isSwDiscard, isReplace } = idf;
+    const prevPsw = prev ? parsePsw(prev.psw) : null;
+    const isUspTrrtePop = !!(prev && s.actorKind === "HW" && s.arrow && s.arrow.label.startsWith("TRRTE") && prevPsw && prevPsw.u === 1);
 
-    if (kind === "init") {
-      ispDelta.className = "isp-delta hi-sw";
-      ispDelta.textContent = `ISP_TR: ${fmtAddr(prev.ispTrPtr)} → ${fmtAddr(s.ispTrPtr)}（Root 初期設定）`;
-    } else if (kind === "pop") {
-      ispDelta.className = "isp-delta hi-ok";
-      ispDelta.textContent = `ISP_TR: ${fmtAddr(prev.ispTrPtr)} → ${fmtAddr(s.ispTrPtr)}（HW pop 8B → PC=${s.pc}, PSW=${s.psw.replace(" PM=0 U=0", "")}）`;
-    } else if (kind === "discard") {
-      const nxt = s.ispTrStack[0] ? `[${fmtAddr(s.ispTrStack[0][0])}] ${s.ispTrStack[0][1].trim()}` : "(空)";
-      ispDelta.className = "isp-delta hi-sw";
-      ispDelta.textContent = `ISP_TR: ${fmtAddr(prev.ispTrPtr)} → ${fmtAddr(s.ispTrPtr)}（SW 8B 破棄 / 次先頭: ${nxt}）`;
-    } else if (kind === "replace") {
-      ispDelta.className = "isp-delta hi-sw";
-      ispDelta.textContent = `ISP_TR: ${fmtAddr(prev.ispTrPtr)} → ${fmtAddr(prev.ispTrPtr + 8)}（SW 8B 破棄）→ ${fmtAddr(s.ispTrPtr)}（SW push 8B）`;
-    } else if (kind === "push") {
-      ispDelta.className = `isp-delta ${s.actorKind === "HW" ? "hi-hw" : "hi-sw"}`;
-      ispDelta.textContent = `ISP_TR: ${fmtAddr(prev.ispTrPtr)} → ${fmtAddr(s.ispTrPtr)}（${s.actorKind} push 8B${isNonRet ? " / 復帰不可" : ""}）`;
-    } else if (kind === "nonret") {
-      ispDelta.className = "isp-delta";
-      ispDelta.textContent = `ISP_TR = ${fmtAddr(s.ispTrPtr)}（復帰不可フレーム保持・TRRTE 禁止）`;
-    } else if (kind === "hold") {
-      ispDelta.className = "isp-delta";
-      ispDelta.textContent = `ISP_TR = ${fmtAddr(s.ispTrPtr)}（次TRRTE復帰元: [${fmtAddr(s.ispTrStack[0][0])}]）`;
-    } else {
-      ispDelta.className = "isp-delta";
-      ispDelta.textContent = s.isReset ? "ISP_TR = 0000_0000（リセット初期値）" : `ISP_TR = ${fmtAddr(s.ispTrPtr)}（空・遷移枠なし）`;
-    }
+    // Event banner badge for stack backup highlight
+    const evList = [];
+    if (s.migratedToUspS) evList.push(`<span class="badge b-r0">★SETPSW U: ISP_TR → USP_S 引越!</span>`);
+    if (s.migratedToIspTr) evList.push(`<span class="badge b-ok">★SETPSW U/CLRPSW U: USP_S → ISP_TR 回収!</span>`);
+    if (uspRow.nsSt === "active_save") evList.push(`<span class="badge b-sw">★USP_NS → NS_CTX[#${nsTopIdx}] 退避!</span>`);
+    if (uspRow.sSt === "active_save") evList.push(`<span class="badge b-sw">★USP_S → S_CTX[#${sTopIdx}] 退避!</span>`);
+    if (uspRow.nsSt === "active_restore") evList.push(`<span class="badge b-ok">★NS_CTX → LIVE USP 復元!</span>`);
+    if (uspRow.sSt === "active_restore") evList.push(`<span class="badge b-ok">★S_CTX → LIVE USP 復元!</span>`);
+    if (isUspTrrtePop) evList.push(`<span class="badge b-hw">★TRRTE: SP_TR=USP_S から pop!</span>`);
+    $("stkEventBadge").innerHTML = evList.length
+      ? evList.join(" ")
+      : `<span class="badge b-hw">ISP=HW 3実体保持 / USP=深さ別CTX退避</span>`;
 
-    const parts = [];
-    const wTag = (tw) => tw === 2 ? `<span class="stk-tag wns">NS</span>` : tw === 1 ? `<span class="stk-tag ws">S</span>` : "";
-    const wCls = (tw) => tw === 2 ? " w-ns" : tw === 1 ? " w-s" : "";
-    const pushStkRow = (cls, tw, addr, lbl, extraTag) => {
-      const note = stkNote(lbl);
-      parts.push(`<div class="stk-item ${cls}${wCls(tw)}"><span>[${fmtAddr(addr)}] ${esc(lbl)}</span><span class="stk-badges">${wTag(tw)}${note ? `<span class="stk-note">${esc(note)}</span>` : ""}${extraTag}</span></div>`);
-    };
-    const showDiscard = isSwDiscard || isReplace;
+    const pct = (bytes, maxB = 96) => Math.min(100, Math.round((Math.max(0, bytes) / maxB) * 100));
+    const r0Tag = (key) => r0Key === key ? ` <span class="badge b-r0">★R0</span>` : "";
+
+    // 1) ISP_TR card
+    const ispTrBytes = s.isReset ? 0 : Math.max(0, ISP_TR_BASE - s.ispTrPtr);
+    const ispTrEv = (s.migratedToUspS || s.migratedToIspTr || isSwDiscard || isReplace || (isPush && s.actorKind === "SW"))
+      ? " ev-save" : isPop ? " ev-rest" : isPush ? " ev-hw" : "";
+    const ispTrRows = [];
     if (isPop || isReplace) {
-      const pFrames = parseStackFrames(prev.ispTrStack);
-      const pWorld = pFrames[0] ? pFrames[0].world : null;
-      prev.ispTrStack.slice(0, 2).forEach(([addr, lbl], idx) => {
-        const tag = showDiscard
-          ? `<span class="stk-tag disc">SW破棄</span>`
-          : `<span class="stk-tag pop">${idx === 0 ? "POP→PC" : "POP→PSW"}</span>`;
-        pushStkRow(showDiscard ? "discarded" : "popped", pWorld, addr, lbl, tag);
+      const showD = isSwDiscard || isReplace;
+      prev.ispTrStack.slice(0, 2).forEach(([addr, lbl], k) => {
+        const tg = s.migratedToUspS ? "USP_Sへ引越" : showD ? "SW破棄" : (k === 0 ? "POP→PC" : "POP→PSW");
+        ispTrRows.push(`<div class="sc5-f ${showD || s.migratedToUspS ? "dsc" : "pop"}"><span>[${fmtAddr(addr).slice(5)}] ${esc(lbl.trim())}</span><span class="sc5-tag">${tg}</span></div>`);
       });
     }
-    if (s.ispTrStack.length) {
-      s.ispTrStack.forEach(([addr, lbl, kind2], idx) => {
-        const fr = frames[Math.floor(idx / 2)];
-        const pushTag = (isPush || isReplace) && idx < 2 ? `<span class="stk-tag push">NEW</span>` : "";
-        const topTag = idx === 0
-          ? (isNonRet ? `<span class="stk-tag nonret">復帰不可</span>` : `<span class="stk-tag sp">次TRRTE</span>`)
-          : "";
-        pushStkRow(kind2 === "HW" ? "hw" : "sw", fr ? fr.world : null, addr, lbl, `${pushTag}${topTag}`);
-      });
-    } else {
-      parts.push(`<div class="ram-box-empty">${isPop ? "(現在の ISP_TR は空)" : "(空)"}</div>`);
-    }
-    ispBox.innerHTML = parts.join("");
+    s.ispTrStack.forEach(([addr, lbl, k2], idx) => {
+      const fr = frames[Math.floor(idx / 2)];
+      const wt = fr ? (fr.world === 2 ? "NS" : "S") : "";
+      const role = idx % 2 === 0
+        ? (idx === 0 && isNonRet ? "復帰不可" : `${k2 === "SW" ? "SW遷移先" : `HW退避(${wt})`}${idx === 0 && curPsw.u === 0 ? "・次TRRTE" : ""}`)
+        : (s.migratedToIspTr ? "USP_S回収" : wt);
+      ispTrRows.push(`<div class="sc5-f ${k2 === "HW" ? "hw" : "sw"}"><span>[${fmtAddr(addr).slice(5)}] ${esc(lbl.trim())}</span><span class="sc5-tag">${esc(role)}</span></div>`);
+    });
+    if (!ispTrRows.length) ispTrRows.push(`<div class="sc5-emp">${s.isReset ? "リセット初期値 (0)" : "現在 0 B (空)"}</div>`);
 
-    // Fixed 3-slot per-world return-address summary (derived from ISP_TR frames + WID.BWID)
-    const fmtSlot = (tw, title, cls) => {
-      const list = frames.filter((f) => f.world === tw);
-      const body = list.length
-        ? list.map((f) => {
-          const kt = f.kind === "SW" ? `<span class="badge b-sw">SW遷移先</span>` : `<span class="badge b-hw">HW退避</span>`;
-          return `<div class="wret-val">${kt} [${fmtAddr(f.addr)}] ${esc(f.pc)}<span class="wret-sub">${esc(f.note || "")}${f.psw ? ` / ${esc(f.psw)}` : ""}</span></div>`;
-        }).join("")
-        : `<div class="wret-val" style="color:var(--muted);font-weight:400">${w === tw ? `実行中 (${esc(s.pc)}) / 退避なし` : "なし"}</div>`;
-      return `<div class="wret-slot ${cls}"><div class="wret-hdr"><span>${title}</span><span>${list.length ? `${list.length} 枠` : "0 枠"}</span></div>${body}</div>`;
+    // 2) ISP_S card & 3) ISP_NS card
+    const makeIspCard = (key, title, color, base, ptrStr, noteTxt) => {
+      const pVal = parseHex32(ptrStr);
+      const used = pVal === 0 ? 0 : Math.max(0, base - pVal);
+      const changed = prev && prev.banked.ISP[key === "ISP_S" ? 1 : 2] !== ptrStr;
+      const ev = changed ? " ev-save" : "";
+      const listHtml = pVal === 0
+        ? `<div class="sc5-emp">未初期化 (0000_0000)</div>`
+        : used > 0
+          ? `<div class="sc5-f ${key === "ISP_S" ? "sloc" : "loc"}"><span>[${ptrStr.slice(5)}..${fmtAddr(base - 1).slice(5)}] 割込/カーネル枠</span><span class="sc5-tag">${used} B</span></div><div class="sc5-emp">HW 分離のため退避不要で保持!</div>`
+          : noteTxt
+            ? `<div class="sc5-f pop"><span>${esc(noteTxt)}</span><span class="sc5-tag">U=0</span></div><div class="sc5-emp">現在 0 B (待機)</div>`
+            : `<div class="sc5-emp">0 B (U=0 割込/カーネル用)</div>`;
+      return `<div class="sc5 isp${r0Key === key ? " r0-on" : ""}${ev}">` +
+        `<div class="sc5-h"><span style="color:${color}">${title}${r0Tag(key)}</span><span class="badge b-hw">${used} B</span></div>` +
+        `<div class="sc5-sp">${pVal === 0 ? "未設定 (0000_0000)" : `${fmtAddr(base)} → ${ptrStr}`}</div>` +
+        `<div class="sc5-bar"><div style="width:${pct(used)}%;background:${color}"></div></div>` +
+        `<div class="sc5-loc loc-hw">CPU ${key} 保持 (RAM退避不要)</div>` +
+        `<div class="sc5-list">${listHtml}</div></div>`;
     };
-    const topFr = frames[0];
-    const nextDst = !topFr
-      ? `<div class="wret-val" style="color:var(--muted);font-weight:400">なし（ISP_TR 空・BWID=${wFmt(bwid)}）</div>`
-      : topFr.isNonRet
-        ? `<div class="wret-val" style="color:var(--dirty)">TRRTE 禁止（復帰不可フレーム）</div>`
-        : w === 0 && bwid > 0
-          ? `<div class="wret-val">WID.BWID=${wFmt(bwid)} → ${esc(topFr.pc)}<span class="wret-sub">[${fmtAddr(topFr.addr)}] を pop</span></div>`
-          : `<div class="wret-val" style="color:var(--muted);font-weight:400">待機（WID=${w}(${WNAME[w]}) / BWID=${wFmt(bwid)}）</div>`;
-    $("worldRetBox").innerHTML =
-      fmtSlot(2, "Non-secure (WID=2) の ISP_TR 枠", "w-ns") +
-      fmtSlot(1, "Secure (WID=1) の ISP_TR 枠", "w-s") +
-      `<div class="wret-slot w-tr${topFr && topFr.isNonRet ? " nonret" : ""}"><div class="wret-hdr"><span>次 TRRTE の遷移先</span><span>BWID + ISP_TR先頭</span></div>${nextDst}</div>`;
+
+    // 4) USP_S card
+    const uspSInLive = uspNum >= 0x80000000;
+    const uspSPtr = uspSInLive ? usp : (sSlots[0] ? sSlots[0].addr : "0000_0000");
+    const uspSVal = parseHex32(uspSPtr);
+    const uspSBytes = uspSVal === 0 ? 0 : Math.max(0, USP_S_BASE - uspSVal);
+    const uspSEv = (s.migratedToUspS || uspRow.sSt === "active_save") ? " ev-save"
+      : (s.migratedToIspTr || uspRow.sSt === "active_restore" || isUspTrrtePop) ? " ev-rest" : "";
+    const uspSLoc = uspSVal === 0
+      ? `<div class="sc5-loc loc-off">未初期化 (0000_0000)</div>`
+      : uspRow.liveSt === "dirty" && uspSInLive
+        ? `<div class="sc5-loc loc-dirty">LIVE USP に残存 (未退避!)</div>`
+        : uspRow.sSt === "active_save"
+          ? `<div class="sc5-loc loc-save">★ S_CTX[#${sTopIdx}].usp へ退避!</div>`
+          : uspSInLive
+            ? `<div class="sc5-loc loc-live">LIVE USP 接続中${w === 0 && curPsw.u === 1 ? " (SP_TR)" : ""}</div>`
+            : sSlots.length > 1
+              ? `<div class="sc5-loc loc-ram">退避中: S_CTX (${sSlots.length}段)</div>`
+              : `<div class="sc5-loc loc-ram">退避中: S_CTX[#${sTopIdx}].usp=${uspSPtr}</div>`;
+    const uspSRows = [];
+    sSlots.forEach((sl) => {
+      uspSRows.push(`<div class="sc5-f bk"><span>S_CTX[#${sl.d}].usp = ${sl.addr}</span><span class="sc5-tag">退避SP</span></div>`);
+    });
+    if (isUspTrrtePop && prev.uspSStack) {
+      prev.uspSStack.slice(0, 2).forEach(([addr, lbl], k) => {
+        uspSRows.push(`<div class="sc5-f pop"><span>[${fmtAddr(addr).slice(5)}] ${esc(lbl.trim())}</span><span class="sc5-tag">${k === 0 ? "POP→PC" : "POP→PSW"}</span></div>`);
+      });
+    } else if (s.migratedToIspTr && prev && prev.uspSStack) {
+      prev.uspSStack.slice(0, 2).forEach(([addr, lbl]) => {
+        uspSRows.push(`<div class="sc5-f pop"><span>[${fmtAddr(addr).slice(5)}] ${esc(lbl.trim())}</span><span class="sc5-tag">ISP_TRへ回収</span></div>`);
+      });
+    }
+    (s.uspSStack || []).forEach(([addr, lbl, k2], idx) => {
+      const fr = uspFrames[Math.floor(idx / 2)];
+      const wt = fr ? (fr.world === 2 ? "NS" : "S") : "";
+      const role = idx % 2 === 0
+        ? `${k2 === "SW" ? "SW遷移先" : `HW退避(${wt})`}${idx === 0 && w === 0 && curPsw.u === 1 ? "・次TRRTE" : ""}`
+        : (s.migratedToUspS && idx >= 2 ? "引越保管" : wt);
+      uspSRows.push(`<div class="sc5-f ${k2 === "HW" ? "hw" : "sw"}"><span>[${fmtAddr(addr).slice(5)}] ${esc(lbl.trim())}</span><span class="sc5-tag">${esc(role)}</span></div>`);
+    });
+    if (s.uspSFrames) {
+      s.uspSFrames.forEach((txt) => uspSRows.push(`<div class="sc5-f sloc"><span>${esc(txt)}</span><span class="sc5-tag">S枠</span></div>`));
+    } else if (uspSBytes > 0 && !(s.uspSStack && s.uspSStack.length)) {
+      uspSRows.push(`<div class="sc5-f sloc"><span>[${uspSPtr.slice(5)}..3FFF] S タスク局所枠</span><span class="sc5-tag">${uspSBytes} B</span></div>`);
+    }
+    if (!uspSRows.length) uspSRows.push(`<div class="sc5-emp">${uspSVal === 0 ? "S 初期化前" : "0 B (空・8200_4000)"}</div>`);
+
+    // 5) USP_NS card
+    const uspNsInLive = uspNum > 0 && uspNum < 0x80000000;
+    const uspNsPtr = uspNsInLive ? usp : (nsSlots[0] ? nsSlots[0].addr : "0000_0000");
+    const uspNsVal = parseHex32(uspNsPtr);
+    const uspNsBytes = uspNsVal === 0 ? 0 : Math.max(0, USP_NS_BASE - uspNsVal);
+    const uspNsEv = uspRow.nsSt === "active_save" ? " ev-save" : uspRow.nsSt === "active_restore" ? " ev-rest" : "";
+    const uspNsLoc = uspNsVal === 0
+      ? `<div class="sc5-loc loc-off">未初期化 (0000_0000)</div>`
+      : uspRow.liveSt === "dirty" && uspNsInLive
+        ? `<div class="sc5-loc loc-dirty">LIVE USP に残存 (未退避!)</div>`
+        : uspRow.nsSt === "active_save"
+          ? `<div class="sc5-loc loc-save">★ NS_CTX[#${nsTopIdx}].usp へ退避!</div>`
+          : uspNsInLive
+            ? `<div class="sc5-loc loc-live">LIVE USP 接続中</div>`
+            : nsSlots.length > 1
+              ? `<div class="sc5-loc loc-ram">退避中: NS_CTX (${nsSlots.length}段)</div>`
+              : `<div class="sc5-loc loc-ram">退避中: NS_CTX[#${nsTopIdx}].usp=${uspNsPtr}</div>`;
+    const uspNsRows = [];
+    nsSlots.forEach((sl) => {
+      uspNsRows.push(`<div class="sc5-f bk"><span>NS_CTX[#${sl.d}].usp = ${sl.addr}</span><span class="sc5-tag">退避SP</span></div>`);
+    });
+    if (s.uspNsFrames) {
+      s.uspNsFrames.forEach((txt) => uspNsRows.push(`<div class="sc5-f loc"><span>${esc(txt)}</span><span class="sc5-tag">保持</span></div>`));
+    } else if (uspNsBytes > 0) {
+      uspNsRows.push(`<div class="sc5-f loc"><span>[${uspNsPtr.slice(5)}..6FFF] NS タスク局所枠</span><span class="sc5-tag">${uspNsBytes} B</span></div>`);
+    }
+    if (!uspNsRows.length) uspNsRows.push(`<div class="sc5-emp">${uspNsVal === 0 ? "NS 初期化前" : "0 B (空・0200_7000)"}</div>`);
+
+    $("stk5Grid").innerHTML =
+      `<div class="sc5 isp${r0Key === "ISP_TR" ? " r0-on" : ""}${ispTrEv}">` +
+        `<div class="sc5-h"><span style="color:#7f1d1d">ISP_TR (Root)${r0Tag("ISP_TR")}</span><span class="badge b-hw">${ispTrBytes} B</span></div>` +
+        `<div class="sc5-sp">${s.isReset ? "未設定 (0000_0000)" : `${fmtAddr(ISP_TR_BASE)} → ${fmtAddr(s.ispTrPtr)}`}</div>` +
+        `<div class="sc5-bar"><div style="width:${pct(ispTrBytes, 32)}%;background:#dc2626"></div></div>` +
+        `<div class="sc5-loc loc-hw">CPU ISP_TR 保持 (遷移用)</div>` +
+        `<div class="sc5-list">${ispTrRows.join("")}</div></div>` +
+      makeIspCard("ISP_S", "ISP_S (Sec)", "#0c4a6e", ISP_S_BASE, s.banked.ISP[1], s.ispSNote) +
+      makeIspCard("ISP_NS", "ISP_NS (NS)", "#2d5016", ISP_NS_BASE, s.banked.ISP[2], s.ispNsNote) +
+      `<div class="sc5 usp${r0Key === "USP_S" ? " r0-on" : ""}${uspSEv}">` +
+        `<div class="sc5-h"><span style="color:#0c4a6e">USP_S (S U=1)${r0Tag("USP_S")}</span><span class="badge b-sw">${uspSBytes} B</span></div>` +
+        `<div class="sc5-sp">${uspSVal === 0 ? "未設定 (0000_0000)" : `${fmtAddr(USP_S_BASE)} → ${uspSPtr}`}</div>` +
+        `<div class="sc5-bar"><div style="width:${pct(uspSBytes)}%;background:#0284c7"></div></div>` +
+        uspSLoc +
+        `<div class="sc5-list">${uspSRows.join("")}</div></div>` +
+      `<div class="sc5 usp${r0Key === "USP_NS" ? " r0-on" : ""}${uspNsEv}">` +
+        `<div class="sc5-h"><span style="color:#2d5016">USP_NS (NS U=1)${r0Tag("USP_NS")}</span><span class="badge b-sw">${uspNsBytes} B</span></div>` +
+        `<div class="sc5-sp">${uspNsVal === 0 ? "未設定 (0000_0000)" : `${fmtAddr(USP_NS_BASE)} → ${uspNsPtr}`}</div>` +
+        `<div class="sc5-bar"><div style="width:${pct(uspNsBytes)}%;background:#16a34a"></div></div>` +
+        uspNsLoc +
+        `<div class="sc5-list">${uspNsRows.join("")}</div></div>`;
 
     const nestBox = $("nestBox");
     nestBox.className = "ram-box" + (s.nestHi ? " hi" : "");
